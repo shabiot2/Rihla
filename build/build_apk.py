@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 from dex import build_dex  # noqa: E402
 from app_code import build_classes, PKG  # noqa: E402
 import dexcheck  # noqa: E402
-from axml import E, encode_xml, decode_xml, encode_arsc, decode_arsc  # noqa: E402
+from axml import E, encode_xml, decode_xml, encode_arsc_configs, decode_arsc  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 WEB = os.path.join(ROOT, 'web')
@@ -32,8 +32,13 @@ KEYSTORE = os.path.join(HERE, 'release.p12')
 STOREPASS = 'camrynav2026'
 ALIAS = 'camry'
 APP_NAME = 'رحلة'
-VERSION_CODE, VERSION_NAME = 26, '3.5.6'
-ICON_PATH = 'res/drawable-xxxhdpi-v4/icon.png'
+VERSION_CODE, VERSION_NAME = 27, '3.6.0'
+# launcher icon (OTHIO family): a classic icon for every density, plus an adaptive icon
+# (background + foreground layers) that Android 8+ masks to the launcher's own shape
+ICON_DENSITIES = [('mdpi', 160), ('hdpi', 240), ('xhdpi', 320), ('xxhdpi', 480), ('xxxhdpi', 640)]
+ICON_KEYS = ['icon', 'icon_bg', 'icon_fg']      # ids 0x7F010000.. in this order
+ICON_REF, ICON_BG_REF, ICON_FG_REF = 0x7F010000, 0x7F010001, 0x7F010002
+ICON_ADAPTIVE = 'res/drawable-anydpi-v26/icon.xml'
 
 PERMS = ['INTERNET', 'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'CHANGE_WIFI_STATE',
          'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'BLUETOOTH', 'BLUETOOTH_ADMIN',
@@ -81,7 +86,8 @@ def make_manifest():
         # targetSdk 28 keeps the direct Wi-Fi/BT toggles
         E('uses-sdk', {'android:minSdkVersion': ('dec', 21), 'android:targetSdkVersion': ('dec', 28)}),
     ] + perms + [
-        E('application', {'android:label': APP_NAME, 'android:icon': ('ref', 0x7F010000),
+        E('application', {'android:label': APP_NAME, 'android:icon': ('ref', ICON_REF),
+                          'android:roundIcon': ('ref', ICON_REF),
                           'android:theme': ('ref', THEME_NO_TITLE_BAR),
                           'android:usesCleartextTraffic': ('bool', True)}, [
             E('activity', {'android:name': PKG + '.Main', 'android:exported': ('bool', True),
@@ -98,11 +104,31 @@ def make_manifest():
     return data
 
 
-def make_icon():
-    png = os.path.join(TMP, 'icon.png')
-    subprocess.check_call(['rsvg-convert', '-w', '192', '-h', '192', '-o', png, os.path.join(HERE, 'icon.svg')])
+def _render(svg, px):
+    png = os.path.join(TMP, '%s-%d.png' % (os.path.splitext(svg)[0], px))
+    subprocess.check_call(['rsvg-convert', '-w', str(px), '-h', str(px), '-o', png, os.path.join(HERE, svg)])
     with open(png, 'rb') as f:
         return f.read()
+
+
+def make_icons():
+    """-> (resources.arsc, [(zip path, bytes)]): 48dp icon.svg plus 108dp icon_bg/icon_fg layers per
+    density, and the anydpi-v26 <adaptive-icon> that stacks the two layers."""
+    files, configs = [], []
+    for q, dpi in ICON_DENSITIES:
+        d = 'res/drawable-%s-v4/' % q
+        m = {'icon': d + 'icon.png', 'icon_bg': d + 'icon_bg.png', 'icon_fg': d + 'icon_fg.png'}
+        files += [(m['icon'], _render('icon.svg', 48 * dpi // 160)),
+                  (m['icon_bg'], _render('icon_bg.svg', 108 * dpi // 160)),
+                  (m['icon_fg'], _render('icon_fg.svg', 108 * dpi // 160))]
+        configs.append((dpi, 4, m))
+    adaptive = encode_xml(E('adaptive-icon', {}, [
+        E('background', {'android:drawable': ('ref', ICON_BG_REF)}),
+        E('foreground', {'android:drawable': ('ref', ICON_FG_REF)})]))
+    log(decode_xml(adaptive))
+    files.append((ICON_ADAPTIVE, adaptive))
+    configs.append((0xFFFE, 26, {'icon': ICON_ADAPTIVE}))
+    return encode_arsc_configs(PKG, ICON_KEYS, configs), files
 
 
 # ---------------------------------------------------------------- zip
@@ -241,13 +267,13 @@ def main():
     dex = make_dex()
     log('[2/5] manifest + resources')
     manifest = make_manifest()
-    icon = make_icon()
-    arsc = encode_arsc(PKG, [('icon', ICON_PATH)], density=640, sdk=4)
+    arsc, icons = make_icons()
     name, res = decode_arsc(arsc)
     log('  resources.arsc: package %s; %s' % (name, '; '.join(res)))
     log('[3/5] assets')
     entries = [('AndroidManifest.xml', manifest, True), ('classes.dex', dex, True),
-               ('resources.arsc', arsc, False), (ICON_PATH, icon, False)]
+               ('resources.arsc', arsc, False)] + [(p, d, p.endswith('.xml')) for p, d in icons]
+    fixed = len(entries)
     for d, _, files in sorted(os.walk(WEB)):
         for fn in sorted(files):
             if fn.startswith('.'):
@@ -256,7 +282,7 @@ def main():
             rel = os.path.relpath(full, WEB).replace(os.sep, '/')
             with open(full, 'rb') as f:
                 entries.append(('assets/' + rel, f.read(), True))
-    log('  %d asset files' % (len(entries) - 4))
+    log('  %d asset files' % (len(entries) - fixed))
     log('[4/5] sign (v1) + align')
     sig = v1_signature_files(entries)
     apk = v2_sign(zip_bytes(sig + entries))
