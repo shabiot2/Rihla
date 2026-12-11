@@ -10,6 +10,7 @@ ATTR_IDS = {
     'configChanges': 0x0101001f, 'minSdkVersion': 0x0101020c, 'versionCode': 0x0101021b,
     'versionName': 0x0101021c, 'targetSdkVersion': 0x01010270, 'usesCleartextTraffic': 0x010104ec,
     'windowSoftInputMode': 0x0101022b, 'maxSdkVersion': 0x01010271,
+    'drawable': 0x01010199, 'roundIcon': 0x0101052c,
 }
 TYPE_REFERENCE, TYPE_STRING, TYPE_INT_DEC, TYPE_INT_HEX, TYPE_INT_BOOLEAN = 0x01, 0x03, 0x10, 0x11, 0x12
 
@@ -145,30 +146,45 @@ def decode_xml(b):
 def encode_arsc(package, entries, density=0, sdk=0):
     """resources.arsc with one 'drawable' type in a single configuration.
     entries: [(key, 'res/drawable-xxxhdpi-v4/x.png')]; density e.g. 640 (xxxhdpi), 0 = default."""
-    values = _string_pool([p for _, p in entries])
+    return encode_arsc_configs(package, [k for k, _ in entries], [(density, sdk, dict(entries))])
+
+
+def encode_arsc_configs(package, keys, configs):
+    """resources.arsc with one 'drawable' type in several configurations.
+    keys: entry names in id order (0x7F01xxxx); configs: [(density, sdk, {key: 'res/.../file'})].
+    density 0xFFFE = anydpi. A key missing from a configuration is simply absent there."""
+    paths = [p for _, _, m in configs for k in keys for p in ([m[k]] if k in m else [])]
+    values = _string_pool(paths)
     type_pool = _string_pool(['drawable'])
-    key_pool = _string_pool([k for k, _ in entries])
-    n = len(entries)
-    spec = struct.pack('<HHIBBHI', 0x0202, 16, 16 + 4 * n, 1, 0, 0, n) + b'\0' * (4 * n)
-    config = bytearray(struct.pack('<I', 64) + b'\0' * 60)
-    struct.pack_into('<H', config, 14, density)   # ResTable_config.density
-    struct.pack_into('<H', config, 24, sdk)       # ResTable_config.sdkVersion
-    config = bytes(config)
-    hdr_size = 20 + len(config)
-    entries_start = hdr_size + 4 * n
-    ent = b''
-    offs = b''
-    for i in range(n):
-        offs += struct.pack('<I', len(ent))
-        ent += struct.pack('<HHI', 8, 0, i) + struct.pack('<HBBI', 8, 0, TYPE_STRING, i)
-    tchunk = struct.pack('<HHIBBHII', 0x0201, hdr_size, entries_start + len(ent), 1, 0, 0, n,
-                         entries_start) + config + offs + ent
+    key_pool = _string_pool(keys)
+    n = len(keys)
+    # ResTable_typeSpec: which config axes each entry varies on (density 0x0100 | version 0x0400)
+    flags = 0x0100 | 0x0400 if len(configs) > 1 else 0
+    spec = struct.pack('<HHIBBHI', 0x0202, 16, 16 + 4 * n, 1, 0, 0, n) + struct.pack('<I', flags) * n
+    chunks, vi = b'', 0
+    for density, sdk, m in configs:
+        config = bytearray(struct.pack('<I', 64) + b'\0' * 60)
+        struct.pack_into('<H', config, 14, density)   # ResTable_config.density
+        struct.pack_into('<H', config, 24, sdk)       # ResTable_config.sdkVersion
+        config = bytes(config)
+        hdr_size = 20 + len(config)
+        entries_start = hdr_size + 4 * n
+        ent, offs = b'', b''
+        for i, k in enumerate(keys):
+            if k not in m:
+                offs += struct.pack('<I', 0xFFFFFFFF)
+                continue
+            offs += struct.pack('<I', len(ent))
+            ent += struct.pack('<HHI', 8, 0, i) + struct.pack('<HBBI', 8, 0, TYPE_STRING, vi)
+            vi += 1
+        chunks += struct.pack('<HHIBBHII', 0x0201, hdr_size, entries_start + len(ent), 1, 0, 0, n,
+                              entries_start) + config + offs + ent
     name = package.encode('utf-16-le')
     name = name + b'\0' * (256 - len(name))
     pkg_hdr = 288
     type_off = pkg_hdr
     key_off = type_off + len(type_pool)
-    body = type_pool + key_pool + spec + tchunk
+    body = type_pool + key_pool + spec + chunks
     pkg = struct.pack('<HHII', 0x0200, pkg_hdr, pkg_hdr + len(body), 0x7F) + name + struct.pack(
         '<IIIII', type_off, 1, key_off, n, 0) + body
     assert len(pkg) == pkg_hdr + len(body)
@@ -206,9 +222,11 @@ def decode_arsc(b):
             dens, sdk = struct.unpack_from('<H', cfg, 14)[0], struct.unpack_from('<H', cfg, 24)[0]
             for k in range(cnt):
                 eo = struct.unpack_from('<I', b, o + chs + 4 * k)[0]
+                if eo == 0xFFFFFFFF:
+                    continue
                 es, ef, key = struct.unpack_from('<HHI', b, o + est + eo)
                 vs, _, vt, vd = struct.unpack_from('<HBBI', b, o + est + eo + es)
-                res.append('0x%02x%02x%04x %s/%s density=%d sdk=%d -> %s' % (
-                    pid, tid, k, types[tid - 1], keys[key], dens, sdk, vals[vd] if vt == TYPE_STRING else vd))
+                res.append('0x%02x%02x%04x %s/%s density=%s sdk=%d -> %s' % (
+                    pid, tid, k, types[tid - 1], keys[key], 'any' if dens == 0xFFFE else dens, sdk, vals[vd] if vt == TYPE_STRING else vd))
         o += csz
     return name, res
