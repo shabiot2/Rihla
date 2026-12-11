@@ -29,6 +29,8 @@
   // ---------- the skins ----------
   // layout: how the home grid is arranged (CSS), viz: how home.js draws the prayer day, metal: the logo bezel
   var SKINS = {
+    othio: { name: 'أوثيو', sub: 'هوية OTHIO: كحلي هادئ لليل بلمسات فيروزية من تدرّج الشعار وخط دائري واضح', layout: 'orbit', viz: 'ring', metal: 'silver',
+      font: '"Baloo Bhaijaan 2"', bg: '#04121b', fg: '#eefcfb' },
     orbit: { name: 'مدار', sub: 'حلقة يومك حول الساعة تحت أضواء الشفق', layout: 'orbit', viz: 'ring', metal: 'silver',
       font: '"Readex Pro"', bg: '#050817', fg: '#eef2ff' },
     dune: { name: 'كثبان', sub: 'سماء تتلوّن مع الشمس فوق الرمال', layout: 'dune', viz: 'sun', metal: 'gold',
@@ -52,8 +54,8 @@
     founding: { name: 'يوم التأسيس', sub: 'طين نجدي ونقش السدو — في موسمه', layout: 'dune', viz: 'sun', metal: 'gold', occasion: 'founding',
       font: '"Aref Ruqaa"', bg: '#3b2414', fg: '#fbf1dc' }
   };
-  var ORDER = ['orbit', 'live', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding'];
-  var LEGACY = { silver: 'orbit', royal: 'orbit', match: 'pure', black: 'luxe', custom: 'orbit' };   // skins of v2.x
+  var ORDER = ['othio', 'orbit', 'live', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding'];
+  var LEGACY = { silver: 'orbit', royal: 'orbit', match: 'pure', black: 'luxe', custom: 'othio' };   // skins of v2.x
   var METAL = {
     silver: ['#ffffff', '#d3d9de', '#7f8891', '#e2e6e9', '#8a939b'],
     gold: ['#fff7e0', '#ead08c', '#8a6a33', '#f3dca6', '#9c7a3f'],
@@ -193,11 +195,18 @@
   };
   C.BRANDS = BRANDS; C.COLORS = COLORS; C.BODIES = BODIES;
 
-  // ---------- brand credit: أبو دانة للبرمجة ----------
+  // ---------- brand credit: the Othio logo — the smiling O with its sparkle, then THIO ----------
+  var brandN = 0;
   App.brand = function (cls) {
-    return '<span class="brand ' + (cls || '') + '"><b>أبو دانة</b><small>للبرمجة</small></span>';
+    var g = 'obg' + (++brandN);
+    return '<span class="brand ' + (cls || '') + '" role="img" aria-label="Othio"><b>' +
+      '<svg class="brand-o" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#6fb4ff"/><stop offset="1" stop-color="#56d8c6"/></linearGradient></defs>' +
+      '<circle cx="100" cy="100" r="74" fill="none" stroke="url(#' + g + ')" stroke-width="30"/>' +
+      '<path d="M72 116 Q100 140 128 116" fill="none" stroke="url(#' + g + ')" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M132 64 L136 77 L149 81 L136 85 L132 98 L128 85 L115 81 L128 77 Z" fill="#56c9d0"/></svg>THIO</b></span>';
   };
-  App.BRAND = 'أبو دانة للبرمجة';
+  App.BRAND = 'Othio';
   App.APP_NAME = 'رحلة';
 
   // ---------- occasions ----------
@@ -244,9 +253,9 @@
     if (occ && occ.weekly && s.autoFriday === false) occ = App.occasion(null, true);
     if (occ && (occ.weekly || s.autoOccasion !== false) && s.themeLocked !== occKey(occ)) return occ.theme;
     var k = LEGACY[s.theme] || s.theme;
-    return SKINS[k] ? k : 'orbit';
+    return SKINS[k] ? k : 'othio';
   };
-  TH.get = function (key) { return SKINS[key] || SKINS.orbit; };
+  TH.get = function (key) { return SKINS[key] || SKINS.othio; };
   function swap(key) {
     var s = SKINS[key], b = document.body, st = document.documentElement.style;
     b.setAttribute('data-skin', key);
@@ -409,7 +418,7 @@
         '<div><h1>أهلاً بك في <span class="silver-text">رحلة</span></h1><p>واجهة قيادة تناسب أي سيارة — اختر سيارتك ثم العالم اللي يعجبك' +
         '<span class="wl-dev">' + App.icon('cube') + App.esc(App.android.name) + (App.android.model ? ' • ' + App.esc(App.android.model) : '') + '</span></p></div></div>' +
         '<div class="wl-body" id="wlEd">' + C.editor() + '</div>' +
-        '<div class="wl-foot"><span class="wl-dots"><i class="on"></i><i></i></span><span class="wl-copy">' + App.brand() + '<small>© ' + App.d('2026') + '</small></span>' +
+        '<div class="wl-foot"><span class="wl-dots"><i class="on"></i><i></i></span><span class="wl-copy">' + App.brand() + '<small>© ' + App.d('2026') + ' — جميع الحقوق محفوظة</small></span>' +
         '<button class="btn primary" id="wNext">التالي ' + App.icon('back') + '</button></div></div>';
       C.bindEditor(App.$('wlEd'));
       App.$('wNext').onclick = step2;
@@ -418,7 +427,7 @@
       w.innerHTML = '<div class="wl-card"><div class="wl-head"><span class="wl-logo">' + App.icon('palette') + '</span>' +
         '<div><h1>اختر عالمك</h1><p>كل ثيم شكل مختلف بالكامل: الترتيب والخط والخلفية والحركة. ثيم الجمعة والمناسبات الوطنية تتفعّل تلقائياً في وقتها.</p></div></div>' +
         '<div class="wl-body">' + TH.cards(TH.effectiveKey()) + '</div>' +
-        '<div class="wl-foot"><span class="wl-dots"><i></i><i class="on"></i></span><span class="wl-copy">' + App.brand() + '<small>© ' + App.d('2026') + '</small></span>' +
+        '<div class="wl-foot"><span class="wl-dots"><i></i><i class="on"></i></span><span class="wl-copy">' + App.brand() + '<small>© ' + App.d('2026') + ' — جميع الحقوق محفوظة</small></span>' +
         '<button class="btn primary" id="wDone">ابدأ القيادة ' + App.icon('car') + '</button></div></div>';
       TH.bindCards(w);
       App.$('wDone').onclick = function () {
