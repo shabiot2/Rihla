@@ -50,16 +50,19 @@
     if (p && p !== 'auto') return p;
     var apps = App.Native.has ? App.system.apps() : [];
     var has = function (x) { return apps.some(function (a) { return a.p === x; }); };
-    return has('com.google.android.apps.maps') ? 'google' : has('com.waze') ? 'waze' : 'geo';
+    return has('com.huawei.maps.app') ? 'petal' : has('com.google.android.apps.maps') ? 'google' : has('com.waze') ? 'waze' : 'geo';
   };
   N.openExternal = function (app, d) {
     var ll = d.lat.toFixed(6) + ',' + d.lon.toFixed(6), label = encodeURIComponent(d.name || 'الوجهة');
     if (!App.Native.has) { window.open('https://www.google.com/maps/dir/?api=1&destination=' + ll); return; }
     var geo = 'geo:' + ll + '?q=' + ll + '(' + label + ')';
     if (app === 'geo') { if (App.Native.call('view', geo) !== '1') App.toast('لا يوجد تطبيق خرائط مثبت'); return; }
-    var uri = app === 'waze' ? 'waze://?ll=' + ll + '&navigate=yes' : 'google.navigation:q=' + ll;
+    // Petal Maps (Huawei) starts turn-by-turn driving straight away from its mapapp:// link, from where the car is now
+    var f = App.loc && App.loc.fix, from = f && f.lat ? '&saddr=' + f.lat.toFixed(6) + ',' + f.lon.toFixed(6) : '';
+    var uri = app === 'petal' ? 'mapapp://navigation?daddr=' + ll + from + '&language=ar&type=drive' :
+      app === 'waze' ? 'waze://?ll=' + ll + '&navigate=yes' : 'google.navigation:q=' + ll;
     if (App.Native.call('view', uri) !== '1' && App.Native.call('view', geo) !== '1') {
-      App.toast(app === 'waze' ? 'تطبيق ويز غير مثبت' : 'خرائط قوقل غير مثبتة');
+      App.toast(app === 'petal' ? 'بيتل ماب غير مثبت في الشاشة' : app === 'waze' ? 'تطبيق ويز غير مثبت' : 'خرائط قوقل غير مثبتة');
     }
   };
   N.start = function (dest) {
@@ -168,7 +171,7 @@
       }).catch(function () { body.innerHTML = '<div class="empty">' + offMsg() + '</div>'; });
     });
   };
-  function appName(k) { return k === 'waze' ? 'ويز' : k === 'google' ? 'خرائط قوقل' : 'تطبيق الخرائط'; }
+  function appName(k) { return k === 'petal' ? 'بيتل ماب' : k === 'waze' ? 'ويز' : k === 'google' ? 'خرائط قوقل' : 'تطبيق الخرائط'; }
   function showPlace(p) {
     App.panels.push(p.name || 'موقع', function (body) {
       var d = distFromHere(p.lat, p.lon), pref = N.pref();
@@ -177,6 +180,7 @@
         '</b><small>' + App.esc(p.sub || App.ll(p.lat, p.lon)) + ' • ' + App.fmtDist(d) + '</small></div></div>' +
         '<div class="btn-row">' +
         '<button class="btn primary" id="pStart">' + App.icon('route') + 'انطلق في ' + appName(pref) + '</button>' +
+        (pref !== 'petal' ? '<button class="btn" id="pPetal">' + App.icon('route') + 'بيتل ماب</button>' : '') +
         (pref !== 'google' ? '<button class="btn" id="pGoogle">' + App.icon('map') + 'خرائط قوقل</button>' : '') +
         (pref !== 'waze' ? '<button class="btn" id="pWaze">' + App.icon('car') + 'ويز</button>' : '') +
         '<button class="btn" id="pGeo">' + App.icon('apps') + 'تطبيق آخر</button></div>' +
@@ -185,6 +189,7 @@
         '<button class="btn" id="pWork">' + App.icon('work') + 'حفظ كعمل</button>' +
         '<button class="btn" id="pTask">' + App.icon('tasks') + 'أضف كمهمة</button></div>';
       App.$('pStart').onclick = function () { N.start(p); };
+      if (App.$('pPetal')) App.$('pPetal').onclick = function () { N.openExternal('petal', p); };
       if (App.$('pGoogle')) App.$('pGoogle').onclick = function () { N.openExternal('google', p); };
       if (App.$('pWaze')) App.$('pWaze').onclick = function () { N.openExternal('waze', p); };
       App.$('pGeo').onclick = function () { N.openExternal('geo', p); };
