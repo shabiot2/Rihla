@@ -367,3 +367,22 @@
 .salawat { position: relative; width: 9vmin; height: 9vmin; min-width: 58px; min-height: 58px; }
 .salawat svg { width: 100%; height: 100%; }
 .salawat b { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 2.3vmin; }
+
+/* ---------- رحلاتي: the drive log (see js/trips.js) ---------- */
+.tr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1vw; margin-bottom: 1.2vmin; }
+.tr-stat { padding: 1.4vmin 1.4vw; border-radius: 18px; border: 1px solid var(--line2);
+  background: radial-gradient(90% 120% at 90% 0%, rgba(var(--accent-rgb), .16), transparent 70%), linear-gradient(150deg, var(--card-a), var(--card-c)); }
+.tr-stat small { display: block; font-size: 1.7vmin; color: var(--muted); font-weight: 700; }
+.tr-stat b { display: block; font-size: 4vmin; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.tr-stat span { display: block; font-size: 1.6vmin; color: var(--muted); }
+.tr-row { display: flex; align-items: center; gap: 1.2vw; padding: 1.1vmin 1.2vw; margin-bottom: .8vmin; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.tr-row.live { border-color: rgba(var(--accent-rgb), .5); background: linear-gradient(150deg, rgba(var(--accent-rgb), .14), var(--card) 70%); }
+.tr-row .tr-ic { width: 5vmin; height: 5vmin; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 30%;
+  background: linear-gradient(135deg, var(--pri-a), var(--pri-b)); color: #fff; }
+.tr-row .tr-ic .ic { width: 2.8vmin; height: 2.8vmin; }
+.tr-row .txt { flex: 1; min-width: 0; line-height: 1.35; }
+.tr-row .txt b { display: block; font-size: 2vmin; font-weight: 700; }
+.tr-row .txt small { display: block; font-size: 1.65vmin; color: var(--muted); }
+.tr-km { text-align: left; flex: none; line-height: 1.3; }
+.tr-km b { display: block; font-size: 2.6vmin; font-weight: 800; color: var(--accent); }
+.tr-km small { display: block; font-size: 1.6vmin; color: var(--muted); }
