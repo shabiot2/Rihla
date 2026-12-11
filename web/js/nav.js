@@ -68,6 +68,7 @@
   N.start = function (dest) {
     App.panels.close();
     addRecent(dest);
+    if (App.map) App.map.setDest(dest);
     N.openExternal(N.pref(), dest);
   };
   N.stop = function () { };

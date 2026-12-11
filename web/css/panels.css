@@ -167,3 +167,18 @@ select.field { -webkit-appearance: none; appearance: none; }
 .app .sc-n { position: absolute; top: .5vmin; left: .5vmin; min-width: 3.4vmin; height: 3.4vmin; padding: 0 .4vw; border-radius: 99px;
   background: var(--accent); color: var(--on-accent); font-size: 1.8vmin; display: flex; align-items: center; justify-content: center; }
 .app .ic.bi { width: 7vmin; height: 7vmin; padding: 1.4vmin; margin-bottom: .7vmin; border-radius: 1.6vmin; background: rgba(var(--accent-rgb), .14); color: var(--accent); }
+
+/* the live map (map.js): fills the panel, quiet controls on the side, speed in the corner */
+.mp { position: relative; height: calc(100vh - 140px); max-height: 640px; border-radius: 18px; overflow: hidden; background: #0d1220; touch-action: none; }
+.mp canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mp-ctl { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 8px; }
+.mp-b { width: 52px; height: 52px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(14,20,36,.86); color: #fff; font: 600 26px/1 sans-serif; display: grid; place-items: center; }
+.mp-b .ic { width: 24px; height: 24px; }
+.mp-b.on { background: var(--accent, #2ee6c8); color: #06231f; border-color: transparent; }
+.mp-spd { position: absolute; bottom: 14px; right: 14px; min-width: 84px; padding: 8px 14px; border-radius: 16px; background: rgba(14,20,36,.86); color: #fff; text-align: center; }
+.mp-spd b { display: block; font-size: 30px; line-height: 1.1; }
+.mp-spd small { font-size: 12px; opacity: .7; }
+.mp-go { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); }
+.mp-wait { position: absolute; top: 14px; right: 14px; padding: 8px 14px; border-radius: 12px; background: rgba(14,20,36,.86); color: #fff; font-size: 15px; }
+.mp-attr { position: absolute; bottom: 4px; left: 8px; font-size: 10px; color: rgba(255,255,255,.75); text-shadow: 0 1px 2px #000; }
+.mp:not(.dark) .mp-attr { color: #333; text-shadow: none; }
