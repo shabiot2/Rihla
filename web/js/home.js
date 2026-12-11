@@ -457,7 +457,7 @@
   var SCENES = {
     othio: function () {
       return '<i class="oglow g1"></i><i class="oglow g2"></i>' + stars(90, .9, 13) +
-        '<i class="oroad"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M-20 170 Q500 40 1020 170" fill="none" stroke="#b9c6ff" ' +
+        '<i class="oroad"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M-20 170 Q500 40 1020 170" fill="none" stroke="#a8f0e6" ' +
         'stroke-width="6" stroke-linecap="round" stroke-dasharray="46 34"/></svg></i>';
     },
     orbit: function () { return '<i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i>' + stars(110, 1, 7); },
