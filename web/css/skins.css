@@ -140,49 +140,49 @@ body[data-layout="friday"] #home {
 
 /* =====================================================================================================
    OTHIO — أوثيو: the house look of the OTHIO apps, cut from the «رحلة» icon. Deep night navy that stays
-   calm on a car screen after dark, a blue→violet gradient for what matters, soft round cards, and the
+   calm on a car screen after dark, the icon's turquoise gradient for what matters, soft round cards, and the
    brand's own round type: Baloo Bhaijaan 2 for Arabic, Quicksand for Latin and the clock.
    ===================================================================================================== */
 body[data-skin="othio"] {
   --f-ui: "Baloo Bhaijaan 2", "Tajawal", sans-serif; --f-disp: "Baloo Bhaijaan 2", "Tajawal", sans-serif;
   --f-clock: "Quicksand", "Baloo Bhaijaan 2", sans-serif; --f-latin: "Quicksand", "Baloo Bhaijaan 2", sans-serif;
-  --bg2: #060a1c; --card: #11173a; --card-a: #151c46; --card-b: #10163a; --card-c: #0b1030;
-  --sheet: rgba(8, 11, 32, .97); --glass: rgba(17, 22, 56, .94);
-  --line: rgba(160, 175, 255, .11); --line2: rgba(160, 175, 255, .22);
-  --text: #f1f3ff; --muted: #a3acd6; --dim: #5c6593;
-  --accent: #8ea6ff; --accent-rgb: 142, 166, 255; --accent-d: #5f7ff0; --accent-l: #cdd7ff; --on-accent: #0a1040;
-  --pri-a: #6f95ff; --pri-b: #a27cff;
-  --btn-a: #1a2152; --btn-b: #141a42; --chip: #1b2256; --seg: #141a44; --tab-on: #262f6c; --press: #1d2560;
+  --bg2: #04121b; --card: #0c2230; --card-a: #10293a; --card-b: #0b1f2c; --card-c: #071822;
+  --sheet: rgba(5, 17, 26, .97); --glass: rgba(10, 30, 42, .94);
+  --line: rgba(140, 230, 220, .11); --line2: rgba(140, 230, 220, .22);
+  --text: #eefcfb; --muted: #9cc4c6; --dim: #4e7680;
+  --accent: #4fdccb; --accent-rgb: 79, 220, 203; --accent-d: #1fa9b4; --accent-l: #b4fff3; --on-accent: #032824;
+  --pri-a: #1fb3cc; --pri-b: #4fe0c4;
+  --btn-a: #123445; --btn-b: #0e2a38; --chip: #133a4a; --seg: #0e2a38; --tab-on: #1a4b5c; --press: #164050;
   --w-bg: linear-gradient(165deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03) 60%);
-  --w-border: 1px solid rgba(175, 190, 255, .14); --w-r: 1.9rem;
+  --w-border: 1px solid rgba(150, 235, 225, .14); --w-r: 1.9rem;
   --w-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 1rem 2.4rem rgba(0, 0, 12, .38);
   --clock-size: 7rem; --clock-w: 500;
-  --viz-track: rgba(160, 175, 255, .15); --viz-day: #6fc4ff; --viz-day2: #b68cff; --viz-night: #5a5fe0;
+  --viz-track: rgba(140, 230, 220, .15); --viz-day: #4fdccb; --viz-day2: #6fb4ff; --viz-night: #1d7f9e;
 }
-body[data-skin="othio"] #app { background: radial-gradient(120% 90% at 50% 125%, #241f6b 0%, #0b0f2c 50%, #060a1c 100%); }
+body[data-skin="othio"] #app { background: radial-gradient(120% 90% at 50% 125%, #0f4c5c 0%, #071c28 50%, #04121b 100%); }
 body[data-skin="othio"] .oglow { width: 78vw; height: 78vh; border-radius: 50%; will-change: transform; }
-body[data-skin="othio"] .oglow.g1 { top: -40vh; right: -16vw; background: radial-gradient(closest-side, rgba(95, 139, 255, .34), rgba(95, 139, 255, 0)); animation: aur1 32s ease-in-out infinite alternate; }
-body[data-skin="othio"] .oglow.g2 { top: -28vh; left: -24vw; background: radial-gradient(closest-side, rgba(165, 123, 255, .3), rgba(165, 123, 255, 0)); animation: aur2 40s ease-in-out infinite alternate; }
+body[data-skin="othio"] .oglow.g1 { top: -40vh; right: -16vw; background: radial-gradient(closest-side, rgba(31, 179, 204, .3), rgba(31, 179, 204, 0)); animation: aur1 32s ease-in-out infinite alternate; }
+body[data-skin="othio"] .oglow.g2 { top: -28vh; left: -24vw; background: radial-gradient(closest-side, rgba(79, 224, 196, .24), rgba(79, 224, 196, 0)); animation: aur2 40s ease-in-out infinite alternate; }
 body[data-skin="othio"] .oroad { left: -5vw; right: -5vw; bottom: -2vh; height: 26vh; opacity: .22; }
 body[data-skin="othio"] .oroad svg { width: 100%; height: 100%; display: block; }
 body[data-skin="othio"] .stars { opacity: .5; }
-body[data-skin="othio"] .clock { background: linear-gradient(180deg, #ffffff 25%, #b7c4ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.02em; }
+body[data-skin="othio"] .clock { background: linear-gradient(180deg, #ffffff 25%, #aef3ea 100%); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.02em; }
 body[data-skin="othio"] .w-clock { background: none; border: 0; box-shadow: none; z-index: 2; }
 body[data-skin="othio"] .greet { font-weight: 700; font-size: 1.12rem; }
 body[data-skin="othio"] #dateHijri { color: var(--accent-l); }
 body[data-skin="othio"] .w-title { font-weight: 700; font-size: 1rem; }
-body[data-skin="othio"] .w-title .ic { color: #a9b8ff; }
-body[data-skin="othio"] .w-carplay { --cp-bg: linear-gradient(150deg, rgba(95, 139, 255, .26), rgba(165, 123, 255, .18) 70%); }
+body[data-skin="othio"] .w-title .ic { color: #8fe9dc; }
+body[data-skin="othio"] .w-carplay { --cp-bg: linear-gradient(150deg, rgba(31, 179, 204, .26), rgba(79, 224, 196, .16) 70%); }
 body[data-skin="othio"] .btn.primary { background: linear-gradient(135deg, var(--pri-a), var(--pri-b)); color: #fff; }
 body[data-skin="othio"] #dock {
   margin: 0 auto .7rem; height: calc(var(--dock-h) - .7rem); padding: .3rem .5rem; width: min(96vw, 78rem);
-  background: rgba(17, 22, 58, .84); border: 1px solid rgba(175, 190, 255, .15); border-radius: 99px;
+  background: rgba(8, 30, 42, .84); border: 1px solid rgba(150, 235, 225, .15); border-radius: 99px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 1rem 2rem rgba(0, 0, 12, .42);
 }
 body[data-skin="othio"] .dk { flex-direction: row; gap: .45rem; border-radius: 99px; font-size: .95rem; font-weight: 600; }
 body[data-skin="othio"] .dk .ic { width: 1.6rem; height: 1.6rem; }
-body[data-skin="othio"] .dk.active { color: #fff; background: linear-gradient(135deg, rgba(111, 149, 255, .4), rgba(162, 124, 255, .32));
-  box-shadow: inset 0 0 0 1px rgba(190, 200, 255, .35); }
+body[data-skin="othio"] .dk.active { color: #fff; background: linear-gradient(135deg, rgba(31, 179, 204, .42), rgba(79, 224, 196, .3));
+  box-shadow: inset 0 0 0 1px rgba(170, 245, 235, .35); }
 
 /* =====================================================================================================
    ORBIT — مدار: night-blue glass, aurora light, a 24-hour ring
@@ -714,10 +714,10 @@ body[data-skin="friday"] .dk.active { background: rgba(227, 190, 106, .16); box-
 .sk-prev { position: relative; display: block; height: 7.6rem; border-radius: .85rem; overflow: hidden; margin-bottom: .2rem; }
 .sk-prev i { position: absolute; display: block; }
 /* othio: the icon's gradient, a ring and a dashed road */
-.sk-prev.p-othio { background: radial-gradient(60% 80% at 80% 0%, rgba(95, 139, 255, .45), transparent), radial-gradient(70% 80% at 10% 10%, rgba(165, 123, 255, .4), transparent), #080c22; }
-.p-othio i:nth-child(1) { width: 5rem; height: 5rem; left: 50%; top: 50%; margin: -2.7rem 0 0 -2.5rem; border-radius: 50%; border: 3px solid rgba(170, 185, 255, .25); border-top-color: #6fc4ff; border-right-color: #b68cff; }
+.sk-prev.p-othio { background: radial-gradient(60% 80% at 80% 0%, rgba(31, 179, 204, .45), transparent), radial-gradient(70% 80% at 10% 10%, rgba(79, 224, 196, .32), transparent), #05161f; }
+.p-othio i:nth-child(1) { width: 5rem; height: 5rem; left: 50%; top: 50%; margin: -2.7rem 0 0 -2.5rem; border-radius: 50%; border: 3px solid rgba(170, 185, 255, .25); border-top-color: #4fdccb; border-right-color: #6fb4ff; }
 .p-othio i:nth-child(2) { left: 18%; right: 18%; bottom: 10%; height: 0; border-top: 3px dashed rgba(255, 255, 255, .45); }
-.p-othio i:nth-child(3) { width: 1.6rem; height: 1.6rem; top: 10%; right: 8%; border-radius: 30%; background: linear-gradient(135deg, #5f8bff, #a57bff); }
+.p-othio i:nth-child(3) { width: 1.6rem; height: 1.6rem; top: 10%; right: 8%; border-radius: 30%; background: linear-gradient(135deg, #17a6c4, #46dcc4); }
 /* orbit: ring + glass */
 .sk-prev.p-orbit { background: radial-gradient(60% 80% at 75% 0%, rgba(70, 227, 208, .35), transparent), radial-gradient(70% 80% at 10% 10%, rgba(123, 92, 255, .4), transparent), #070b22; }
 .p-orbit i:nth-child(1) { width: 5rem; height: 5rem; left: 50%; top: 50%; margin: -2.5rem 0 0 -2.5rem; border-radius: 50%; border: 3px solid rgba(170, 185, 255, .25); border-top-color: #46e3d0; border-right-color: #ffd27a; }

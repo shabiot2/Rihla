@@ -10,7 +10,7 @@
   // the app icon (same drawing as build/icon.svg) with the OTHIO wordmark under it
   function logo() {
     return '<svg class="in-mark" viewBox="0 0 400 560" aria-hidden="true"><defs>' +
-      '<linearGradient id="inG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f8bff"/><stop offset="1" stop-color="#a57bff"/></linearGradient>' +
+      '<linearGradient id="inG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17a6c4"/><stop offset="1" stop-color="#46dcc4"/></linearGradient>' +
       '<linearGradient id="inW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fb4ff"/><stop offset="1" stop-color="#56d8c6"/></linearGradient>' +
       '<radialGradient id="inH" cx="30%" cy="18%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
       '<g class="m-tile"><path d="M200 0C340 0 400 60 400 200S340 400 200 400 0 340 0 200 60 0 200 0Z" fill="url(#inG)"/>' +
@@ -93,7 +93,7 @@
       return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.36, s: r.height / 560 };
     }
     var T = target(), R = Math.hypot(W, H) * 0.62, P = [], D = [], i, t0 = performance.now(), land = null;
-    var COLS = ['120,190,255', '120,190,255', '120,190,255', '255,255,255', '170,215,255', '80,150,255'];
+    var COLS = ['110,225,215', '110,225,215', '110,225,215', '255,255,255', '170,240,230', '40,180,200'];
     for (i = 0; i < 140; i++) {
       var a = Math.random() * Math.PI * 2, rr = R * (0.55 + Math.random() * 0.55);
       P.push({ sx: Math.cos(a) * rr, sy: Math.sin(a) * rr, ox: (Math.random() - 0.5) * 120, oy: (Math.random() - 0.5) * 90,
@@ -102,7 +102,7 @@
     }
     for (i = 0; i < 46; i++) {
       D.push({ x: Math.random() * W, y: Math.random() * H, vy: 8 + Math.random() * 26, s: 0.6 + Math.random() * 1.6,
-        ph: Math.random() * 6.3, c: Math.random() < 0.75 ? '150,205,255' : '255,255,255' });
+        ph: Math.random() * 6.3, c: Math.random() < 0.75 ? '150,235,225' : '255,255,255' });
     }
     function dot(x, y, s, c, al) {
       if (al <= 0.01) return;
@@ -133,7 +133,7 @@
       if (land) {                                                   // shockwave ring
         var q = (t - LAND) / 900;
         if (q < 1) {
-          ctx.strokeStyle = 'rgba(150,210,255,' + (0.55 * (1 - q)).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(150,240,230,' + (0.55 * (1 - q)).toFixed(3) + ')';
           ctx.lineWidth = 3 * (1 - q) + 0.5;
           ctx.beginPath(); ctx.ellipse(land.x, land.y, 40 + q * Math.min(W, H) * 0.62, 30 + q * Math.min(W, H) * 0.42, 0, 0, 6.2832); ctx.stroke();
         }
@@ -164,7 +164,7 @@
       '<i class="in-flare"></i><i class="in-shine"></i></div>' +
       '<div class="in-side"><div class="in-wel">' + greeting() + '</div><div class="in-name">رحلة</div>' +
       '<div class="in-sub">' + App.esc([car, App.theme && App.theme.cur ? App.theme.cur.name : '', App.android.name].filter(Boolean).join(' • ')) + '</div>' +
-      '<div class="in-by">' + App.brand() + '<span>جميع الحقوق محفوظة © ' + App.d('2026') + ' OTHIO</span></div></div>' +
+      '<div class="in-by">' + App.brand() + '<span>جميع الحقوق محفوظة © ' + App.d('2026') + ' Othio</span></div></div>' +
       '</div>';
     document.body.appendChild(el);
     var gone = false;
