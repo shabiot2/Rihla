@@ -287,6 +287,7 @@
       row('نغمة الترحيب', 'مع شعار OTHIO عند تشغيل التطبيق', sw('sIntroS', s.introSound) + '<button class="btn" id="sIntro" style="margin-right:.8rem">' + App.icon('play') + 'شاهد</button>') + '</div>' +
       '<div class="sec"><div class="sec-title">النظام</div>' +
       row('الـGPS', App.esc(App.loc.status()), '<button class="btn" id="sGps">' + App.icon('gps') + 'إعدادات الموقع</button>') +
+      row('الموقع في الخلفية', 'يكمّل GPS ورحلاتي وأنت في بيتل ماب أو أي برنامج ثاني', sw('sBgGps', s.bgGps !== false)) +
       '<div class="btn-row">' +
       '<button class="btn" id="sRadioApp">' + App.icon('radio') + 'تطبيق الراديو</button>' +
       '<button class="btn" id="sBtApp">' + App.icon('bt') + 'تطبيق البلوتوث</button>' +
@@ -324,6 +325,10 @@
         App.voice.speak('هلا والله، هذا صوت رحلة الجديد');
         renderSettings(body);
       });
+    };
+    if (App.$('sBgGps')) App.$('sBgGps').onclick = function () {
+      s.bgGps = s.bgGps === false; this.classList.toggle('on', s.bgGps); App.saveSettings();
+      if (App.Native.has) App.Native.call('bg', s.bgGps ? '1الموقع ورحلاتي شغّالة في الخلفية' : '0');
     };
     bindSw('sChime', 'adhanChime');
     bindSw('sFull', 'full', function () { N.call('full', s.full ? '1' : '0'); });

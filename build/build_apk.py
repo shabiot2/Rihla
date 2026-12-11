@@ -32,7 +32,7 @@ KEYSTORE = os.path.join(HERE, 'release.p12')
 STOREPASS = 'camrynav2026'
 ALIAS = 'camry'
 APP_NAME = 'رحلة'
-VERSION_CODE, VERSION_NAME = 28, '3.6.1'
+VERSION_CODE, VERSION_NAME = 29, '3.6.2'
 # launcher icon (OTHIO family): a classic icon for every density, plus an adaptive icon
 # (background + foreground layers) that Android 8+ masks to the launcher's own shape
 ICON_DENSITIES = [('mdpi', 160), ('hdpi', 240), ('xhdpi', 320), ('xxhdpi', 480), ('xxxhdpi', 640)]
@@ -40,7 +40,7 @@ ICON_KEYS = ['icon', 'icon_bg', 'icon_fg']      # ids 0x7F010000.. in this order
 ICON_REF, ICON_BG_REF, ICON_FG_REF = 0x7F010000, 0x7F010001, 0x7F010002
 ICON_ADAPTIVE = 'res/drawable-anydpi-v26/icon.xml'
 
-PERMS = ['INTERNET', 'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'CHANGE_WIFI_STATE',
+PERMS = ['FOREGROUND_SERVICE', 'INTERNET', 'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'CHANGE_WIFI_STATE',
          'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'BLUETOOTH', 'BLUETOOTH_ADMIN',
          'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN', 'NEARBY_WIFI_DEVICES', 'POST_NOTIFICATIONS',
          'ACCESS_LOCATION_EXTRA_COMMANDS', 'READ_EXTERNAL_STORAGE']
@@ -97,6 +97,7 @@ def make_manifest():
               [E('intent-filter', {}, [
                   E('action', {'android:name': 'android.intent.action.MAIN'}),
                   E('category', {'android:name': 'android.intent.category.LAUNCHER'})])]),
+            E('service', {'android:name': PKG + '.Gps', 'android:exported': ('bool', False)}),
         ]),
     ])
     data = encode_xml(root)

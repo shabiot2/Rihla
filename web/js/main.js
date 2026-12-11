@@ -48,6 +48,9 @@
     if (App.trips) App.trips.init();
     App.fan.init();
     if (App.tires) App.tires.init();
+    if (App.map) App.map.init();
+    // keeps the GPS and رحلاتي going while Petal Maps or another app is in front (a quiet notification)
+    if (App.Native.has && App.settings.bgGps !== false) App.Native.call('bg', '1الموقع ورحلاتي شغّالة في الخلفية');
     if (App.cdata) App.cdata.init();
     if (App.live) App.live.init();
     App.loc.start();

@@ -19,6 +19,7 @@ SYS = 'Lcom/carnav/camry/Sys;'
 WEB = 'Lcom/carnav/camry/Web;'
 GNSS = 'Lcom/carnav/camry/Gnss;'
 RCV = 'Lcom/carnav/camry/Rcv;'
+GPS = 'Lcom/carnav/camry/Gps;'
 ACT = 'Landroid/app/Activity;'
 STR = 'Ljava/lang/String;'
 SB = 'Ljava/lang/StringBuilder;'
@@ -281,7 +282,7 @@ def build_classes():
             ('wifi', True), ('bt', True), ('tts', True), ('vol', True), ('key', True), ('full', True),
             ('home', True), ('temp', True), ('sys', True), ('net', True), ('cache', True),
             ('radios', False), ('start', True), ('ls', True), ('perm', True), ('probe', True),
-            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False)]
+            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True)]
     h = ['const-string v0, "ping"', S_EQ % ('v0', 'p1'), 'move-result v1', 'if-eqz v1, :c0',
          'const-string v0, "pong"', 'return-object v0']
     for k, (c, has_arg) in enumerate(cmds):
@@ -900,6 +901,45 @@ def build_classes():
         invoke-virtual {v2}, Lorg/json/JSONArray;->toString()Ljava/lang/String;
         move-result-object v0
         return-object v0
+    ''')
+
+    # "1": start the Gps service (a quiet notification keeps the app at foreground priority, so the GPS and رحلاتي carry
+    # on while Petal Maps or another app is in front); anything else stops it
+    main.method('bg', [STR], STR, 6, '''
+        new-instance v0, Landroid/content/Intent;
+        invoke-direct {v0}, Landroid/content/Intent;-><init>()V
+        const-string v1, "com.carnav.camry"
+        const-string v2, "com.carnav.camry.Gps"
+        invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+        :try_start
+        const-string v1, "1"
+        invoke-virtual {p1, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+        move-result v1
+        if-eqz v1, :stop
+        const/4 v1, 1
+        invoke-virtual {p1, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+        move-result-object v1
+        const-string v2, "x"
+        invoke-virtual {v0, v2, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+        sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+        const/16 v2, 26
+        if-lt v1, v2, :old
+        invoke-virtual {p0, v0}, Landroid/app/Activity;->startForegroundService(Landroid/content/Intent;)Landroid/content/ComponentName;
+        goto :ok
+        :old
+        invoke-virtual {p0, v0}, Landroid/app/Activity;->startService(Landroid/content/Intent;)Landroid/content/ComponentName;
+        goto :ok
+        :stop
+        invoke-virtual {p0, v0}, Landroid/app/Activity;->stopService(Landroid/content/Intent;)Z
+        :ok
+        :try_end
+        const-string v0, "1"
+        return-object v0
+        :handler
+        move-exception v0
+        const-string v0, "0"
+        return-object v0
+        .catchall {:try_start .. :try_end} :handler
     ''')
 
     main.method('probe', [STR], STR, 3, '''
@@ -2089,4 +2129,71 @@ def build_classes():
         .catchall {:h_start .. :h_end} :h_err
     ''')
 
-    return [main, chrome, sys_, web, gnss, rcv]
+    # the background service: nothing but a quiet ongoing notification, which keeps the whole app (GPS listener and
+    # WebView) at foreground priority; startForeground comes first, before anything that could fail
+    gps = ClassDef(GPS, 'Landroid/app/Service;')
+    gps.method('<init>', [], 'V', 1, '''
+        invoke-direct {p0}, Landroid/app/Service;-><init>()V
+        return-void
+    ''')
+    gps.method('onBind', ['Landroid/content/Intent;'], 'Landroid/os/IBinder;', 3, '''
+        const/4 v0, 0
+        return-object v0
+    ''')
+    gps.method('onStartCommand', ['Landroid/content/Intent;', 'I', 'I'], 'I', 14, '''
+        invoke-virtual {p0}, Landroid/app/Service;->getResources()Landroid/content/res/Resources;
+        move-result-object v6
+        const-string v7, "ic_menu_mylocation"
+        const-string v8, "drawable"
+        const-string v9, "android"
+        invoke-virtual {v6, v7, v8, v9}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+        move-result v6
+        if-nez v6, :icon
+        invoke-virtual {p0}, Landroid/app/Service;->getApplicationInfo()Landroid/content/pm/ApplicationInfo;
+        move-result-object v7
+        iget v6, v7, Landroid/content/pm/ApplicationInfo;->icon:I
+        :icon
+        invoke-virtual {p0}, Landroid/app/Service;->getApplicationInfo()Landroid/content/pm/ApplicationInfo;
+        move-result-object v7
+        invoke-virtual {p0}, Landroid/app/Service;->getPackageManager()Landroid/content/pm/PackageManager;
+        move-result-object v8
+        invoke-virtual {v7, v8}, Landroid/content/pm/ApplicationInfo;->loadLabel(Landroid/content/pm/PackageManager;)Ljava/lang/CharSequence;
+        move-result-object v3
+        const/4 v9, 0
+        if-eqz p1, :notext
+        const-string v7, "x"
+        invoke-virtual {p1, v7}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+        move-result-object v9
+        :notext
+        sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+        const/16 v1, 26
+        if-lt v0, v1, :old
+        const-string v0, "notification"
+        invoke-virtual {p0, v0}, Landroid/app/Service;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+        move-result-object v0
+        check-cast v0, Landroid/app/NotificationManager;
+        new-instance v1, Landroid/app/NotificationChannel;
+        const-string v2, "rihla"
+        const/4 v4, 2
+        invoke-direct {v1, v2, v3, v4}, Landroid/app/NotificationChannel;-><init>(Ljava/lang/String;Ljava/lang/CharSequence;I)V
+        invoke-virtual {v0, v1}, Landroid/app/NotificationManager;->createNotificationChannel(Landroid/app/NotificationChannel;)V
+        new-instance v5, Landroid/app/Notification$Builder;
+        invoke-direct {v5, p0, v2}, Landroid/app/Notification$Builder;-><init>(Landroid/content/Context;Ljava/lang/String;)V
+        goto :built
+        :old
+        new-instance v5, Landroid/app/Notification$Builder;
+        invoke-direct {v5, p0}, Landroid/app/Notification$Builder;-><init>(Landroid/content/Context;)V
+        :built
+        invoke-virtual {v5, v6}, Landroid/app/Notification$Builder;->setSmallIcon(I)Landroid/app/Notification$Builder;
+        invoke-virtual {v5, v3}, Landroid/app/Notification$Builder;->setContentTitle(Ljava/lang/CharSequence;)Landroid/app/Notification$Builder;
+        invoke-virtual {v5, v9}, Landroid/app/Notification$Builder;->setContentText(Ljava/lang/CharSequence;)Landroid/app/Notification$Builder;
+        const/4 v7, 1
+        invoke-virtual {v5, v7}, Landroid/app/Notification$Builder;->setOngoing(Z)Landroid/app/Notification$Builder;
+        invoke-virtual {v5}, Landroid/app/Notification$Builder;->build()Landroid/app/Notification;
+        move-result-object v5
+        const/16 v6, 0x52
+        invoke-virtual {p0, v6, v5}, Landroid/app/Service;->startForeground(ILandroid/app/Notification;)V
+        const/4 v0, 1
+        return v0
+    ''')
+    return [main, chrome, sys_, web, gnss, rcv, gps]
