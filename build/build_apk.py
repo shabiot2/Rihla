@@ -32,7 +32,7 @@ KEYSTORE = os.path.join(HERE, 'release.p12')
 STOREPASS = 'camrynav2026'
 ALIAS = 'camry'
 APP_NAME = 'رحلة'
-VERSION_CODE, VERSION_NAME = 29, '3.6.2'
+VERSION_CODE, VERSION_NAME = 30, '3.6.3'
 # launcher icon (OTHIO family): a classic icon for every density, plus an adaptive icon
 # (background + foreground layers) that Android 8+ masks to the launcher's own shape
 ICON_DENSITIES = [('mdpi', 160), ('hdpi', 240), ('xhdpi', 320), ('xxhdpi', 480), ('xxxhdpi', 640)]

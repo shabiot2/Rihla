@@ -1,6 +1,6 @@
 /* map.js — the live map inside رحلة: OpenStreetMap drawn by CARTO (dark or light, to match the theme), the car as an
    arrow that turns with its heading, the chosen destination, follow mode, drag, pinch and the + / − buttons. Tiles come
-   from the network and the WebView keeps them in its cache, so a road seen once shows again without internet. The
+   from the network once and are kept on the unit (IndexedDB), so a road seen once shows again without internet. The
    spoken navigation itself opens in the navigation app (Petal Maps when it is installed). Written for «رحلة» by أبو دانة للبرمجة. */
 (function () {
   'use strict';
@@ -20,15 +20,51 @@
   function url(z, x, y) {
     return 'https://' + 'abcd'[(x + y) % 4] + '.basemaps.cartocdn.com/' + (dark ? 'dark_all' : 'rastertiles/voyager') + '/' + z + '/' + x + '/' + y + '.png';
   }
+  // every tile shown is kept on the unit, so the map works without internet wherever the car has been
+  var db = null, dbq = [], puts = 0;
+  function idb(cb) {
+    if (db !== null) return cb(db);
+    dbq.push(cb); if (dbq.length > 1) return;
+    function done(d) { db = d; dbq.splice(0).forEach(function (f) { f(d); }); }
+    try {
+      var r = indexedDB.open('rihla-map', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('t'); };
+      r.onsuccess = function () { done(r.result); };
+      r.onerror = function () { done(false); };
+    } catch (e) { done(false); }
+  }
+  function getT(k, cb) {
+    idb(function (d) {
+      if (!d) return cb(null);
+      try { var q = d.transaction('t').objectStore('t').get(k); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; }
+      catch (e) { cb(null); }
+    });
+  }
+  function putT(k, b) {
+    idb(function (d) {
+      if (!d) return;
+      try {
+        var os = d.transaction('t', 'readwrite').objectStore('t');
+        os.put(b, k);
+        if (++puts % 200 === 0) { var c = os.count(); c.onsuccess = function () { if (c.result > 9000) os.clear(); }; }   // ~150 MB at most
+      } catch (e) { }
+    });
+  }
   function tile(z, x, y) {
     var k = (dark ? 'd' : 'l') + z + '/' + x + '/' + y, t = cache[k];
     if (t) return t;
     t = cache[k] = new Image();
     t.onload = ask;
     t.onerror = function () { setTimeout(function () { delete cache[k]; }, 15000); };
-    t.src = url(z, x, y);
+    getT(k, function (blob) {
+      if (blob) { t.src = URL.createObjectURL(blob); return; }
+      var u = url(z, x, y);
+      fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then(function (b) { putT(k, b); t.src = URL.createObjectURL(b); })
+        .catch(function () { t.src = u; });      // offline, or no CORS: the plain image (the WebView's cache may have it)
+    });
     order.push(k);
-    if (order.length > MAXC) delete cache[order.shift()];
+    if (order.length > MAXC) { var ok = order.shift(), o = cache[ok]; if (o && /^blob:/.test(o.src)) URL.revokeObjectURL(o.src); delete cache[ok]; }
     return t;
   }
   function ask() { if (!raf && cv) raf = requestAnimationFrame(draw); }
