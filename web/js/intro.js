@@ -1,10 +1,27 @@
-/* intro.js — the start-up welcome. The Abu Dana logo assembles itself: light particles rush in, the emblem lands
-   with a flare and a bell chord, an orbit of light circles it, the name writes in from the right, a shine sweeps
-   across — then the logo slides aside for «رحلة». About six seconds; a tap skips it. */
+/* intro.js — the start-up welcome. The «رحلة» icon of the OTHIO family assembles itself: light particles rush
+   in, the tile lands with a flare and a bell chord, the map pin draws itself, smiles and gets its sparkle, the road
+   dashes in, an orbit of light circles it and the OTHIO wordmark rises — then the logo slides aside for «رحلة».
+   About six seconds; a tap skips it. */
 (function () {
   'use strict';
   var I = App.intro = {};
   var LAND = 1350, OUT = 5300, END = 6000;
+
+  // the app icon (same drawing as build/icon.svg) with the OTHIO wordmark under it
+  function logo() {
+    return '<svg class="in-mark" viewBox="0 0 400 560" aria-hidden="true"><defs>' +
+      '<linearGradient id="inG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f8bff"/><stop offset="1" stop-color="#a57bff"/></linearGradient>' +
+      '<linearGradient id="inW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fb4ff"/><stop offset="1" stop-color="#56d8c6"/></linearGradient>' +
+      '<radialGradient id="inH" cx="30%" cy="18%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
+      '<g class="m-tile"><path d="M200 0C340 0 400 60 400 200S340 400 200 400 0 340 0 200 60 0 200 0Z" fill="url(#inG)"/>' +
+      '<path d="M200 0C340 0 400 60 400 200S340 400 200 400 0 340 0 200 60 0 200 0Z" fill="url(#inH)"/></g>' +
+      '<g transform="translate(200 214) scale(.86) translate(-200 -214)">' +
+      '<path class="m-pin" pathLength="100" d="M200 320 C150 262 108 222 108 168 A92 92 0 1 1 292 168 C292 222 250 262 200 320 Z" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round"/>' +
+      '<path class="m-smile" pathLength="100" d="M162 182 Q200 214 238 182" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>' +
+      '<path class="m-spark" d="M236 104 L241 121 L258 126 L241 131 L236 148 L231 131 L214 126 L231 121 Z" fill="#fff"/>' +
+      '<path class="m-road" d="M116 356 Q200 336 284 356" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="30 24" opacity=".9"/></g>' +
+      '<text class="m-word" x="200" y="522" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="96" letter-spacing="4" fill="url(#inW)">OTHIO</text></svg>';
+  }
 
   function greeting() {
     var h = new Date().getHours();
@@ -73,7 +90,7 @@
     var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
     function target() {
       var r = logo.getBoundingClientRect();
-      return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.33, s: r.height / 720 };
+      return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.36, s: r.height / 560 };
     }
     var T = target(), R = Math.hypot(W, H) * 0.62, P = [], D = [], i, t0 = performance.now(), land = null;
     var COLS = ['120,190,255', '120,190,255', '120,190,255', '255,255,255', '170,215,255', '80,150,255'];
@@ -141,14 +158,13 @@
     el.innerHTML =
       '<canvas class="in-fx"></canvas><i class="in-glow"></i>' +
       '<div class="in-stage">' +
-      '<div class="in-logo" role="img" aria-label="أبو دانة للبرمجة">' +
-      '<i class="lg p-emb"></i><i class="lg p-name"></i><i class="lg p-sub"></i><i class="lg p-lat"></i>' +
-      '<svg class="in-orbit" viewBox="0 0 566 720"><ellipse class="orb" cx="292" cy="236" rx="222" ry="96" transform="rotate(-24 292 236)" pathLength="100"/>' +
-      '<ellipse class="orb core" cx="292" cy="236" rx="222" ry="96" transform="rotate(-24 292 236)" pathLength="100"/></svg>' +
+      '<div class="in-logo" role="img" aria-label="رحلة من OTHIO">' + logo() +
+      '<svg class="in-orbit" viewBox="0 0 400 560"><ellipse class="orb" cx="200" cy="200" rx="230" ry="96" transform="rotate(-24 200 200)" pathLength="100"/>' +
+      '<ellipse class="orb core" cx="200" cy="200" rx="230" ry="96" transform="rotate(-24 200 200)" pathLength="100"/></svg>' +
       '<i class="in-flare"></i><i class="in-shine"></i></div>' +
       '<div class="in-side"><div class="in-wel">' + greeting() + '</div><div class="in-name">رحلة</div>' +
       '<div class="in-sub">' + App.esc([car, App.theme && App.theme.cur ? App.theme.cur.name : '', App.android.name].filter(Boolean).join(' • ')) + '</div>' +
-      '<div class="in-by">' + App.brand() + '<span>جميع الحقوق محفوظة © ' + App.d('2026') + ' أبو دانة للبرمجة</span></div></div>' +
+      '<div class="in-by">' + App.brand() + '<span>جميع الحقوق محفوظة © ' + App.d('2026') + ' OTHIO</span></div></div>' +
       '</div>';
     document.body.appendChild(el);
     var gone = false;

@@ -207,35 +207,34 @@
 
 .note .ic { width: 2.2vmin; height: 2.2vmin; vertical-align: middle; margin-left: .3vw; }
 
-/* ---------- start-up welcome: the Abu Dana logo assembles itself (see js/intro.js) ---------- */
+/* ---------- start-up welcome: the «رحلة» icon of the OTHIO family assembles itself (see js/intro.js) ---------- */
 .intro { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 120; display: flex; align-items: center; justify-content: center;
-  overflow: hidden; background: radial-gradient(120% 100% at 50% 40%, #050b16 0%, #010205 70%, #000 100%);
+  overflow: hidden; background: radial-gradient(120% 100% at 50% 40%, #0b1030 0%, #03040e 70%, #000 100%);
   transition: opacity .6s ease, transform .6s ease; --slide: translateX(-21vw); }
 .intro.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
 .in-fx { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 .in-glow { position: absolute; left: 50%; top: 50%; width: 130vmin; height: 130vmin; margin: -65vmin 0 0 -65vmin; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(36,120,235,.34) 0%, rgba(20,64,150,.14) 36%, transparent 68%); animation: inGlow 6s ease-out both; }
+  background: radial-gradient(circle, rgba(105,120,255,.32) 0%, rgba(80,70,190,.14) 36%, transparent 68%); animation: inGlow 6s ease-out both; }
 @keyframes inGlow { 0% { opacity: 0; transform: scale(.55); } 24% { opacity: 1; transform: scale(1); } 55% { opacity: .7; } 100% { opacity: .95; transform: scale(1.1); } }
 .in-stage { position: relative; display: flex; align-items: center; justify-content: center; }
-/* screen blending drops the logo's black background, so it sits on the glow instead of on a dark card */
-.in-logo { --lh: 88vh; position: relative; height: var(--lh); width: calc(var(--lh) * .7861); flex: none; mix-blend-mode: screen;
-  filter: contrast(1.2) brightness(.95) drop-shadow(0 0 0 rgba(80,170,255,0));
-  -webkit-mask: radial-gradient(ellipse 50% 53% at 50% 50%, #000 80%, transparent 100%); mask: radial-gradient(ellipse 50% 53% at 50% 50%, #000 80%, transparent 100%);
+.in-logo { --lh: 74vh; position: relative; height: var(--lh); width: calc(var(--lh) * .7143); flex: none;
   animation: inSlide .95s 3.05s cubic-bezier(.65,0,.25,1) both, inBreath 2.4s 4s ease-in-out infinite; }
 @keyframes inSlide { from { transform: var(--slide); } to { transform: none; } }
-@keyframes inBreath { 50% { filter: contrast(1.2) brightness(1.08) drop-shadow(0 0 2.4vmin rgba(80,170,255,.35)); } }
-.in-logo .lg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
-  background: url("../img/splash.jpg") center / 100% 100% no-repeat; }
-/* the emblem (A, orbit, pixels, code sign) lands out of a blur with a flash */
-.lg.p-emb { clip-path: inset(7% 0 44.4% 0); transform-origin: 50% 33%; animation: pEmb 1.05s .4s cubic-bezier(.2,.75,.15,1) both; }
-@keyframes pEmb { from { opacity: 0; transform: scale(2); filter: blur(16px) brightness(2.4); }
-  65% { opacity: 1; filter: blur(0) brightness(1.6); } to { opacity: 1; transform: none; filter: none; } }
-/* «ابو دانه» writes in from the right, «للبرمجة» opens from the centre, the Latin line rises */
-.lg.p-name { clip-path: inset(55.6% 0 27.8% 100%); animation: pName .85s 1.75s cubic-bezier(.45,0,.2,1) both; }
-@keyframes pName { from { clip-path: inset(55.6% 0 27.8% 100%); filter: brightness(2.2); } to { clip-path: inset(55.6% 0 27.8% 0%); filter: none; } }
-.lg.p-sub { clip-path: inset(72.2% 0 20.6% 0); transform-origin: 50% 75.8%; animation: pSub .7s 2.35s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes pSub { from { opacity: 0; transform: scaleX(.15); } to { opacity: 1; transform: none; } }
-.lg.p-lat { clip-path: inset(79.4% 0 9.7% 0); animation: pLat .8s 2.65s ease-out both; }
+@keyframes inBreath { 50% { filter: drop-shadow(0 0 2.4vmin rgba(140,150,255,.4)); } }
+.in-mark { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
+/* the tile lands out of a blur, the pin draws itself, smiles, sparkles, and the road dashes in */
+.in-mark .m-tile { transform-origin: 200px 200px; animation: pEmb 1.05s .4s cubic-bezier(.2,.75,.15,1) both; }
+@keyframes pEmb { from { opacity: 0; transform: scale(1.9); filter: blur(16px) brightness(2); }
+  65% { opacity: 1; filter: blur(0) brightness(1.4); } to { opacity: 1; transform: none; filter: none; } }
+.in-mark .m-pin { stroke-dasharray: 100; stroke-dashoffset: 100; animation: mDraw 1s 1.45s cubic-bezier(.6,0,.3,1) both; }
+.in-mark .m-smile { stroke-dasharray: 100; stroke-dashoffset: 100; animation: mDraw .5s 2.2s ease-out both; }
+@keyframes mDraw { to { stroke-dashoffset: 0; } }
+.in-mark .m-spark { transform-origin: 236px 126px; animation: mSpark .6s 2.55s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes mSpark { from { transform: scale(0) rotate(-90deg); } to { transform: none; } }
+.in-mark .m-road { animation: mRoad .7s 2.7s ease-out both; }
+@keyframes mRoad { from { opacity: 0; stroke-dashoffset: 60; } to { opacity: .9; stroke-dashoffset: 0; } }
+.in-mark .m-word { font-family: "Quicksand", sans-serif; font-weight: 700; font-size: 96px; letter-spacing: 4px;
+  animation: pLat .8s 2.85s ease-out both; }
 @keyframes pLat { from { opacity: 0; transform: translateY(2.2vmin); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 /* a comet of light circles the emblem once */
 .in-orbit { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -244,7 +243,7 @@
 .in-orbit .orb.core { stroke: #ffffff; stroke-width: 2.2; stroke-dasharray: 16 114; filter: none; animation-delay: .76s; }
 @keyframes orb { 0% { stroke-dashoffset: 105; opacity: 0; } 12% { opacity: 1; } 78% { opacity: 1; } 100% { stroke-dashoffset: -32; opacity: 0; } }
 /* flash + anamorphic streak when the emblem lands */
-.in-flare { position: absolute; left: 50%; top: 33%; width: calc(var(--lh) * .55); height: calc(var(--lh) * .55); border-radius: 50%; pointer-events: none;
+.in-flare { position: absolute; left: 50%; top: 36%; width: calc(var(--lh) * .55); height: calc(var(--lh) * .55); border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(150,210,255,.6) 16%, rgba(60,140,255,.2) 40%, transparent 68%);
   transform: translate(-50%, -50%) scale(.1); opacity: 0; animation: flare .95s 1.3s ease-out both; }
 .in-flare::after { content: ""; position: absolute; left: -80%; right: -80%; top: 50%; height: .5vmin; margin-top: -.25vmin; border-radius: 50%;
@@ -272,7 +271,7 @@
 @media (max-aspect-ratio: 1/1) {
   .intro { --slide: translateY(15vh); }
   .in-stage { flex-direction: column; }
-  .in-logo { --lh: 54vh; }
+  .in-logo { --lh: 48vh; }
   .in-side { width: auto; margin: 2vmin 0 0; }
   @keyframes sideIn { from { opacity: 0; transform: translateY(2vh); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
 }
@@ -303,8 +302,9 @@
 
 /* ---------- brand credit ---------- */
 .brand { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; font-family: var(--f-disp); }
-.brand b { font-size: 2.6vmin; font-weight: 800; background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.brand small { font-size: 1.5vmin; font-weight: 700; color: var(--accent); letter-spacing: .14em; margin-top: .3vmin; }
+.brand b { font-size: 2.6vmin; font-weight: 700; font-family: "Quicksand", sans-serif; letter-spacing: .06em; direction: ltr;
+  background: linear-gradient(90deg, #6fb4ff, #56d8c6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand small { font-size: 1.5vmin; font-weight: 700; color: var(--accent); margin-top: .4vmin; }
 .brand.lg b { font-size: 4.2vmin; }
 .brand.lg small { font-size: 2vmin; }
 .about { display: flex; align-items: center; padding: 1.8vmin 1.8vw; border-radius: 18px; border: 1px solid var(--line2);

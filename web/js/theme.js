@@ -29,6 +29,8 @@
   // ---------- the skins ----------
   // layout: how the home grid is arranged (CSS), viz: how home.js draws the prayer day, metal: the logo bezel
   var SKINS = {
+    othio: { name: 'أوثيو', sub: 'هوية OTHIO: كحلي هادئ لليل وتدرّج الشعار وخط دائري واضح', layout: 'orbit', viz: 'ring', metal: 'silver',
+      font: '"Baloo Bhaijaan 2"', bg: '#060a1c', fg: '#f1f3ff' },
     orbit: { name: 'مدار', sub: 'حلقة يومك حول الساعة تحت أضواء الشفق', layout: 'orbit', viz: 'ring', metal: 'silver',
       font: '"Readex Pro"', bg: '#050817', fg: '#eef2ff' },
     dune: { name: 'كثبان', sub: 'سماء تتلوّن مع الشمس فوق الرمال', layout: 'dune', viz: 'sun', metal: 'gold',
@@ -52,8 +54,8 @@
     founding: { name: 'يوم التأسيس', sub: 'طين نجدي ونقش السدو — في موسمه', layout: 'dune', viz: 'sun', metal: 'gold', occasion: 'founding',
       font: '"Aref Ruqaa"', bg: '#3b2414', fg: '#fbf1dc' }
   };
-  var ORDER = ['orbit', 'live', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding'];
-  var LEGACY = { silver: 'orbit', royal: 'orbit', match: 'pure', black: 'luxe', custom: 'orbit' };   // skins of v2.x
+  var ORDER = ['othio', 'orbit', 'live', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding'];
+  var LEGACY = { silver: 'orbit', royal: 'orbit', match: 'pure', black: 'luxe', custom: 'othio' };   // skins of v2.x
   var METAL = {
     silver: ['#ffffff', '#d3d9de', '#7f8891', '#e2e6e9', '#8a939b'],
     gold: ['#fff7e0', '#ead08c', '#8a6a33', '#f3dca6', '#9c7a3f'],
@@ -193,11 +195,11 @@
   };
   C.BRANDS = BRANDS; C.COLORS = COLORS; C.BODIES = BODIES;
 
-  // ---------- brand credit: أبو دانة للبرمجة ----------
+  // ---------- brand credit: OTHIO, the family of apps — made by أبو دانة للبرمجة ----------
   App.brand = function (cls) {
-    return '<span class="brand ' + (cls || '') + '"><b>أبو دانة</b><small>للبرمجة</small></span>';
+    return '<span class="brand ' + (cls || '') + '"><b>OTHIO</b><small>أبو دانة للبرمجة</small></span>';
   };
-  App.BRAND = 'أبو دانة للبرمجة';
+  App.BRAND = 'OTHIO — أبو دانة للبرمجة';
   App.APP_NAME = 'رحلة';
 
   // ---------- occasions ----------
@@ -244,9 +246,9 @@
     if (occ && occ.weekly && s.autoFriday === false) occ = App.occasion(null, true);
     if (occ && (occ.weekly || s.autoOccasion !== false) && s.themeLocked !== occKey(occ)) return occ.theme;
     var k = LEGACY[s.theme] || s.theme;
-    return SKINS[k] ? k : 'orbit';
+    return SKINS[k] ? k : 'othio';
   };
-  TH.get = function (key) { return SKINS[key] || SKINS.orbit; };
+  TH.get = function (key) { return SKINS[key] || SKINS.othio; };
   function swap(key) {
     var s = SKINS[key], b = document.body, st = document.documentElement.style;
     b.setAttribute('data-skin', key);
