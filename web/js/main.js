@@ -45,6 +45,7 @@
     if (App.stories) App.stories.init();
     App.adhkar.init();
     App.tasks.init();
+    if (App.trips) App.trips.init();
     App.fan.init();
     if (App.tires) App.tires.init();
     if (App.cdata) App.cdata.init();

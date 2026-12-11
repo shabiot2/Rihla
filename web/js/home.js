@@ -455,6 +455,11 @@
     return o;
   }
   var SCENES = {
+    othio: function () {
+      return '<i class="oglow g1"></i><i class="oglow g2"></i>' + stars(90, .9, 13) +
+        '<i class="oroad"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M-20 170 Q500 40 1020 170" fill="none" stroke="#a8f0e6" ' +
+        'stroke-width="6" stroke-linecap="round" stroke-dasharray="46 34"/></svg></i>';
+    },
     orbit: function () { return '<i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i>' + stars(110, 1, 7); },
     national: function () { return '<i class="fx-pat"></i><i class="sweep"></i>'; },
     dune: function () { return '<i class="sky"></i>' + stars(90, .6, 3) + dunes(); },
@@ -672,6 +677,8 @@
     if (!rideDone && Date.now() - BOOT < 10 * 60000) {
       return { ic: 'car', k: 'دعاء الركوب', t: RIDE, q: 1, b: [['اسمعه', 'speak', function () { App.nav.say(RIDE); }], ['تم', 'check', function () { rideDone = true; smart(); }]] };
     }
+    var TR = App.trips && App.trips.card(now);
+    if (TR) return TR;
     var TF = App.tires && App.tires.nag();
     if (TF && TF.k === 'none') return { ic: 'tire', k: 'ضغط الإطارات', t: 'سجّل ضغط كفراتك', s: 'المطلوب للكامري ' + App.tires.fmt(App.tires.rec()) + ' — وأنبهك إذا كفر ناقص',
       b: [['سجّل', 'edit', function () { App.tires.open(true); }], ['لاحقاً', 'clock', function () { App.tires.snooze(); smart(); }]] };

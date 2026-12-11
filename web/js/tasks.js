@@ -260,10 +260,13 @@
   function renderTasks(body) {
     var tab = TK.tab || 'today';
     body.innerHTML = '<div class="tabs"><button data-t="today"' + (tab === 'today' ? ' class="on"' : '') + '>' + App.icon('tasks') + ' مهام اليوم</button>' +
-      '<button data-t="car"' + (tab === 'car' ? ' class="on"' : '') + '>' + App.icon('car') + ' سيارتي والصيانة</button></div><div id="tBody"></div>';
+      '<button data-t="car"' + (tab === 'car' ? ' class="on"' : '') + '>' + App.icon('car') + ' سيارتي والصيانة</button>' +
+      (App.trips ? '<button data-t="trips"' + (tab === 'trips' ? ' class="on"' : '') + '>' + App.icon('route') + ' رحلاتي</button>' : '') +
+      '</div><div id="tBody"></div>';
     body.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { TK.tab = b.dataset.t; App.panels.refresh(); }; });
     var tb = App.$('tBody');
     if (tab === 'car') { renderCar(tb); return; }
+    if (tab === 'trips' && App.trips) { App.trips.render(tb); return; }
     var open = TK.list.filter(function (x) { return !x.done; }), done = TK.list.filter(function (x) { return x.done; });
     tb.innerHTML = assistHtml() +
       '<form class="search-input" id="tForm">' + App.icon('plus') + '<input id="tInput" placeholder="أضف مهمة… مثل: صيدلية، بنزين، توصيل الأولاد" autocomplete="off" enterkeyhint="done">' +
