@@ -16,7 +16,7 @@ WHEN = {
     'luxe': (2026, 11, 16, 13, 7), 'pure': (2026, 11, 16, 10, 21), 'girls': (2026, 11, 16, 16, 2), 'glass': (2026, 11, 16, 18, 41), 'live': (2026, 11, 16, 21, 12),
     'friday': (2026, 11, 20, 10, 46), 'national': (2026, 9, 23, 9, 15), 'founding': (2027, 2, 22, 19, 25),
 }
-ORDER = ['orbit', 'live', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding']
+ORDER = ['orbit', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding']
 
 
 SP = '/tmp/dev-0/-home-dev/1696dbce-1f1f-58f1-a7e0-73ec14da2a1a/scratchpad'
