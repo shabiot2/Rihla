@@ -204,3 +204,9 @@ body.has-map #prayerCard { display: none !important; }
 .mp.mini .mp-spd { z-index: 2; bottom: 10px; right: 10px; min-width: 64px; padding: 5px 10px; }
 .mp.mini .mp-spd b { font-size: 22px; }
 .mp.mini .mp-wait { z-index: 2; top: 10px; right: 10px; font-size: 13px; padding: 6px 10px; }
+
+/* where the clock sits in the middle (default, orbit and live layouts), the map takes the middle and the clock (with
+   its ring of prayer times) moves to the side */
+body.has-map:is([data-layout="orbit"], [data-layout="live"], [data-layout="othio"]) #wMap { grid-area: core; }
+body.has-map:is([data-layout="orbit"], [data-layout="live"], [data-layout="othio"]) #wClock,
+body.has-map:is([data-layout="orbit"], [data-layout="live"], [data-layout="othio"]) #wViz { grid-area: prayer; }
