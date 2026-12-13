@@ -135,9 +135,10 @@ def run(w, h, name, actions, settings=None, clock=None, net='1', hero=False):
         ctx.add_init_script(BRIDGE + ("window.__net='0';" if net == '0' else '') + ('' if hero else 'window.__noHero=true;'))
         st = {'onboarded': 2, 'maps': True}
         st.update(settings or {})
-        ctx.add_init_script('if(!sessionStorage.getItem("seeded")){sessionStorage.setItem("seeded","1");'
+        # top frame only: a blocked map frame (no network here) has no storage of its own
+        ctx.add_init_script('if(window.top===window)try{if(!sessionStorage.getItem("seeded")){sessionStorage.setItem("seeded","1");'
                             'localStorage.clear();localStorage.setItem("cn.settings", %s);'
-                            'localStorage.setItem("cn.brief." + new Date().toDateString(), "true");}' % json.dumps(json.dumps(st)))
+                            'localStorage.setItem("cn.brief." + new Date().toDateString(), "true");}}catch(e){}' % json.dumps(json.dumps(st)))
         page = ctx.new_page()
         errors = []
         page.on('pageerror', lambda e: errors.append('pageerror: %s' % e))
