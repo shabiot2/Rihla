@@ -43,7 +43,6 @@
       font: '"IBM Plex Sans Arabic"', bg: '#eef1f7', fg: '#11142a' },
     girls: { name: 'بناتي', sub: 'وردي ناعم بالغيوم والنجوم وصوركم', layout: 'girls', viz: 'rainbow', metal: 'rose',
       font: '"Baloo Bhaijaan 2"', bg: '#ffe4ea', fg: '#7a3d52' },
-      font: '"Alexandria"', bg: '#05060d', fg: '#f3f5ff' },
     glass: { name: 'زجاج', sub: 'زجاج مغبّش بصورة بناتك — وألوانه من ألوانها', layout: 'glass', viz: 'halo', metal: 'silver',
       font: '"Alexandria"', bg: '#1b0f2e', fg: '#fff0f7' },
     friday: { name: 'الجمعة', sub: 'محراب وزخارف ذهبية — تلقائي كل جمعة', layout: 'friday', viz: 'arch', metal: 'gold', occasion: 'friday',
