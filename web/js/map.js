@@ -110,6 +110,7 @@
   function onLoc() {
     var f = here();
     if (!f || !cv) return;
+    var w = document.querySelector('.mp-wait'); if (w) w.remove();
     if (st.follow) { st.lat = f.lat; st.lon = f.lon; }
     if (gl.on) gLoad(false);
     ask();
@@ -158,7 +159,7 @@
     var f = here(), now = Date.now();
     if (!force) {
       if (!f || !st.follow) return;
-      var moved = gl.at ? dist(gl.at, f) : 1e9, every = dest ? 60000 : 12000, far = dest ? 800 : 120;
+      var moved = gl.at ? dist(gl.at, f) : 1e9, every = (dest ? 60000 : 12000) * (mini ? 2.5 : 1), far = (dest ? 800 : 120) * (mini ? 2.5 : 1);
       if (now - gl.t < every && moved < far) return;
       if (moved < 25 && now - gl.t < 120000) return;
     }
@@ -182,38 +183,62 @@
     gl.on = on && online(); App.settings.mapSrc = on ? 'google' : 'saved';
     var root = cv && cv.parentNode; if (!root) return;
     root.classList.toggle('g', gl.on);
-    App.$('mpSrc').classList.toggle('on', gl.on);
-    App.$('mpSat').style.display = gl.on ? '' : 'none';
+    if (App.$('mpSrc')) App.$('mpSrc').classList.toggle('on', gl.on);
+    if (App.$('mpSat')) App.$('mpSat').style.display = gl.on ? '' : 'none';
     if (gl.on) { gl.busy = false; gLoad(true); } else { App.$('mpG').innerHTML = ''; ask(); }
   }
 
   M.setDest = function (d) { dest = d && d.lat ? { lat: d.lat, lon: d.lon, name: d.name } : null; App.store.set('mapDest', dest); ask(); };
-  function render(body) {
+  // one live view at a time: the card on the dashboard, or the full panel while it is open
+  var mini = false;
+  function mount(el, small) {
+    mini = !!small;
     var bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [0, 0, 0];
     dark = (+bg[0] * .3 + +bg[1] * .59 + +bg[2] * .11) < 140;
     st.z = App.settings.mapZoom || 16; st.follow = true;
     var f = here(); if (f) { st.lat = f.lat; st.lon = f.lon; }
-    body.innerHTML = '<div class="mp' + (dark ? ' dark' : '') + '"><canvas id="mpCv"></canvas><div class="mp-g" id="mpG"></div>' +
+    el.innerHTML = '<div class="mp' + (dark ? ' dark' : '') + (mini ? ' mini' : '') + '"><canvas id="mpCv"></canvas><div class="mp-g" id="mpG"></div>' +
       '<div class="mp-spd"><b id="mpSpd">—</b><small>كم/س</small></div>' +
+      (mini ? '<button class="mp-tap" id="mpTap" aria-label="افتح الخريطة"></button>' +
+        '<div class="mp-ctl"><button class="mp-b" id="mpCp" aria-label="CarPlay">' + App.icon('carplay') + '</button>' +
+        '<button class="mp-b" id="mpBig" aria-label="كبّر الخريطة">' + App.icon('map') + '</button></div>' :
       '<div class="mp-ctl"><button class="mp-b" id="mpIn" aria-label="تكبير">+</button><button class="mp-b" id="mpOut" aria-label="تصغير">−</button>' +
       '<button class="mp-b" id="mpFollow" aria-label="تتبع السيارة">' + App.icon('gps') + '</button>' +
       '<button class="mp-b mp-t" id="mpSrc" aria-label="خرائط قوقل">G</button><button class="mp-b mp-t" id="mpSat" aria-label="قمر صناعي">' + App.icon('globe') + '</button></div>' +
-      (dest ? '<button class="btn primary mp-go" id="mpGo">' + App.icon('route') + 'انطلق إلى ' + App.esc(dest.name || 'الوجهة') + '</button>' : '') +
+      (dest ? '<button class="btn primary mp-go" id="mpGo">' + App.icon('route') + 'انطلق إلى ' + App.esc(dest.name || 'الوجهة') + '</button>' : '')) +
       (f ? '' : '<div class="mp-wait">بانتظار إشارة GPS…</div>') +
       '<div class="mp-attr" dir="ltr">© OpenStreetMap © CARTO</div></div>';
-    cv = App.$('mpCv'); g = cv.getContext('2d'); size(); gestures(cv);
-    App.$('mpIn').onclick = function () { zoom(1); };
-    App.$('mpOut').onclick = function () { zoom(-1); };
-    App.$('mpFollow').onclick = function () { st.follow = true; onLoc(); if (gl.on) gLoad(true); ask(); };
-    App.$('mpSrc').onclick = function () { gShow(!gl.on); App.saveSettings(); if (!gl.on && App.settings.mapSrc === 'google') App.toast('قوقل يحتاج نت — هذي الخريطة المحفوظة'); };
-    App.$('mpSat').onclick = function () { gl.sat = !gl.sat; this.classList.toggle('on', gl.sat); gLoad(true); };
-    gl.at = null; gShow(App.settings.mapSrc !== 'saved');
-    if (App.$('mpGo')) App.$('mpGo').onclick = function () { App.nav.start(dest); };
+    cv = App.$('mpCv'); g = cv.getContext('2d'); size();
+    if (mini) {
+      App.$('mpTap').onclick = App.$('mpBig').onclick = function () { App.panels.open('map'); };
+      var cp = App.$('mpCp'), lp = null, long = false;      // CarPlay keeps its place: tap to open, hold to choose the app
+      cp.onpointerdown = function () { long = false; clearTimeout(lp); lp = setTimeout(function () { long = true; App.home.openCarplay(true); }, 700); };
+      cp.onpointerup = cp.onpointerleave = function () { clearTimeout(lp); };
+      cp.onclick = function () { if (!long) App.home.openCarplay(false); };
+    } else {
+      gestures(cv);
+      App.$('mpIn').onclick = function () { zoom(1); };
+      App.$('mpOut').onclick = function () { zoom(-1); };
+      App.$('mpFollow').onclick = function () { st.follow = true; onLoc(); if (gl.on) gLoad(true); ask(); };
+      App.$('mpSrc').onclick = function () { gShow(!gl.on); App.saveSettings(); if (!gl.on && App.settings.mapSrc === 'google') App.toast('قوقل يحتاج نت — هذي الخريطة المحفوظة'); };
+      App.$('mpSat').onclick = function () { gl.sat = !gl.sat; this.classList.toggle('on', gl.sat); gLoad(true); };
+      if (App.$('mpGo')) App.$('mpGo').onclick = function () { App.nav.start(dest); };
+    }
+    gl.at = null; gl.busy = false; gShow(App.settings.mapSrc !== 'saved');
   }
-  App.panelDefs.map = { title: 'الخريطة', render: render };
+  function card() { return App.settings.mapCard !== false ? App.$('wMap') : null; }
+  M.placeCard = function () {                   // the dashboard card takes CarPlay's place; CarPlay moves inside it
+    var on = App.settings.mapCard !== false;
+    document.body.classList.toggle('has-map', on);
+    if (on && App.$('wMap') && !App.panels.current) { mount(App.$('wMap'), true); setTimeout(size, 400); }
+    if (!on && App.$('wMap')) App.$('wMap').innerHTML = '';
+  };
+  App.panelDefs.map = { title: 'الخريطة', render: function (body) { if (card()) card().innerHTML = ''; mount(body, false); } };
   M.init = function () {
     dest = App.store.get('mapDest', null);
     App.on('loc', onLoc);
+    App.on('panel', function (name) { if (!name && card()) setTimeout(function () { mount(card(), true); }, 60); });
     window.addEventListener('resize', size);
+    M.placeCard();
   };
 })();

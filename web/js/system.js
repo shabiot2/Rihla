@@ -264,6 +264,7 @@
       row('مكان ملفات القصص', sd || 'ضع ملفات الصوت في فلاش USB أو ذاكرة الشاشة — داخل مجلد اسمه «قصص»',
         '<button class="btn" id="sStories">' + App.icon('folder') + 'المكتبة</button>') + '</div>' +
       '<div class="sec"><div class="sec-title">الوجهات</div>' +
+      row('الخريطة في الرئيسية', 'خريطة حية مكان بطاقة CarPlay، وCarPlay زر داخلها', sw('sMapCard', s.mapCard !== false)) +
       row('تطبيق الملاحة', 'للمساجد والأماكن والمهام', seg('sNavApp', [['auto', 'تلقائي'], ['petal', 'بيتل ماب'], ['google', 'خرائط قوقل'], ['waze', 'ويز'], ['geo', 'أسأل كل مرة']], s.navApp || 'auto')) +
       row('التنبيهات الصوتية', 'الصلاة والجمعة والقصص' + (App.voice.hasKey() ? '' : ' — يتطلب محرك نطق عربي في الشاشة'), sw('sVoice', s.voice)) +
       (App.voice.hasKey() ? row('صوت ElevenLabs', 'مضبوط جاهز — صوت طبيعي يحتاج نت أول مرة، والجمل اللي قالها تنحفظ وتشتغل بدون نت', sw('sElOn', s.elOn !== false)) : '') + '</div>' +
@@ -329,6 +330,9 @@
     if (App.$('sBgGps')) App.$('sBgGps').onclick = function () {
       s.bgGps = s.bgGps === false; this.classList.toggle('on', s.bgGps); App.saveSettings();
       if (App.Native.has) App.Native.call('bg', s.bgGps ? '1الموقع ورحلاتي شغّالة في الخلفية' : '0');
+    };
+    if (App.$('sMapCard')) App.$('sMapCard').onclick = function () {
+      s.mapCard = s.mapCard === false; this.classList.toggle('on', s.mapCard); App.saveSettings(); if (App.map) App.map.placeCard();
     };
     bindSw('sChime', 'adhanChime');
     bindSw('sFull', 'full', function () { N.call('full', s.full ? '1' : '0'); });

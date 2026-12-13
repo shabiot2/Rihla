@@ -191,3 +191,16 @@ select.field { -webkit-appearance: none; appearance: none; }
 .mp-gf.next { opacity: 0; pointer-events: none; }
 .mp-t { font-size: 22px; font-weight: 700; }
 .mp.g .mp-attr { display: none; }
+
+/* the dashboard card: the live map in CarPlay's place, CarPlay as a button inside it */
+#wMap { grid-area: carplay; padding: 0; overflow: hidden; position: relative; min-height: 0; display: none; }
+body.has-map #wMap { display: block; }
+body.has-map #wCarplay { display: none !important; }
+.mp.mini { height: 100%; max-height: none; border-radius: inherit; }
+.mp.mini .mp-gf { pointer-events: none; }
+.mp-tap { position: absolute; inset: 0; background: none; border: 0; z-index: 1; }
+.mp.mini .mp-ctl { z-index: 2; top: 10px; left: 10px; flex-direction: row; }
+.mp.mini .mp-b { width: 44px; height: 44px; border-radius: 12px; }
+.mp.mini .mp-spd { z-index: 2; bottom: 10px; right: 10px; min-width: 64px; padding: 5px 10px; }
+.mp.mini .mp-spd b { font-size: 22px; }
+.mp.mini .mp-wait { z-index: 2; top: 10px; right: 10px; font-size: 13px; padding: 6px 10px; }
