@@ -182,3 +182,12 @@ select.field { -webkit-appearance: none; appearance: none; }
 .mp-wait { position: absolute; top: 14px; right: 14px; padding: 8px 14px; border-radius: 12px; background: rgba(14,20,36,.86); color: #fff; font-size: 15px; }
 .mp-attr { position: absolute; bottom: 4px; left: 8px; font-size: 10px; color: rgba(255,255,255,.75); text-shadow: 0 1px 2px #000; }
 .mp:not(.dark) .mp-attr { color: #333; text-shadow: none; }
+
+/* Google Maps, live: frames stacked over the canvas, the next one loads invisibly and swaps in */
+.mp-g { position: absolute; inset: 0; display: none; }
+.mp.g .mp-g { display: block; }
+.mp.g canvas { visibility: hidden; }
+.mp-gf { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mp-gf.next { opacity: 0; pointer-events: none; }
+.mp-t { font-size: 22px; font-weight: 700; }
+.mp.g .mp-attr { display: none; }
