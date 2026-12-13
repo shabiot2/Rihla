@@ -200,8 +200,7 @@
     el.innerHTML = '<div class="mp' + (dark ? ' dark' : '') + (mini ? ' mini' : '') + '"><canvas id="mpCv"></canvas><div class="mp-g" id="mpG"></div>' +
       '<div class="mp-spd"><b id="mpSpd">—</b><small>كم/س</small></div>' +
       (mini ? '<button class="mp-tap" id="mpTap" aria-label="افتح الخريطة"></button>' +
-        '<div class="mp-ctl"><button class="mp-b" id="mpCp" aria-label="CarPlay">' + App.icon('carplay') + '</button>' +
-        '<button class="mp-b" id="mpBig" aria-label="كبّر الخريطة">' + App.icon('map') + '</button></div>' :
+        '<div class="mp-ctl"><button class="mp-b" id="mpBig" aria-label="كبّر الخريطة">' + App.icon('map') + '</button></div>' :
       '<div class="mp-ctl"><button class="mp-b" id="mpIn" aria-label="تكبير">+</button><button class="mp-b" id="mpOut" aria-label="تصغير">−</button>' +
       '<button class="mp-b" id="mpFollow" aria-label="تتبع السيارة">' + App.icon('gps') + '</button>' +
       '<button class="mp-b mp-t" id="mpSrc" aria-label="خرائط قوقل">G</button><button class="mp-b mp-t" id="mpSat" aria-label="قمر صناعي">' + App.icon('globe') + '</button></div>' +
@@ -211,10 +210,6 @@
     cv = App.$('mpCv'); g = cv.getContext('2d'); size();
     if (mini) {
       App.$('mpTap').onclick = App.$('mpBig').onclick = function () { App.panels.open('map'); };
-      var cp = App.$('mpCp'), lp = null, long = false;      // CarPlay keeps its place: tap to open, hold to choose the app
-      cp.onpointerdown = function () { long = false; clearTimeout(lp); lp = setTimeout(function () { long = true; App.home.openCarplay(true); }, 700); };
-      cp.onpointerup = cp.onpointerleave = function () { clearTimeout(lp); };
-      cp.onclick = function () { if (!long) App.home.openCarplay(false); };
     } else {
       gestures(cv);
       App.$('mpIn').onclick = function () { zoom(1); };
@@ -227,7 +222,7 @@
     gl.at = null; gl.busy = false; gShow(App.settings.mapSrc !== 'saved');
   }
   function card() { return App.settings.mapCard !== false ? App.$('wMap') : null; }
-  M.placeCard = function () {                   // the dashboard card takes CarPlay's place; CarPlay moves inside it
+  M.placeCard = function () {                   // the dashboard card takes the prayer card's place
     var on = App.settings.mapCard !== false;
     document.body.classList.toggle('has-map', on);
     if (on && App.$('wMap') && !App.panels.current) { mount(App.$('wMap'), true); setTimeout(size, 400); }

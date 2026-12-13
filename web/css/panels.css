@@ -192,10 +192,10 @@ select.field { -webkit-appearance: none; appearance: none; }
 .mp-t { font-size: 22px; font-weight: 700; }
 .mp.g .mp-attr { display: none; }
 
-/* the dashboard card: the live map in CarPlay's place, CarPlay as a button inside it */
-#wMap { grid-area: carplay; padding: 0; overflow: hidden; position: relative; min-height: 0; display: none; }
+/* the dashboard card: the live map in the prayer card's place (the times stay around the clock) */
+#wMap { grid-area: prayer; padding: 0; overflow: hidden; position: relative; min-height: 0; display: none; }
 body.has-map #wMap { display: block; }
-body.has-map #wCarplay { display: none !important; }
+body.has-map #prayerCard { display: none !important; }
 .mp.mini { height: 100%; max-height: none; border-radius: inherit; }
 .mp.mini .mp-gf { pointer-events: none; }
 .mp-tap { position: absolute; inset: 0; background: none; border: 0; z-index: 1; }
