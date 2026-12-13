@@ -1,7 +1,10 @@
 /* map.js — the live map inside رحلة: OpenStreetMap drawn by CARTO (dark or light, to match the theme), the car as an
    arrow that turns with its heading, the chosen destination, follow mode, drag, pinch and the + / − buttons. Tiles come
    from the network once and are kept on the unit (IndexedDB), so a road seen once shows again without internet. The
-   spoken navigation itself opens in the navigation app (Petal Maps when it is installed). Written for «رحلة» by أبو دانة للبرمجة. */
+   spoken navigation itself opens in the navigation app (Petal Maps when it is installed).
+   With internet the panel shows Google Maps (the embed page, no key) and keeps it live: it follows the car, and with a
+   destination it shows Google's route from the car to it. Each refresh loads behind the one on screen and swaps in
+   when ready, so the map never blinks. Offline it falls back to the saved map. Written for «رحلة» by أبو دانة للبرمجة. */
 (function () {
   'use strict';
   var M = App.map = {}, TILE = 256, ZMIN = 3, ZMAX = 19, MAXC = 260;
@@ -108,9 +111,10 @@
     var f = here();
     if (!f || !cv) return;
     if (st.follow) { st.lat = f.lat; st.lon = f.lon; }
+    if (gl.on) gLoad(false);
     ask();
   }
-  function zoom(by) { st.z = Math.max(ZMIN, Math.min(ZMAX, st.z + by)); App.settings.mapZoom = st.z; ask(); }
+  function zoom(by) { st.z = Math.max(ZMIN, Math.min(ZMAX, Math.round(st.z) + by)); App.settings.mapZoom = st.z; if (gl.on) gLoad(true); ask(); }
   function size() {
     if (!cv) return;
     var r = Math.min(2, window.devicePixelRatio || 1), b = cv.getBoundingClientRect();
@@ -140,23 +144,70 @@
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   }
 
+  // ---------- Google Maps, live ----------
+  var gl = { on: false, sat: false, at: null, t: 0, busy: false };
+  function online() { return navigator.onLine !== false && !App.offline; }
+  function gUrl() {
+    var f = here(), c = f ? f.lat.toFixed(6) + ',' + f.lon.toFixed(6) : st.lat.toFixed(6) + ',' + st.lon.toFixed(6);
+    var q = dest && f ? 'saddr=' + c + '&daddr=' + dest.lat.toFixed(6) + ',' + dest.lon.toFixed(6) : 'q=' + c;
+    return 'https://maps.google.com/maps?' + q + '&z=' + Math.round(st.z) + '&t=' + (gl.sat ? 'k' : 'm') + '&hl=ar&output=embed';
+  }
+  function gLoad(force) {                         // a fresh frame loads hidden, then takes the place of the shown one
+    var box = App.$('mpG');
+    if (!box || gl.busy) return;
+    var f = here(), now = Date.now();
+    if (!force) {
+      if (!f || !st.follow) return;
+      var moved = gl.at ? dist(gl.at, f) : 1e9, every = dest ? 60000 : 12000, far = dest ? 800 : 120;
+      if (now - gl.t < every && moved < far) return;
+      if (moved < 25 && now - gl.t < 120000) return;
+    }
+    gl.busy = true; gl.t = now; gl.at = f ? { lat: f.lat, lon: f.lon } : null;
+    var nf = document.createElement('iframe');
+    nf.className = 'mp-gf next'; nf.setAttribute('referrerpolicy', 'no-referrer-when-downgrade'); nf.loading = 'eager';
+    nf.onload = function () {
+      gl.busy = false;
+      Array.prototype.forEach.call(box.querySelectorAll('.mp-gf:not(.next)'), function (o) { o.remove(); });
+      nf.classList.remove('next');
+    };
+    setTimeout(function () { if (gl.busy && nf.isConnected) nf.onload(); }, 15000);
+    nf.src = gUrl();
+    box.appendChild(nf);
+  }
+  function dist(a, b) {
+    var r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r;
+    return Math.sqrt(x * x + y * y) * 6371000;
+  }
+  function gShow(on) {
+    gl.on = on && online(); App.settings.mapSrc = on ? 'google' : 'saved';
+    var root = cv && cv.parentNode; if (!root) return;
+    root.classList.toggle('g', gl.on);
+    App.$('mpSrc').classList.toggle('on', gl.on);
+    App.$('mpSat').style.display = gl.on ? '' : 'none';
+    if (gl.on) { gl.busy = false; gLoad(true); } else { App.$('mpG').innerHTML = ''; ask(); }
+  }
+
   M.setDest = function (d) { dest = d && d.lat ? { lat: d.lat, lon: d.lon, name: d.name } : null; App.store.set('mapDest', dest); ask(); };
   function render(body) {
     var bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [0, 0, 0];
     dark = (+bg[0] * .3 + +bg[1] * .59 + +bg[2] * .11) < 140;
     st.z = App.settings.mapZoom || 16; st.follow = true;
     var f = here(); if (f) { st.lat = f.lat; st.lon = f.lon; }
-    body.innerHTML = '<div class="mp' + (dark ? ' dark' : '') + '"><canvas id="mpCv"></canvas>' +
+    body.innerHTML = '<div class="mp' + (dark ? ' dark' : '') + '"><canvas id="mpCv"></canvas><div class="mp-g" id="mpG"></div>' +
       '<div class="mp-spd"><b id="mpSpd">—</b><small>كم/س</small></div>' +
       '<div class="mp-ctl"><button class="mp-b" id="mpIn" aria-label="تكبير">+</button><button class="mp-b" id="mpOut" aria-label="تصغير">−</button>' +
-      '<button class="mp-b" id="mpFollow" aria-label="تتبع السيارة">' + App.icon('gps') + '</button></div>' +
+      '<button class="mp-b" id="mpFollow" aria-label="تتبع السيارة">' + App.icon('gps') + '</button>' +
+      '<button class="mp-b mp-t" id="mpSrc" aria-label="خرائط قوقل">G</button><button class="mp-b mp-t" id="mpSat" aria-label="قمر صناعي">' + App.icon('globe') + '</button></div>' +
       (dest ? '<button class="btn primary mp-go" id="mpGo">' + App.icon('route') + 'انطلق إلى ' + App.esc(dest.name || 'الوجهة') + '</button>' : '') +
       (f ? '' : '<div class="mp-wait">بانتظار إشارة GPS…</div>') +
       '<div class="mp-attr" dir="ltr">© OpenStreetMap © CARTO</div></div>';
     cv = App.$('mpCv'); g = cv.getContext('2d'); size(); gestures(cv);
     App.$('mpIn').onclick = function () { zoom(1); };
     App.$('mpOut').onclick = function () { zoom(-1); };
-    App.$('mpFollow').onclick = function () { st.follow = true; onLoc(); ask(); };
+    App.$('mpFollow').onclick = function () { st.follow = true; onLoc(); if (gl.on) gLoad(true); ask(); };
+    App.$('mpSrc').onclick = function () { gShow(!gl.on); App.saveSettings(); if (!gl.on && App.settings.mapSrc === 'google') App.toast('قوقل يحتاج نت — هذي الخريطة المحفوظة'); };
+    App.$('mpSat').onclick = function () { gl.sat = !gl.sat; this.classList.toggle('on', gl.sat); gLoad(true); };
+    gl.at = null; gShow(App.settings.mapSrc !== 'saved');
     if (App.$('mpGo')) App.$('mpGo').onclick = function () { App.nav.start(dest); };
   }
   App.panelDefs.map = { title: 'الخريطة', render: render };
