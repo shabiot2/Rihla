@@ -52,7 +52,6 @@
     // keeps the GPS and رحلاتي going while Petal Maps or another app is in front (a quiet notification)
     if (App.Native.has && App.settings.bgGps !== false) App.Native.call('bg', '1الموقع ورحلاتي شغّالة في الخلفية');
     if (App.cdata) App.cdata.init();
-    if (App.live) App.live.init();
     App.loc.start();
     weather();
     setInterval(weather, 20 * 60000);
