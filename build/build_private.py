@@ -15,6 +15,9 @@ PRIVATE_DIR may hold:
                    PRIVATE_DIR and handed to the owner privately; he types it once in Settings. Without it the sealed
                    bytes say nothing about the key — every code opens to a key of the same shape.
                    --no-key leaves the key out.
+  data/vk.js       with no elevenlabs.key: a voice key already sealed by an earlier build (RIHLA_VKS), taken as it is.
+  maps.key         a Google Maps JavaScript API key. It goes in sealed with the same 12-digit code as the voice
+                   (data/gk.js, its own salt), for the live Google map; the same code typed once opens both.
 
 Written for «رحلة» by أبو دانة للبرمجة.
 """
@@ -76,6 +79,42 @@ def seal(key, code, salt=None):
     return {'s': base64.b64encode(salt).decode(), 'c': base64.b64encode(sealed).decode(), 'n': ROUNDS}
 
 
+GM_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'   # must match V.unlock() in voice.js
+
+
+def seal_gm(key, code, salt=None):
+    """The 35 letters after AIza as 6-bit values, plus 6 random bits = 27 bytes, XOR PBKDF2(code): every code opens
+    to a key of the same shape, so the sealed bytes cannot tell a right code from a wrong one."""
+    m = re.fullmatch(r'AIza([A-Za-z0-9_-]{35})', key)
+    if not m:
+        sys.exit('maps.key does not look like a Google Maps API key (AIza + 35 letters)')
+    n = 0
+    for ch in m.group(1):
+        n = n << 6 | GM_ABC.index(ch)
+    raw = (n << 6 | secrets.randbelow(64)).to_bytes(27, 'big')
+    salt = salt or secrets.token_bytes(16)
+    dk = hashlib.pbkdf2_hmac('sha256', code.encode(), salt, ROUNDS, 32)
+    return {'s': base64.b64encode(salt).decode(), 'c': base64.b64encode(bytes(a ^ b for a, b in zip(raw, dk))).decode(),
+            'n': ROUNDS}
+
+
+def open_gm(blob, code):
+    dk = hashlib.pbkdf2_hmac('sha256', code.encode(), base64.b64decode(blob['s']), blob['n'], 32)
+    n = int.from_bytes(bytes(a ^ b for a, b in zip(base64.b64decode(blob['c']), dk)), 'big') >> 6
+    return 'AIza' + ''.join(GM_ABC[n >> 6 * (34 - i) & 63] for i in range(35))
+
+
+def voice_code(priv):
+    cf = os.path.join(priv, 'voice.code')
+    if not os.path.exists(cf):
+        with open(cf, 'w') as f:
+            f.write(new_code())
+        os.chmod(cf, 0o600)
+    code = open(cf).read().strip()
+    assert luhn_ok(code) and len(code) == 12
+    return code
+
+
 def prepare(priv, web, key='plain'):
     """key: 'plain' (scrambled, for a build handed over directly), 'sealed' (for a published build) or None."""
     """Copy the private pieces into a copy of the web folder; returns the scripts added."""
@@ -92,13 +131,7 @@ def prepare(priv, web, key='plain'):
         if not re.fullmatch(r'[\x21-\x7e]{20,200}', key):
             sys.exit('elevenlabs.key does not look like an API key')
         if mode == 'sealed':
-            cf = os.path.join(priv, 'voice.code')
-            if not os.path.exists(cf):
-                with open(cf, 'w') as f:
-                    f.write(new_code())
-                os.chmod(cf, 0o600)
-            code = open(cf).read().strip()
-            assert luhn_ok(code) and len(code) == 12
+            code = voice_code(priv)
             line = 'window.RIHLA_VKS = %s;\n' % json.dumps(seal(key, code))
         else:
             s = scramble(key)
@@ -108,6 +141,22 @@ def prepare(priv, web, key='plain'):
         with open(os.path.join(web, 'data', 'vk.js'), 'w', encoding='utf-8') as f:
             f.write(line)
         added.append('data/vk.js' + (' (sealed)' if mode == 'sealed' else ''))
+    elif key and os.path.exists(os.path.join(data, 'vk.js')):
+        line = open(os.path.join(data, 'vk.js'), encoding='utf-8').read()
+        if not line.startswith('window.RIHLA_VKS = '):
+            sys.exit('data/vk.js in the private folder must be a sealed one (window.RIHLA_VKS)')
+        shutil.copy(os.path.join(data, 'vk.js'), os.path.join(web, 'data', 'vk.js'))
+        added.append('data/vk.js (sealed, as given)')
+    gf = os.path.join(priv, 'maps.key')
+    if key and os.path.exists(gf):
+        gkey, code = open(gf, encoding='utf-8').read().strip(), voice_code(priv)
+        blob = seal_gm(gkey, code)
+        assert open_gm(blob, code) == gkey
+        line = 'window.RIHLA_GKS = %s;\n' % json.dumps(blob)
+        assert gkey not in line and gkey[4:] not in line
+        with open(os.path.join(web, 'data', 'gk.js'), 'w', encoding='utf-8') as f:
+            f.write(line)
+        added.append('data/gk.js (sealed)')
     idx = os.path.join(web, 'index.html')
     page = open(idx, encoding='utf-8').read()
     if CORE not in page:

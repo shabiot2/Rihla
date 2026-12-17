@@ -198,6 +198,16 @@ body.has-map #wMap { display: block; }
 body.has-map #prayerCard { display: none !important; }
 .mp.mini { height: 100%; max-height: none; border-radius: inherit; }
 .mp.mini .mp-gf { pointer-events: none; }
+.mp-gm { position: absolute; inset: 0; }
+.mp.mini .mp-gm { pointer-events: none; }
+.gm-car, .gm-pin { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.gm-car i { position: absolute; left: -27px; top: -27px; width: 54px; height: 54px; border-radius: 50%; background: var(--accent); opacity: .18; }
+.gm-car svg { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .45)); }
+.gm-car circle { fill: #fff; }
+.gm-car path { fill: var(--accent); }
+.gm-pin svg { position: absolute; left: -13px; top: -32px; width: 26px; height: 32px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+.gm-pin path { fill: #ff5a5f; }
+.gm-pin circle { fill: #fff; }
 .mp-tap { position: absolute; inset: 0; background: none; border: 0; z-index: 1; }
 .mp.mini .mp-ctl { z-index: 2; top: 10px; left: 10px; flex-direction: row; }
 .mp.mini .mp-b { width: 44px; height: 44px; border-radius: 12px; }
