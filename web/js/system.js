@@ -244,8 +244,8 @@
     var s = App.settings, cp = s.carplayApp ? S.label(s.carplayApp) : '';
     var sd = App.stories ? App.stories.dirText() : '';
     body.innerHTML =
-      (App.voice.sealed() ? '<div class="sec"><div class="sec-title">الصوت الطبيعي</div>' +
-        row('رقم التفعيل', '<span id="sElMsg">اكتب الرقم اللي وصلك مرة وحدة، وبعدها تتكلم رحلة بصوت ElevenLabs</span>',
+      (App.voice.locked() ? '<div class="sec"><div class="sec-title">التفعيل</div>' +
+        row('رقم التفعيل', '<span id="sElMsg">اكتب الرقم اللي وصلك مرة وحدة، ويفتح لك ' + App.voice.locked() + '</span>',
           '<input class="field" id="sElCode" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="0000 0000 0000">' +
           '<button class="btn primary" id="sElGo">تفعيل</button>') + '</div>' : '') +
       '<div class="sec"><div class="sec-title">الثيمات — كل ثيم عالم مختلف</div>' + App.theme.cards(App.theme.key) + '</div>' +
@@ -319,11 +319,11 @@
     if (App.$('sElGo')) App.$('sElGo').onclick = function () {
       var btn = this, msg = App.$('sElMsg');
       btn.disabled = true; msg.textContent = 'جاري التفعيل…';
-      App.voice.unlock(App.$('sElCode').value, function (ok) {
+      App.voice.unlock(App.$('sElCode').value, function (ok, got) {
         btn.disabled = false;
         if (!ok) { msg.textContent = 'الرقم غلط — تأكد منه واكتبه مرة ثانية'; return; }
-        App.toast('تم تفعيل الصوت الطبيعي');
-        App.voice.speak('هلا والله، هذا صوت رحلة الجديد');
+        App.toast(got.voice ? 'تم التفعيل' : 'تم تفعيل خرائط قوقل');
+        if (got.voice) App.voice.speak('هلا والله، هذا صوت رحلة الجديد');
         renderSettings(body);
       });
     };

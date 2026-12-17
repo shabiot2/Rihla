@@ -23,7 +23,7 @@ var App = window.App = {};
   };
 
   // ---------- native bridge (prompt() is intercepted by the Android shell) ----------
-  App.VERSION = '3.7.5';
+  App.VERSION = '3.8.0';
   var Native = App.Native = {
     has: false,
     call: function (cmd, arg) {

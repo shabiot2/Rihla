@@ -99,14 +99,33 @@
     }).then(function (b) { cb(new Uint8Array(b)); }, slow);
   }
   V.sealed = function () { var v = window.RIHLA_VKS; return !!(v && v.s && v.c) && !cfg().key; };
-  V.unlock = function (text, cb) {             // cb(true) once the key is opened and kept on the unit
-    var d = digits(text), v = window.RIHLA_VKS;
-    if (!v || d.length !== 12 || !luhn(d)) { cb(false); return; }
-    derive(d, bytes64(v.s), v.n || 200000, function (dk) {
+  // The same code also opens the Google Maps key a build may carry (window.RIHLA_GKS, its own salt): the 35 letters
+  // after «AIza» as 6-bit values packed into 27 bytes, the last 6 bits random, so here too every code opens to a key of
+  // the right shape. It is kept on the unit (settings.gmKey) for the live Google map.
+  function mapsSealed() { var v = window.RIHLA_GKS; return !!(v && v.s && v.c) && !App.settings.gmKey; }
+  V.locked = function () {                       // what the activation code would open, in words ('' when nothing)
+    return [V.sealed() ? 'صوت ElevenLabs' : '', mapsSealed() ? 'خرائط قوقل الحية' : ''].filter(Boolean).join(' و');
+  };
+  var B64U = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  V.unlock = function (text, cb) {             // cb(true, {voice, maps}) once every sealed key is opened and kept on the unit
+    var d = digits(text), v = V.sealed() && window.RIHLA_VKS, g = mapsSealed() && window.RIHLA_GKS;
+    var left = (v ? 1 : 0) + (g ? 1 : 0), got = { voice: !!v, maps: !!g };
+    if (!left || d.length !== 12 || !luhn(d)) { cb(false); return; }
+    function done() { if (--left) return; App.saveSettings(); cb(true, got); }
+    if (v) derive(d, bytes64(v.s), v.n || 200000, function (dk) {
       var c = bytes64(v.c), hex = '';
       for (var i = 0; i < c.length; i++) hex += ('0' + (c[i] ^ dk[i]).toString(16)).slice(-2);
-      App.settings.elKey = 'sk_' + hex; App.settings.elSealed = true; App.saveSettings();
-      cb(true);
+      App.settings.elKey = 'sk_' + hex; App.settings.elSealed = true;
+      done();
+    });
+    if (g) derive(d, bytes64(g.s), g.n || 200000, function (dk) {
+      var c = bytes64(g.c), k = 'AIza', acc = 0, bits = 0, i = 0;
+      for (var j = 0; j < 35; j++) {
+        while (bits < 6) { acc = (acc << 8) | (c[i] ^ dk[i]); i++; bits += 8; }
+        bits -= 6; k += B64U.charAt((acc >> bits) & 63); acc &= (1 << bits) - 1;
+      }
+      App.settings.gmKey = k; App.settings.gmSealed = true;
+      done();
     });
   };
 
