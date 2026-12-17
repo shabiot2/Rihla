@@ -220,3 +220,9 @@ body.has-map #prayerCard { display: none !important; }
 body.has-map:is([data-layout="orbit"], [data-layout="live"], [data-layout="othio"]) #wMap { grid-area: core; }
 body.has-map:is([data-layout="orbit"], [data-layout="live"], [data-layout="othio"]) #wClock,
 body.has-map:is([data-layout="orbit"], [data-layout="live"], [data-layout="othio"]) #wViz { grid-area: prayer; }
+
+/* «إعادة التوسيط»: shown while the map is not following the car */
+.mp-re { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: .45rem;
+  padding: .55rem 1.25rem; border-radius: 99px; background: var(--accent, #2ee6c8); color: var(--on-accent, #04201c); font-weight: 700; font-size: 1rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.mp-re .ic { width: 1.25rem; height: 1.25rem; }
