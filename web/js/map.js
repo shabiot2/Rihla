@@ -206,6 +206,24 @@
   function gmKey() { return String(App.settings.gmKey || '').trim(); }
   function gmUsable() { return /^AIza[\w-]{35}$/.test(gmKey()) && gm.st !== -1; }
   function gmEnd(ok) { var q = gm.q; gm.q = []; q.forEach(function (f) { f(ok); }); }
+  // Google writes why it refused into the console; catch it, so the reason shows on the screen in Arabic
+  var GWHY = { ApiNotActivatedMapError: 'خدمة Maps JavaScript API مو مفعّلة على المفتاح', BillingNotEnabledMapError: 'قوقل يطلب ربط بطاقة لهالخدمة',
+    InvalidKeyMapError: 'مفتاح الخريطة غلط', MissingKeyMapError: 'ما فيه مفتاح خريطة', RefererNotAllowedMapError: 'المفتاح مقفول على مواقع معيّنة',
+    ExpiredKeyMapError: 'مفتاح الخريطة انتهى', ApiTargetBlockedMapError: 'المفتاح مقفول على خدمات ثانية', OverQuotaMapError: 'خلص حد اليوم من قوقل',
+    DeletedApiProjectMapError: 'مشروع قوقل انحذف', ProjectDeniedMapError: 'قوقل وقّف مشروع الخريطة' };
+  (function () {
+    function hook(k) {
+      var orig = console[k];
+      console[k] = function () {
+        try {
+          var m = /Google Maps JavaScript API (?:error|warning): (\w+)/.exec(String(arguments[0]));
+          if (m && GWHY[m[1]]) { App.store.set('gmWhy', m[1]); App.toast('خرائط قوقل: ' + GWHY[m[1]], 6000); }
+        } catch (e) { /* never break logging */ }
+        return orig.apply(console, arguments);
+      };
+    }
+    if (window.console) { hook('error'); hook('warn'); }
+  })();
   function gmDrop(msg) {                             // Google's map can't be used: the embed for the rest of this run
     gm.st = -1; gmEnd(false);
     if (gm.div) gm.div.remove();
