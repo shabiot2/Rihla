@@ -108,6 +108,11 @@
     var fb = App.$('mpFollow'); if (fb) fb.classList.toggle('on', st.follow);
   }
 
+  // follow: dragging stops it; «إعادة التوسيط» (or 10 seconds without touching) brings the car back to the middle
+  var rcT = 0;
+  function recenter() { clearTimeout(rcT); st.follow = true; onLoc(); if (gl.on) gRefresh(true); ask(); reBtn(); }
+  function looked() { st.follow = false; reBtn(); clearTimeout(rcT); rcT = setTimeout(function () { if (!st.follow && cv && cv.isConnected) recenter(); }, 10000); }
+  function reBtn() { var b = App.$('mpRe'); if (b) b.classList.toggle('hidden', st.follow); }
   function onLoc() {
     var f = here();
     if (!f || !cv) return;
@@ -139,10 +144,10 @@
       if (gest.pinch) return;
       var tz = Math.round(st.z), sc = Math.pow(2, st.z - tz), c = toPx(st.lat, st.lon, tz);
       var ll = toLL(c[0] - (e.clientX - gest.x) / sc, c[1] - (e.clientY - gest.y) / sc, tz);
-      if (Math.abs(e.clientX - gest.x) + Math.abs(e.clientY - gest.y) > 2) st.follow = false;
+      if (Math.abs(e.clientX - gest.x) + Math.abs(e.clientY - gest.y) > 2 && st.follow) looked();
       st.lat = ll[0]; st.lon = ll[1]; gest.x = e.clientX; gest.y = e.clientY; ask();
     });
-    function up(e) { delete ptrs[e.pointerId]; if (!Object.keys(ptrs).length) { gest = null; App.settings.mapZoom = st.z; } }
+    function up(e) { delete ptrs[e.pointerId]; if (!Object.keys(ptrs).length) { gest = null; App.settings.mapZoom = st.z; if (!st.follow) looked(); } }
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   }
 
@@ -292,7 +297,8 @@
       box.appendChild(gm.div);
       gm.map = new G.Map(gm.div, { center: f ? { lat: f.lat, lng: f.lon } : { lat: st.lat, lng: st.lon }, zoom: Math.round(st.z),
         disableDefaultUI: true, clickableIcons: false, keyboardShortcuts: false, backgroundColor: dark ? '#0d1220' : '#e9ecf1' });
-      gm.map.addListener('dragstart', function () { st.follow = false; ask(); });
+      gm.map.addListener('dragstart', function () { looked(); ask(); });
+      gm.map.addListener('dragend', function () { if (!st.follow) looked(); });
       gm.map.addListener('tilesloaded', function () { gm.ok = true; });
       setTimeout(function () { if (!gm.ok && gm.st === 2 && online()) gmDrop('خريطة قوقل ما حمّلت — رجعت للخريطة العادية'); }, 20000);
       gm.map.addListener('zoom_changed', function () { var z = gm.map.getZoom(); if (z) { st.z = z; App.settings.mapZoom = z; } });
@@ -346,7 +352,7 @@
     mini = !!small;
     var bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [0, 0, 0];
     dark = (+bg[0] * .3 + +bg[1] * .59 + +bg[2] * .11) < 140;
-    st.z = App.settings.mapZoom || 16; st.follow = true;
+    st.z = App.settings.mapZoom || 16; st.follow = true; clearTimeout(rcT);
     var f = here(); if (f) { st.lat = f.lat; st.lon = f.lon; }
     el.innerHTML = '<div class="mp' + (dark ? ' dark' : '') + (mini ? ' mini' : '') + '"><canvas id="mpCv"></canvas><div class="mp-g" id="mpG"></div>' +
       '<div class="mp-spd"><b id="mpSpd">—</b><small>كم/س</small></div>' +
@@ -357,6 +363,7 @@
       '<button class="mp-b mp-t" id="mpSrc" aria-label="خرائط قوقل">G</button><button class="mp-b mp-t" id="mpSat" aria-label="قمر صناعي">' + App.icon('globe') + '</button>' +
       '<button class="mp-b mp-t" id="mpTrf" aria-label="الزحمة">' + App.icon('car') + '</button></div>' +
       (dest ? '<button class="btn primary mp-go" id="mpGo">' + App.icon('route') + 'انطلق إلى ' + App.esc(dest.name || 'الوجهة') + '</button>' : '')) +
+      (mini ? '' : '<button class="mp-re hidden" id="mpRe">' + App.icon('gps') + 'إعادة التوسيط</button>') +
       (f ? '' : '<div class="mp-wait">بانتظار إشارة GPS…</div>') +
       '<div class="mp-attr" dir="ltr">© OpenStreetMap © CARTO</div></div>';
     cv = App.$('mpCv'); g = cv.getContext('2d'); size();
@@ -366,7 +373,7 @@
       gestures(cv);
       App.$('mpIn').onclick = function () { zoom(1); };
       App.$('mpOut').onclick = function () { zoom(-1); };
-      App.$('mpFollow').onclick = function () { st.follow = true; onLoc(); if (gl.on) gRefresh(true); ask(); };
+      App.$('mpFollow').onclick = App.$('mpRe').onclick = recenter;
       App.$('mpSrc').onclick = function () { gShow(!gl.on); App.saveSettings(); if (!gl.on && App.settings.mapSrc === 'google') App.toast('قوقل يحتاج نت — هذي الخريطة المحفوظة'); };
       App.$('mpSat').onclick = function () { gl.sat = !gl.sat; this.classList.toggle('on', gl.sat); gRefresh(true); };
       App.$('mpTrf').onclick = function () {
