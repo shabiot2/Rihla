@@ -28,10 +28,6 @@
     window.addEventListener('online', check);
     window.addEventListener('offline', check);
     App.$('netChip').onclick = function () { App.panels.open('wifi'); };
-    // v2.x kept street-map tiles on the device; the map is gone, so free that space once
-    if (App.Native.has && !App.store.get('tilesCleared', false)) {
-      setTimeout(function () { App.Native.call('cache', 'clear'); App.store.set('tilesCleared', true); }, 20000);
-    }
     // the Kingdom data loads after the welcome, so start-up stays smooth
     setTimeout(App.base.load, 6000);
   };

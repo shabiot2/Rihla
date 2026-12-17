@@ -226,3 +226,12 @@ body.has-map:is([data-layout="orbit"], [data-layout="live"], [data-layout="othio
   padding: .55rem 1.25rem; border-radius: 99px; background: var(--accent, #2ee6c8); color: var(--on-accent, #04201c); font-weight: 700; font-size: 1rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
 .mp-re .ic { width: 1.25rem; height: 1.25rem; }
+
+/* تحميل الخرائط: the running download */
+.dl-run { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: 1rem 1.1rem; border-radius: 1rem; background: var(--card, rgba(255,255,255,.05)); border: 1px solid var(--line); }
+.dl-run b { width: 100%; font-size: 1.05rem; }
+.dl-bar { flex: 1; min-width: 10rem; height: .6rem; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.dl-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .3s; }
+.dl-run small { color: var(--muted); font-size: .9rem; min-width: 7rem; }
+.mp:not(.mini) .mp-b { width: 48px; height: 48px; }
+.mp:not(.mini) .mp-ctl { gap: 6px; }
