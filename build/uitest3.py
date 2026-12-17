@@ -12,11 +12,12 @@ uitest.OUT = OUT
 
 # a moment that suits each world (Riyadh time)
 WHEN = {
+    'tablon': (2026, 11, 16, 15, 40), 'othio': (2026, 11, 16, 20, 34),
     'orbit': (2026, 11, 16, 20, 34), 'dune': (2026, 11, 16, 16, 38), 'neon': (2026, 11, 16, 21, 12),
     'luxe': (2026, 11, 16, 13, 7), 'pure': (2026, 11, 16, 10, 21), 'girls': (2026, 11, 16, 16, 2), 'glass': (2026, 11, 16, 18, 41), 'live': (2026, 11, 16, 21, 12),
     'friday': (2026, 11, 20, 10, 46), 'national': (2026, 9, 23, 9, 15), 'founding': (2027, 2, 22, 19, 25),
 }
-ORDER = ['orbit', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding']
+ORDER = ['tablon', 'othio', 'orbit', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding']
 
 
 SP = '/tmp/dev-0/-home-dev/1696dbce-1f1f-58f1-a7e0-73ec14da2a1a/scratchpad'
@@ -73,83 +74,14 @@ if __name__ == '__main__':
             p.evaluate("document.getElementById('sElOn').scrollIntoView({block: 'center'})"); p.wait_for_timeout(300)
         shot('orbit', 1280, 720, 'settings_el', st)
     elif which == 'tires':
-        def empty(p):
-            p.click('.st-b[data-panel="tires"]'); p.wait_for_timeout(600)
-        shot('orbit', 1280, 720, 'tires_empty', empty)
-
-        def seeded(p):
-            p.evaluate("App.tires.record([35, 34, 28.5, 36], true); App.store.set('tires', {log: [{t: Date.now()-40*864e5, v:[33,33,32,33]}, {t: Date.now()-12*864e5, v:[35,35,34,35]}].concat(App.store.get('tires').log)}); App.emit('tires')")
-            p.wait_for_timeout(300)
-        def view(p):
-            seeded(p); p.click('.st-b[data-panel="tires"]'); p.wait_for_timeout(600)
-        def editing(p):
-            seeded(p); p.click('.st-b[data-panel="tires"]'); p.wait_for_timeout(500)
-            p.click('#tyLog'); p.wait_for_timeout(300)
-            p.click('.ty-t.rl [data-d="1"]'); p.click('.ty-t.rl [data-d="1"]'); p.wait_for_timeout(300)
-        def home(p):
-            seeded(p); p.wait_for_timeout(600)
-        shot('orbit', 1280, 720, 'tires_view', view)
-        shot('orbit', 1280, 720, 'tires_edit', editing)
-        shot('pure', 1280, 720, 'tires_view_pure', view)
-        shot('girls', 1280, 720, 'tires_view_girls', view)
-        shot('luxe', 1024, 600, 'tires_view_1024', view)
-        shot('glass', 720, 1280, 'tires_view_portrait', view)
-        shot('orbit', 1280, 720, 'tires_home', home)
-    elif which == 'tirebar':
-        def later(p):
-            p.evaluate("App.home && App.home.smart && 0"); p.wait_for_timeout(300)
-        shot('orbit', 1280, 720, 'tirebar_orbit')
-        shot('glass', 1280, 720, 'tirebar_glass')
-        shot('pure', 800, 480, 'tirebar_800')
-    elif which == 'probe':
-        def pr(p):
-            p.click('.st-b[data-panel="tires"]'); p.wait_for_timeout(500)
-            p.click('#tySet'); p.wait_for_timeout(400)
-            p.click('#tyProbe'); p.wait_for_timeout(500)
-        shot('orbit', 1280, 720, 'probe', pr)
-        def sens(p):
-            p.click('.st-b[data-panel="tires"]'); p.wait_for_timeout(500)
-            p.click('#tyApp'); p.wait_for_timeout(500)
-            print('launched:', [c for c in p.evaluate('window.__calls') if c[0] == 'launch'])
-        shot('orbit', 1280, 720, 'sensor_launch', sens)
-    elif which == 'probe2':
-        def v(p):
-            p.click('.st-b[data-panel="tires"]'); p.wait_for_timeout(500)
-            print('probe button:', p.locator('#tyProbe2').count())
-            p.click('#tyProbe2'); p.wait_for_timeout(500)
-            print('probe panel:', p.locator('.pb').count())
-        shot('orbit', 1280, 720, 'probe2', v)
-        def deep(p):
-            p.click('.st-b[data-panel="tires"]'); p.wait_for_timeout(500)
-            p.click('#tyProbe2'); p.wait_for_timeout(900)
-            p.evaluate("onBcast({a:'com.reglink.vehicleinfo.ACTION_TPMS_UPDATE', x:{fl:2.7, fr:2.6, rl:2.6, rr:2.8, unit:'bar'}})")
-            p.wait_for_timeout(300)
-            print('listen calls:', [c[1][:60] for c in p.evaluate('window.__calls') if c[0] == 'listen'])
-        shot('orbit', 1280, 720, 'probe_deep', deep)
-        def w(p):
-            p.click('.st-b[data-panel="tires"]'); p.wait_for_timeout(500)
-        shot('orbit', 1280, 720, 'tires_panel_323', w)
-    elif which == 'send':
-        def sd(p):
-            p.evaluate("""window.__posted = null; window.fetch = function (url, o) { window.__posted = [url, (o.body || '').length];
-              return Promise.resolve({ ok: true, text: function () { return Promise.resolve('https://paste.rs/AbC1x'); } }); };
-              Object.defineProperty(navigator, 'onLine', {get: function () { return true; }});""")
-            p.click('.st-b[data-panel="tires"]'); p.wait_for_timeout(500)
-            p.click('#tyProbe2'); p.wait_for_timeout(900)
-            p.click('#pbSend'); p.wait_for_timeout(500)
-            print('posted:', p.evaluate('window.__posted'), '| code:', p.inner_text('#pbCode'))
-        shot('orbit', 1280, 720, 'send', sd)
-        def sd2(p):   # paste.rs refuses twice: the other site takes it, the reason shows, and a big check still goes ~40 KB
-            p.evaluate("""window.__posted = []; window.fetch = function (url, o) { window.__posted.push([url, (o.body || '').length]);
-              if (/paste\\.rs/.test(url)) return Promise.resolve({ ok: false, status: 429, text: function () { return Promise.resolve(''); } });
-              return Promise.resolve({ ok: true, text: function () { return Promise.resolve('https://dpaste.com/XY12'); } }); };
-              Object.defineProperty(navigator, 'onLine', {get: function () { return true; }});""")
-            p.evaluate("window.__bigScan = Array.from({length: 9000}, (_, i) => 'com.reglink.tpms.Thing' + i + '.tire_pressure_value')")
-            p.click('.st-b[data-panel="tires"]'); p.wait_for_timeout(500)
-            p.click('#tyProbe2'); p.wait_for_timeout(1500)
-            p.click('#pbSend'); p.wait_for_timeout(6500)
-            print('posted:', p.evaluate('window.__posted'), '| code:', p.inner_text('#pbCode'))
-        shot('orbit', 1280, 720, 'send2', sd2)
+        def tap(p):
+            settle(p)
+            p.click('[data-tires]'); p.wait_for_timeout(400)
+            calls = p.evaluate("JSON.stringify(window.__calls.filter(c => c[0]==='start'||c[0]==='launch').map(c => c[1]))")
+            print('tap opens:', calls, '| kept:', p.evaluate('App.settings.tpmsApp'))
+            p.hover('[data-tires]'); p.mouse.down(); p.wait_for_timeout(1200); p.mouse.up(); p.wait_for_timeout(700)
+            print('long press -> picker:', p.evaluate("!!document.getElementById('tpList')"))
+        shot('orbit', 1280, 720, 'tires_tap', tap)
     elif which == 'live':
         import itertools
         for k in ['naqsh', 'jazan', 'fifa', 'desert', 'city', 'aurora', 'warp', 'sea', 'rain', 'flow', 'dunes']:

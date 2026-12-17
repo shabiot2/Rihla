@@ -307,7 +307,7 @@
     gm.raf = 0;
     if (!gm.map || !gm.to) return;
     var k = gm.dur ? Math.min(1, (now - gm.t0) / gm.dur) : 1;
-    if (k < 1 && now - gm.last < 32) { gm.raf = requestAnimationFrame(gmStep); return; }   // ~30 frames a second is plenty
+    if (k < 1 && now - gm.last < (mini ? 120 : 80)) { gm.raf = requestAnimationFrame(gmStep); return; }   // 8–12 steps a second: smooth at road speeds, light on the head unit
     gm.last = now;
     var a = gm.from, b = gm.to, e = k * (2 - k), turn = ((b.brg - a.brg + 540) % 360) - 180;
     var p = gm.pos = { lat: a.lat + (b.lat - a.lat) * e, lon: a.lon + (b.lon - a.lon) * e, brg: (a.brg + turn * e + 360) % 360 };

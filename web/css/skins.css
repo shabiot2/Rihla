@@ -811,3 +811,109 @@ body.calm .vpulse { animation: none; opacity: 0; }
 .lead-ic { display: flex; flex: none; margin-left: 1rem; }
 .lead-ic img, .lead-ic .ph { width: 2.7rem; height: 2.7rem; border-radius: .75rem; object-fit: contain; }
 .lead-ic .ph { display: flex; align-items: center; justify-content: center; background: var(--chip); font-weight: 700; }
+
+/* =====================================================================================================
+   طبلون — the screen dressed like the car's own instrument cluster: the prayer day and the speed as two
+   gauges framing the live map, graphite surfaces, white numerals, turquoise for what moves and gold for prayer.
+   Nothing moves by itself and nothing is blurred: only the speed needle turns, on the compositor.
+   ===================================================================================================== */
+#wSpeed, .cl-next { display: none; }
+body[data-layout="cluster"] #home {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1.1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "core map spd" "smart media media";
+}
+body[data-layout="cluster"] #wMap { grid-area: map; display: block; }
+body[data-layout="cluster"] #wSpeed { display: block; grid-area: spd; }
+body[data-layout="cluster"] #wClock, body[data-layout="cluster"] #wViz { grid-area: core; }
+body[data-layout="cluster"] #prayerCard, body[data-layout="cluster"] #wCarplay, body[data-layout="cluster"] #appsCard,
+body[data-layout="cluster"] #wFuel, body[data-layout="cluster"] #wPhoto { display: none !important; }
+body[data-layout="cluster"] .mp.mini .mp-spd { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  body[data-layout="cluster"] #home {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.25fr) auto auto;
+    grid-template-areas: "core spd" "map map" "media media" "smart smart"; }
+}
+
+body[data-skin="tablon"] {
+  --f-ui: "Readex Pro", "Tajawal", sans-serif; --f-disp: "Changa", "Readex Pro", sans-serif;
+  --f-clock: "Changa", "Readex Pro", sans-serif; --f-latin: "Changa", "Readex Pro", sans-serif;
+  --bg2: #0b0d10; --card: #15181d; --card-a: #171a20; --card-b: #13161a; --card-c: #101317;
+  --sheet: #0f1215; --glass: #15181d;
+  --line: rgba(255, 255, 255, .07); --line2: rgba(255, 255, 255, .14);
+  --text: #eef2f5; --muted: #8e98a6; --dim: #535c69;
+  --accent: #27d3c3; --accent-rgb: 39, 211, 195; --accent-d: #149e92; --accent-l: #9af5ea; --on-accent: #03231f;
+  --gold: #e8b44c; --danger: #ff5a4e;
+  --pri-a: #2ad9c8; --pri-b: #19b4a6;
+  --btn-a: #1b1f25; --btn-b: #181b21; --dock-a: #111418; --dock-b: #111418; --act-a: #16292a; --act-b: #132022;
+  --field: #13161a; --chip: #1b1f25; --seg: #15181d; --tab-on: #22333a; --off: #272c34; --press: #20252c;
+  --navc-a: #1d4f5a; --navc-b: #163a44;
+  --w-bg: #14171c; --w-border: 1px solid rgba(255, 255, 255, .06); --w-r: 1.35rem; --w-shadow: none; --w-pad: .85rem 1.1rem;
+  --clock-size: 4.3rem; --clock-w: 500; --clock-c: #ffffff;
+  --viz-track: rgba(255, 255, 255, .08); --viz-day: #e8b44c; --viz-day2: #e8b44c; --viz-night: #3a4a63;
+  --top-h: 3.3rem; --dock-h: 5rem; --gap: .75rem;
+}
+body[data-skin="tablon"] #app { background: #0b0d10; }
+/* the gauges */
+body[data-skin="tablon"] .g-disc { stroke: rgba(255, 255, 255, .07); stroke-width: 1; }
+body[data-skin="tablon"] .g-num { fill: var(--muted); font-family: "Changa", sans-serif; font-weight: 500; }
+body[data-skin="tablon"] .w-viz .vl .vn { fill: var(--muted); font-weight: 600; }
+body[data-skin="tablon"] .w-viz .vl .vt { fill: var(--dim); font-family: "Changa", sans-serif; }
+body[data-skin="tablon"] .w-viz .vl.next .vn { fill: var(--gold); }
+body[data-skin="tablon"] .w-viz .vl.next .vt { fill: var(--text); }
+body[data-skin="tablon"] .w-viz .vl.past { opacity: 1; }
+body[data-skin="tablon"] .w-clock, body[data-skin="tablon"] .w-speed { background: none; border: 0; padding: 0; overflow: visible; }
+body[data-skin="tablon"] .w-clock { z-index: 2; gap: .1rem; padding-bottom: 1.2rem; }
+body[data-skin="tablon"] .greet { display: none; }
+body[data-skin="tablon"] .clock { letter-spacing: 0; line-height: 1; }
+body[data-skin="tablon"] .dates { gap: 0; line-height: 1.35; }
+body[data-skin="tablon"] #dateHijri { font-size: .86rem; font-weight: 500; color: var(--muted); }
+body[data-skin="tablon"] #dateGreg { display: none; }
+body[data-skin="tablon"] .cl-next { display: block; margin-top: .45rem; font-size: .92rem; color: var(--muted); white-space: nowrap; }
+body[data-skin="tablon"] .cl-next b { color: var(--gold); font-weight: 600; }
+body[data-skin="tablon"] .cl-next .num { color: var(--text); font-family: "Changa", sans-serif; font-weight: 500; font-size: 1.05rem; }
+.sg { position: relative; width: 100%; height: 100%; }
+.sg-face, .sg-face svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+.sg-needle { position: absolute; width: .3rem; margin-left: -.15rem; border-radius: .2rem; transform-origin: 50% 100%; will-change: transform;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0) 64%, #ffffff 65%, var(--accent) 100%); transition: transform .9s linear; }
+.sg-read { position: absolute; left: 0; right: 0; transform: translateY(-58%); text-align: center; line-height: 1; pointer-events: none; }
+.sg-read b { display: block; font-family: "Changa", sans-serif; font-weight: 500; color: #ffffff; }
+.sg-read small { display: block; margin-top: .35rem; font-family: var(--f-ui); font-size: .82rem; color: var(--muted); }
+.sg-dir { display: block; min-height: 1.2em; margin-top: .35rem; font-family: var(--f-ui); font-size: .82rem; color: var(--accent); }
+/* the map in the middle, like the cluster's centre screen */
+body[data-skin="tablon"] .w-map { padding: 0; border-radius: 1.6rem; border: 1px solid rgba(255, 255, 255, .08); background: #0f1216; }
+/* the strip under the gauges: what is playing, and the suggestion of the moment */
+body[data-layout="cluster"] .w-media { flex-direction: row; align-items: center; gap: 1rem; padding: .7rem 1.1rem; }
+body[data-layout="cluster"] .w-media .w-head, body[data-layout="cluster"] .w-media .mc-prog { display: none; }
+body[data-layout="cluster"] .w-media .mc-main { flex: 1; margin: 0; }
+body[data-layout="cluster"] .w-media .mc-ctl { flex: none; gap: .55rem; }
+body[data-layout="cluster"] .w-media .mc-ctl .round { width: 3.3rem; height: 3.3rem; box-shadow: none; }
+body[data-layout="cluster"] .w-media .mc-ctl .round.big { width: 3.9rem; height: 3.9rem; }
+body[data-skin="tablon"] .w-media .round { background: #1b1f25; border: 1px solid rgba(255, 255, 255, .06); }
+body[data-skin="tablon"] .w-media .round.big { background: var(--accent); color: var(--on-accent); border: 0; }
+body[data-layout="cluster"] .w-smart { padding: .7rem 1.1rem; gap: .15rem; }
+body[data-layout="cluster"] .w-smart .sm-s { display: none; }
+body[data-layout="cluster"] .w-smart .sm-t { font-size: 1rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body[data-layout="cluster"] .w-smart .sm-t.q { font-size: 1.05rem; line-height: 1.6; -webkit-line-clamp: 1; }
+body[data-layout="cluster"] .w-smart .sm-act { margin-top: .2rem; }
+body[data-skin="tablon"] .sm-k { color: var(--gold); }
+body[data-skin="tablon"] .sm-act button { background: #1b1f25; border-color: rgba(255, 255, 255, .08); }
+/* the dock and the top line: flat, like the cluster's own strip */
+body[data-skin="tablon"] #dock { gap: 0; padding: 0 var(--pad) .5rem; }
+body[data-skin="tablon"] .dk { border-radius: 0; font-weight: 500; color: var(--muted); }
+body[data-skin="tablon"] .dk .ic { color: #d8dee6; stroke-width: 1.8; }
+body[data-skin="tablon"] .dk + .dk::before { content: ""; position: absolute; right: 0; top: 28%; bottom: 28%; width: 1px; background: rgba(255, 255, 255, .07); }
+body[data-skin="tablon"] .dk.active { background: none; border-color: transparent; box-shadow: none; color: var(--text); }
+body[data-skin="tablon"] .dk.active .ic { color: var(--accent); }
+body[data-skin="tablon"] .dk.active::after { left: 38%; right: 38%; height: 3px; box-shadow: none; }
+body[data-skin="tablon"] #bar { border-bottom: 1px solid rgba(255, 255, 255, .05); }
+body[data-skin="tablon"] .sheet { box-shadow: none; border: 1px solid rgba(255, 255, 255, .07); }
+/* its card in Settings: two gauges around the map */
+.sk-prev.p-tablon { background: #0b0d10; }
+.p-tablon i:nth-child(1), .p-tablon i:nth-child(3) { width: 4.2rem; height: 4.2rem; top: 50%; margin-top: -2.1rem; border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .1); border-bottom-color: transparent; background: #12151a; }
+.p-tablon i:nth-child(1) { right: 7%; border-left-color: #e8b44c; border-top-color: #e8b44c; }
+.p-tablon i:nth-child(3) { left: 7%; border-left-color: #27d3c3; }
+.p-tablon i:nth-child(2) { width: 34%; left: 33%; top: 14%; bottom: 14%; border-radius: .6rem; background: #1a2030;
+  border: 1px solid rgba(255, 255, 255, .1); }

@@ -46,5 +46,6 @@
   C.hasSource = function () { var a = App.store.get('carActs', null); return !!(a && a.length); };
   C.fresh = function () { return C.fuel && Date.now() - C.fuel.t < 20000; };
 
+  window.onBcast = function (o) { if (o) C.ingest(o); };    // the shell hands over each car broadcast it hears
   C.init = function () { C.listen(); };
 })();
