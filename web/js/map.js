@@ -361,7 +361,8 @@
       '<div class="mp-ctl"><button class="mp-b" id="mpIn" aria-label="تكبير">+</button><button class="mp-b" id="mpOut" aria-label="تصغير">−</button>' +
       '<button class="mp-b" id="mpFollow" aria-label="تتبع السيارة">' + App.icon('gps') + '</button>' +
       '<button class="mp-b mp-t" id="mpSrc" aria-label="خرائط قوقل">G</button><button class="mp-b mp-t" id="mpSat" aria-label="قمر صناعي">' + App.icon('globe') + '</button>' +
-      '<button class="mp-b mp-t" id="mpTrf" aria-label="الزحمة">' + App.icon('car') + '</button></div>' +
+      '<button class="mp-b mp-t" id="mpTrf" aria-label="الزحمة">' + App.icon('car') + '</button>' +
+      '<button class="mp-b" id="mpDl" aria-label="تحميل الخرائط">' + App.icon('dl') + '</button></div>' +
       (dest ? '<button class="btn primary mp-go" id="mpGo">' + App.icon('route') + 'انطلق إلى ' + App.esc(dest.name || 'الوجهة') + '</button>' : '')) +
       (mini ? '' : '<button class="mp-re hidden" id="mpRe">' + App.icon('gps') + 'إعادة التوسيط</button>') +
       (f ? '' : '<div class="mp-wait">بانتظار إشارة GPS…</div>') +
@@ -381,9 +382,123 @@
         this.classList.toggle('on', on); if (gm.trf) gm.trf.setMap(on ? gm.map : null);
       };
       if (App.$('mpGo')) App.$('mpGo').onclick = function () { App.nav.start(dest); };
+      App.$('mpDl').onclick = M.download;
     }
     gl.at = null; gl.busy = false; gShow(App.settings.mapSrc !== 'saved');
   }
+  // ---------- تحميل الخرائط: the saved map of an area, ahead of time, for the road without internet ----------
+  // Google does not allow its map to be kept, so what is downloaded is the saved map (CARTO / OpenStreetMap). The
+  // shell keeps every tile on the unit for 29 days (CARTO allows 30), so an area that old is fetched again by
+  // itself the next time رحلة starts with internet.
+  var PLANS = [
+    { n: 'حولي', d: 'الأحياء القريبة بالتفصيل الكامل', km: 10, z: [10, 16] },
+    { n: 'المدينة وما حولها', d: 'كل الطرق والأحياء، والتفصيل الكامل قريب منك', km: 30, z: [9, 15], fine: 8 },
+    { n: 'المنطقة كلها', d: 'الطرق بين المدن والقرى', km: 90, z: [7, 13], fine: 15 }
+  ];
+  var ONEDAY = 864e5, dl = null;
+  function tileList(lat, lon, km, z0, z1) {
+    var out = [];
+    for (var z = z0; z <= z1; z++) {
+      var c = toPx(lat, lon, z), n = Math.pow(2, z), mpp = 156543.03 * Math.cos(lat * Math.PI / 180) / n;
+      var r = km * 1000 / mpp / TILE, cx = c[0] / TILE, cy = c[1] / TILE;
+      for (var y = Math.floor(cy - r); y <= Math.floor(cy + r); y++) {
+        if (y < 0 || y >= n) continue;
+        for (var x = Math.floor(cx - r); x <= Math.floor(cx + r); x++) {
+          var dx = Math.max(0, Math.abs(x + .5 - cx) - .5), dy = Math.max(0, Math.abs(y + .5 - cy) - .5);
+          if (dx * dx + dy * dy <= r * r) out.push(z + '/' + (((x % n) + n) % n) + '/' + y);   // a circle, not a square
+        }
+      }
+    }
+    return out;
+  }
+  function planTiles(p, lat, lon) {
+    var l = tileList(lat, lon, p.km, p.z[0], p.z[1]);
+    return p.fine ? l.concat(tileList(lat, lon, p.fine, p.z[1] + 1, 16)) : l;
+  }
+  function tileUrl(style, k) { var q = k.split('/'); return 'https://' + 'abcd'[(+q[1] + +q[2]) % 4] + '.basemaps.cartocdn.com/' + style + '/' + k + '.png'; }
+  function mb(n, style) { return Math.max(1, Math.round(n * (style === 'dark_all' ? 15 : 28) / 1024)); }
+  // fetch a list of tiles, a few at a time; the shell keeps each one on the unit as it passes
+  function fetchTiles(list, style, par, tick, end) {
+    var job = { i: 0, busy: 0, ok: 0, bad: 0, n: list.length, stop: false };
+    function next() {
+      if (job.stop) { if (!job.busy) end(job); return; }
+      while (job.busy < par && job.i < list.length) {
+        var k = list[job.i++];
+        job.busy++;
+        fetch(tileUrl(style, k)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+          .then(function () { job.ok++; }, function () { job.bad++; })
+          .then(function () { job.busy--; tick(job); if (job.i >= list.length && !job.busy) end(job); else next(); });
+      }
+    }
+    next();
+    return job;
+  }
+  function areas() { var a = App.store.get('mapAreas', null); return Array.isArray(a) ? a : []; }
+  function ago(t) { var d = Math.floor((Date.now() - t) / ONEDAY); return d < 1 ? 'اليوم' : d === 1 ? 'أمس' : 'قبل ' + App.d(d) + ' يوم'; }
+  function dlPage(body) {
+    var f = here(), c = st.follow && f ? { lat: f.lat, lon: f.lon } : { lat: st.lat, lon: st.lon };
+    var style = dark ? 'dark_all' : 'rastertiles/voyager', place = (App.prayer && App.prayer.loc && App.prayer.loc.city) || '';
+    var info = {};
+    try { info = JSON.parse(App.Native.call('cache', 'size') || '{}') || {}; } catch (e) { info = {}; }
+    function paint() {
+      var run = dl && !dl.done;
+      body.innerHTML = '<div class="note" style="margin-bottom:1.2vmin">حمّل خريطة المنطقة وهي تشتغل بدون نت. قوقل ما تسمح بحفظ خريطتها، فاللي يتحمّل هي الخريطة المحفوظة، ورحلة تبدّل لها لحالها إذا انقطع النت.' +
+        (st.follow ? '' : ' تتحمّل المنطقة اللي في نص الخريطة الحين.') + '</div>' +
+        (run ? '<div class="dl-run"><b>' + App.esc(dl.name) + '</b><div class="dl-bar"><i id="dlBar" style="width:' + Math.round(dl.job.i / dl.job.n * 100) + '%"></i></div>' +
+          '<small id="dlTxt">' + App.d(dl.job.ok) + ' من ' + App.d(dl.job.n) + '</small><button class="btn" id="dlStop">' + App.icon('stop') + 'إيقاف</button></div>' :
+          PLANS.map(function (p, i) {
+            var n = planTiles(p, c.lat, c.lon).length;
+            return '<button class="row" data-p="' + i + '"><span class="lead-ic">' + App.icon('dl') + '</span><span class="txt"><b>' + p.n + '، ' + App.d(p.km) + ' كم</b><small>' +
+              p.d + '، تقريباً ' + App.d(mb(n, style)) + ' ميقا</small></span><span class="side">حمّل</span></button>';
+          }).join('')) +
+        (areas().length ? '<div class="sec-title" style="margin-top:1.4vmin">المحمّلة على الشاشة</div>' + areas().map(function (a) {
+          return '<div class="row"><span class="lead-ic">' + App.icon('map') + '</span><span class="txt"><b>' + App.esc(a.name) + '</b><small>' +
+            App.d(a.km) + ' كم، آخر تحديث ' + ago(a.t) + '، تتحدّث لحالها كل شهر</small></span></div>';
+        }).join('') : '') +
+        (info.b ? '<div class="btn-row" style="margin-top:1.2vmin"><button class="btn" id="dlClear">' + App.icon('trash') + 'امسح الخرائط المحفوظة (' + App.d(Math.round(info.b / 1048576)) + ' ميقا)</button></div>' : '');
+      body.querySelectorAll('[data-p]').forEach(function (b) {
+        b.onclick = function () {
+          if (!online()) { App.toast('التحميل يحتاج نت'); return; }
+          var p = PLANS[+b.dataset.p];
+          start({ lat: c.lat, lon: c.lon, km: p.km, plan: +b.dataset.p, style: style, name: (p.n === 'حولي' ? 'حول ' : '') + (place || 'موقعك') + (p.n === 'حولي' ? '' : '، ' + p.n) }, false);
+          paint();
+        };
+      });
+      if (App.$('dlStop')) App.$('dlStop').onclick = function () { if (dl) dl.job.stop = true; };
+      if (App.$('dlClear')) App.$('dlClear').onclick = function () {
+        App.Native.call('cache', 'clear'); App.store.set('mapAreas', []); idb(function (d) { if (d) try { d.transaction('t', 'readwrite').objectStore('t').clear(); } catch (e) { } });
+        info = {}; App.toast('مسحت الخرائط المحفوظة'); paint();
+      };
+    }
+    dl && (dl.paint = function () {
+      var b = App.$('dlBar'), t = App.$('dlTxt');
+      if (b && t) { b.style.width = Math.round(dl.job.i / dl.job.n * 100) + '%'; t.textContent = App.d(dl.job.ok) + ' من ' + App.d(dl.job.n); }
+      else if (body.isConnected && dl.done) paint();
+    });
+    paint();
+    M._dlPaint = paint;
+  }
+  function start(a, quiet) {
+    if (dl && !dl.done) return;
+    var list = planTiles(PLANS[a.plan] || PLANS[0], a.lat, a.lon);
+    dl = { name: a.name, done: false, paint: null };
+    dl.job = fetchTiles(list, a.style, quiet ? 2 : 4, function () { if (dl.paint) dl.paint(); }, function (job) {
+      dl.done = true;
+      var kept = job.ok > job.n * .8;
+      if (kept) { a.t = Date.now(); a.n = job.n; App.store.set('mapAreas', areas().filter(function (x) { return App.geo.dist(x.lat, x.lon, a.lat, a.lon) > 2000 || x.km !== a.km; }).concat([a]).slice(-8)); }
+      if (!quiet) App.toast(job.stop ? 'وقّفت التحميل' : kept ? 'خلص تحميل خريطة ' + a.name : 'ما تحمّلت كلها، جرّب لما يكون النت أقوى', 4000);
+      if (M._dlPaint && App.$('dlBar')) M._dlPaint();
+      else if (dl.paint) dl.paint();
+    });
+  }
+  // an area past the 29 days is fetched again, quietly, the next time there is internet
+  function refreshAreas() {
+    if (!App.Native.has || !online()) return;
+    var old = areas().filter(function (a) { return Date.now() - a.t > 29 * ONEDAY; })[0];
+    if (old) start(old, true);
+  }
+  M.download = function () { App.panels.push('تحميل الخرائط', dlPage); };
+
   function card() { return App.settings.mapCard !== false ? App.$('wMap') : null; }
   M.placeCard = function () {                   // the dashboard card takes the prayer card's place
     var on = App.settings.mapCard !== false;
@@ -399,5 +514,6 @@
     window.addEventListener('resize', size);
     window.addEventListener('online', function () { if (cv && cv.isConnected && !gl.on && App.settings.mapSrc !== 'saved') gShow(true); });
     M.placeCard();
+    setTimeout(refreshAreas, 90000);
   };
 })();

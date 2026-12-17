@@ -265,6 +265,7 @@
         '<button class="btn" id="sStories">' + App.icon('folder') + 'المكتبة</button>') + '</div>' +
       '<div class="sec"><div class="sec-title">الوجهات</div>' +
       row('الخريطة في الرئيسية', 'خريطة حية مكان بطاقة الصلاة، والأوقات تبقى حول الساعة', sw('sMapCard', s.mapCard !== false)) +
+      row('الخرائط بدون نت', 'حمّل خريطة منطقتك وتشتغل لو انقطع النت', '<button class="btn" id="sMapDl">' + App.icon('dl') + 'تحميل</button>') +
       row('تطبيق الملاحة', 'للمساجد والأماكن والمهام', seg('sNavApp', [['auto', 'تلقائي'], ['petal', 'بيتل ماب'], ['google', 'خرائط قوقل'], ['waze', 'ويز'], ['geo', 'أسأل كل مرة']], s.navApp || 'auto')) +
       row('التنبيهات الصوتية', 'الصلاة والجمعة والقصص' + (App.voice.hasKey() ? '' : ' — يتطلب محرك نطق عربي في الشاشة'), sw('sVoice', s.voice)) +
       row('جرّب الصوت', '<span id="sVtMsg">تسمع جملة قصيرة وتعرف أي صوت اشتغل</span>', '<button class="btn" id="sVt">' + App.icon('speak') + 'جرّب</button>') +
@@ -333,6 +334,7 @@
       s.bgGps = s.bgGps === false; this.classList.toggle('on', s.bgGps); App.saveSettings();
       if (App.Native.has) App.Native.call('bg', s.bgGps ? '1الموقع ورحلاتي شغّالة في الخلفية' : '0');
     };
+    if (App.$('sMapDl')) App.$('sMapDl').onclick = function () { App.map.download(); };
     if (App.$('sMapCard')) App.$('sMapCard').onclick = function () {
       s.mapCard = s.mapCard === false; this.classList.toggle('on', s.mapCard); App.saveSettings(); if (App.map) App.map.placeCard();
     };
