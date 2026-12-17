@@ -23,7 +23,7 @@ var App = window.App = {};
   };
 
   // ---------- native bridge (prompt() is intercepted by the Android shell) ----------
-  App.VERSION = '3.8.0';
+  App.VERSION = '3.9.0';
   var Native = App.Native = {
     has: false,
     call: function (cmd, arg) {
@@ -65,11 +65,11 @@ var App = window.App = {};
     digits: 'latn', clock24: false, mapStyle: 'auto', headingUp: true,
     speedLimit: 120, speedAlert: true, voice: true, adhanChime: true,
     offsets: [0, 0, 0, 0, 0, 0], radioApp: '', btApp: '', fanApp: '', favs: [],
-    theme: 'othio', customAccent: '#56c8f5', autoOccasion: true, themeLocked: false, car: null, onboarded: 0,
+    theme: 'tablon', customAccent: '#56c8f5', autoOccasion: true, themeLocked: false, car: null, onboarded: 0,
     prePrayer: 10, adhkarRemind: true, autoFriday: true, fridayRemind: true, introSound: true, adhkarScale: 1, briefing: true, fanAlert: true, fanLimit: 75, maint: {}, odo: null,
     home: null, work: null, recents: [], full: false, stations: [], lastStation: null, mapBig: false,
     maps: false, navApp: 'auto', shortcuts: null, radioBack: false,
-    elKey: '', elVoice: '', elModel: 'eleven_multilingual_v2', elOn: true, elVoiceName: '', carplayApp: '', calm: false, prayManual: false, photoCap: 'بناتي', storyDirs: null, sleepMin: 0, restMin: 120
+    elKey: '', elVoice: '', elModel: 'eleven_multilingual_v2', elOn: true, elVoiceName: '', carplayApp: '', calm: true, prayManual: false, photoCap: 'بناتي', storyDirs: null, sleepMin: 0, restMin: 120
   };
   App.settings = Object.assign({}, DEFAULTS, App.store.get('settings', {}));
   // 3.6: the OTHIO look becomes the house default — one time, and only for drivers still on the old
@@ -77,6 +77,14 @@ var App = window.App = {};
   if (!App.settings.othioV) {
     if (App.settings.theme === 'orbit') App.settings.theme = 'othio';
     App.settings.othioV = 1;
+    App.store.set('settings', App.settings);
+  }
+  // 3.9: the head unit is a modest computer, so the moving backgrounds start switched off (one time; «حركة الخلفية» in
+  // Settings brings them back)
+  if (!App.settings.liteV) {
+    App.settings.calm = true;
+    if (App.settings.theme !== 'girls' && App.settings.theme !== 'glass') App.settings.theme = 'tablon';   // the new look, once
+    App.settings.liteV = 1;
     App.store.set('settings', App.settings);
   }
   App.saveSettings = function () { App.store.set('settings', App.settings); App.emit('settings'); };

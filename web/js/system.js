@@ -267,6 +267,7 @@
       row('الخريطة في الرئيسية', 'خريطة حية مكان بطاقة الصلاة، والأوقات تبقى حول الساعة', sw('sMapCard', s.mapCard !== false)) +
       row('تطبيق الملاحة', 'للمساجد والأماكن والمهام', seg('sNavApp', [['auto', 'تلقائي'], ['petal', 'بيتل ماب'], ['google', 'خرائط قوقل'], ['waze', 'ويز'], ['geo', 'أسأل كل مرة']], s.navApp || 'auto')) +
       row('التنبيهات الصوتية', 'الصلاة والجمعة والقصص' + (App.voice.hasKey() ? '' : ' — يتطلب محرك نطق عربي في الشاشة'), sw('sVoice', s.voice)) +
+      row('جرّب الصوت', '<span id="sVtMsg">تسمع جملة قصيرة وتعرف أي صوت اشتغل</span>', '<button class="btn" id="sVt">' + App.icon('speak') + 'جرّب</button>') +
       (App.voice.hasKey() ? row('صوت ElevenLabs', 'مضبوط جاهز — صوت طبيعي يحتاج نت أول مرة، والجمل اللي قالها تنحفظ وتشتغل بدون نت', sw('sElOn', s.elOn !== false)) : '') + '</div>' +
       '<div class="sec"><div class="sec-title">مواقيت الصلاة — تقويم أم القرى</div>' +
       row('المدينة', App.esc(App.prayer.loc.city || '—') + ' • ' + (s.prayManual ? 'مختارة يدوياً' : 'تلقائية من الـGPS'),
@@ -315,6 +316,7 @@
     }
     App.$('sMotion').onclick = function () { s.calm = !s.calm; this.classList.toggle('on', !s.calm); App.saveSettings(); };
     bindSw('sVoice', 'voice', function () { if (s.voice) App.voice.stop(); });
+    App.$('sVt').onclick = function () { var m = App.$('sVtMsg'); App.voice.test(function (t) { if (m.isConnected) m.textContent = t; }); };
     if (App.$('sElOn')) bindSw('sElOn', 'elOn');
     if (App.$('sElGo')) App.$('sElGo').onclick = function () {
       var btn = this, msg = App.$('sElMsg');

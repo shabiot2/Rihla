@@ -62,6 +62,14 @@
     });
     if (App.settings.full) App.Native.call('full', '1');
     if (App.settings.voice) App.Native.call('tts', '');
+    // after a fresh install the natural voice and the live Google map wait for the activation code: say so once a day
+    setTimeout(function () {
+      var what = App.voice.locked && App.voice.locked(), day = new Date().toDateString();
+      if (!what || App.store.get('askCode') === day || App.panels.current) return;
+      App.reminder.show({ icon: 'speak', kind: 'التفعيل', title: 'اكتب رقم التفعيل', sub: 'يرجع لك ' + what + ' — مرة وحدة بس',
+        chime: false, timeout: 30000, buttons: [['go', 'الإعدادات', 'settings'], ['later', 'لاحقاً', 'clock']],
+        onButton: function (k) { App.store.set('askCode', day); if (k === 'go') App.panels.open('settings'); } });
+    }, 7000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

@@ -40,8 +40,9 @@ def page_for(web, key_seen, settings, key=None, init=''):
     ctx.add_init_script(uitest.BRIDGE + 'window.__noHero=true;' + init)
     st = {'onboarded': 3, 'maps': True, 'briefing': False, 'autoOccasion': False}
     st.update(settings)
-    ctx.add_init_script('localStorage.clear();localStorage.setItem("cn.settings", %s);'
-                        'localStorage.setItem("cn.brief." + new Date().toDateString(), "true");' % json.dumps(json.dumps(st)))
+    # top frame only: the dashboard's Google map frame is blocked here and has no storage of its own
+    ctx.add_init_script('if(window.top===window){localStorage.clear();localStorage.setItem("cn.settings", %s);'
+                        'localStorage.setItem("cn.brief." + new Date().toDateString(), "true");}' % json.dumps(json.dumps(st)))
     pg = ctx.new_page()
     errors = []
     pg.on('pageerror', lambda e: errors.append(str(e)))

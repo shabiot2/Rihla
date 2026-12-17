@@ -36,6 +36,8 @@ def build_classes():
     main.field('wv', 'Landroid/webkit/WebView;')
     main.field('lm', 'Landroid/location/LocationManager;')
     main.field('tts', 'Landroid/speech/tts/TextToSpeech;')
+    main.field('tq', 'Ljava/lang/String;')      # what to say once the engine is up (the first words used to be lost)
+    main.field('tok', 'I')                      # the engine: 0 starting, 1 ready in Arabic, 2 no Arabic voice, -1 failed
     main.field('fc', 'Landroid/webkit/ValueCallback;')
     main.field('gn', 'Ljava/lang/Object;')
     main.field('rcv', 'Lcom/carnav/camry/Rcv;')
@@ -181,7 +183,43 @@ def build_classes():
     main.method('onStatusChanged', [STR, 'I', 'Landroid/os/Bundle;'], 'V', 4, 'return-void')
     main.method('onProviderEnabled', [STR], 'V', 2, 'return-void')
     main.method('onProviderDisabled', [STR], 'V', 2, 'return-void')
-    main.method('onInit', ['I'], 'V', 2, 'return-void')
+    # the speech engine is up: choose Arabic, say what was waiting, and tell the page how it went (window.onTts)
+    main.method('onInit', ['I'], 'V', 6, '''
+        if-nez p1, :failed
+        iget-object v0, p0, Lcom/carnav/camry/Main;->tts:Landroid/speech/tts/TextToSpeech;
+        if-eqz v0, :end
+        new-instance v1, Ljava/util/Locale;
+        const-string v2, "ar"
+        invoke-direct {v1, v2}, Ljava/util/Locale;-><init>(Ljava/lang/String;)V
+        invoke-virtual {v0, v1}, Landroid/speech/tts/TextToSpeech;->setLanguage(Ljava/util/Locale;)I
+        move-result v1
+        if-ltz v1, :noar
+        const/4 v1, 1
+        iput v1, p0, Lcom/carnav/camry/Main;->tok:I
+        iget-object v1, p0, Lcom/carnav/camry/Main;->tq:Ljava/lang/String;
+        if-eqz v1, :said
+        const/4 v2, 0
+        iput-object v2, p0, Lcom/carnav/camry/Main;->tq:Ljava/lang/String;
+        const/4 v3, 0
+        invoke-virtual {v0, v1, v2, v3}, Landroid/speech/tts/TextToSpeech;->speak(Ljava/lang/String;ILjava/util/HashMap;)I
+        :said
+        const-string v1, "window.onTts&&onTts(1)"
+        invoke-virtual {p0, v1}, Lcom/carnav/camry/Main;->js(Ljava/lang/String;)V
+        :end
+        return-void
+        :noar
+        const/4 v1, 2
+        iput v1, p0, Lcom/carnav/camry/Main;->tok:I
+        const-string v1, "window.onTts&&onTts(2)"
+        invoke-virtual {p0, v1}, Lcom/carnav/camry/Main;->js(Ljava/lang/String;)V
+        return-void
+        :failed
+        const/4 v1, -1
+        iput v1, p0, Lcom/carnav/camry/Main;->tok:I
+        const-string v1, "window.onTts&&onTts(-1)"
+        invoke-virtual {p0, v1}, Lcom/carnav/camry/Main;->js(Ljava/lang/String;)V
+        return-void
+    ''')
 
     main.method('js', [STR], 'V', 4, '''
         iget-object v0, p0, Lcom/carnav/camry/Main;->wv:Landroid/webkit/WebView;
@@ -615,22 +653,36 @@ def build_classes():
         return-object v0
     ''')
 
-    main.method('tts', [STR], STR, 5, '''
+    # speak text in Arabic; '' stops. Returns 1 spoken · init (said as soon as the engine is up) · noar · fail
+    main.method('tts', [STR], STR, 6, '''
         iget-object v0, p0, Lcom/carnav/camry/Main;->tts:Landroid/speech/tts/TextToSpeech;
-        if-nez v0, :ready
+        if-nez v0, :made
+        iput-object p1, p0, Lcom/carnav/camry/Main;->tq:Ljava/lang/String;
         new-instance v0, Landroid/speech/tts/TextToSpeech;
         invoke-direct {v0, p0, p0}, Landroid/speech/tts/TextToSpeech;-><init>(Landroid/content/Context;Landroid/speech/tts/TextToSpeech$OnInitListener;)V
         iput-object v0, p0, Lcom/carnav/camry/Main;->tts:Landroid/speech/tts/TextToSpeech;
         const-string v0, "init"
         return-object v0
-        :ready
-        new-instance v1, Ljava/util/Locale;
-        const-string v2, "ar"
-        invoke-direct {v1, v2}, Ljava/util/Locale;-><init>(Ljava/lang/String;)V
-        invoke-virtual {v0, v1}, Landroid/speech/tts/TextToSpeech;->setLanguage(Ljava/util/Locale;)I
-        const/4 v1, 0
+        :made
+        iget v1, p0, Lcom/carnav/camry/Main;->tok:I
+        if-nez v1, :known
+        iput-object p1, p0, Lcom/carnav/camry/Main;->tq:Ljava/lang/String;
+        const-string v0, "init"
+        return-object v0
+        :known
+        const/4 v2, 1
+        if-eq v1, v2, :speak
+        const/4 v2, 2
+        if-eq v1, v2, :noar
+        const-string v0, "fail"
+        return-object v0
+        :noar
+        const-string v0, "noar"
+        return-object v0
+        :speak
         const/4 v2, 0
-        invoke-virtual {v0, p1, v1, v2}, Landroid/speech/tts/TextToSpeech;->speak(Ljava/lang/String;ILjava/util/HashMap;)I
+        const/4 v3, 0
+        invoke-virtual {v0, p1, v2, v3}, Landroid/speech/tts/TextToSpeech;->speak(Ljava/lang/String;ILjava/util/HashMap;)I
         const-string v0, "1"
         return-object v0
     ''')

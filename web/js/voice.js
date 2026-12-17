@@ -245,11 +245,41 @@
   }
 
   // ---------- playing ----------
+  // the unit's own engine. Its first words used to be lost while it started; now they wait for it. Without an
+  // Arabic voice it stays silent rather than read Arabic letters in another language, and says why, once.
+  var ttsState = 0;                               // 0 not tried · 1 ready · 2 no Arabic voice · -1 failed
+  window.onTts = function (st) {
+    ttsState = st;
+    if (st === 2) say('محرك الكلام في الشاشة ما فيه صوت عربي' + (V.sealed() ? ' — اكتب رقم التفعيل في الإعدادات ويشتغل الصوت الطبيعي' : ''));
+    if (st === -1) say('محرك الكلام في الشاشة ما اشتغل' + (V.sealed() ? ' — اكتب رقم التفعيل في الإعدادات ويشتغل الصوت الطبيعي' : ''));
+  };
   function nativeSpeak(t) {
-    if (!App.Native.has) return;
+    if (!App.Native.has) return false;
     usedNative = true;
-    App.Native.call('tts', t);
+    var r = App.Native.call('tts', t);
+    if (r === 'noar') window.onTts(2); else if (r === 'fail') window.onTts(-1); else if (r === '1') ttsState = 1;
+    return r === '1' || r === 'init';
   }
+  // «جرّب الصوت» in Settings: says a line and reports which voice answered, or what stopped it
+  V.test = function (report) {
+    var c = cfg(), line = 'هلا والله، هذا صوت رحلة';
+    if (!App.settings.voice) { report('التنبيهات الصوتية مطفية — شغّلها من فوق'); return; }
+    if (c.key && c.on) {
+      report('أكلم ElevenLabs…');
+      getBlob(line, c, function (b, e) {
+        if (!b) { report(e ? explain(e) : 'ما فيه نت — جرّب صوت الشاشة'); nativeSpeak(line); return; }
+        if (!audio) audio = new Audio();
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(b); audio.src = url; audio.onended = audio.onerror = null;
+        audio.play().then(function () { report('الصوت الطبيعي شغّال ✓'); }, function (x) { report('الشاشة منعت تشغيل الصوت (' + ((x && x.name) || '?') + ')'); });
+      });
+      return;
+    }
+    if (!App.Native.has) { report('الصوت يشتغل على شاشة السيارة'); return; }
+    var ok = nativeSpeak(line);
+    report(V.sealed() ? 'هذا صوت الشاشة — للصوت الطبيعي اكتب رقم التفعيل فوق' :
+      ok ? 'صوت الشاشة شغّال' : ttsState === 2 ? 'محرك الكلام في الشاشة ما فيه صوت عربي' : 'محرك الكلام في الشاشة ما اشتغل');
+  };
   V.stop = function () {
     token++;
     if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } audio.onended = audio.onerror = null; }

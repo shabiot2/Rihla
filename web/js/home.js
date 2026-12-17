@@ -50,6 +50,11 @@
     var gr = greeting(now), ge = $('hGreet');
     if (ge.textContent !== gr) ge.textContent = gr;
     App.prayer.tick(now);
+    var cn = $('clNext');
+    if (cn && App.prayer.today && App.theme.cur && App.theme.cur.layout === 'cluster') {
+      var nx = App.prayer.next(now), ct = '<b>' + App.esc(App.prayer.name(nx.i, nx.t)) + '</b> بعد <span class="num">' + App.countdown(nx.t - now) + '</span>';
+      if (cn._h !== ct) { cn._h = ct; cn.innerHTML = ct; }
+    }
     if (watch) watch(now);
     if (now.getMinutes() !== lastMin) { lastMin = now.getMinutes(); minute(now); }
   }
@@ -400,6 +405,89 @@
     return svg(w, h, o);
   };
 
+  // ---------- طبلون: two gauges like the car's own cluster. Their shared face and track ----------
+  function gpt(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [cx + Math.sin(a) * r, cy - Math.cos(a) * r]; }
+  function garc(cx, cy, r, d1, d2) {
+    if (d2 - d1 < .2) return 'M0 0';
+    var p1 = gpt(cx, cy, r, d1), p2 = gpt(cx, cy, r, d2);
+    return 'M' + f1(p1[0]) + ' ' + f1(p1[1]) + 'A' + f1(r) + ' ' + f1(r) + ' 0 ' + (d2 - d1 > 180 ? 1 : 0) + ' 1 ' + f1(p2[0]) + ' ' + f1(p2[1]);
+  }
+  function gface(cx, cy, R, S, id) {           // a dial with a little depth (one static gradient), its inner ring and the track
+    return '<defs><radialGradient id="' + id + '" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#171b21"/><stop offset="1" stop-color="#0d1013"/></radialGradient></defs>' +
+      '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + f1(R + S * .07) + '" fill="url(#' + id + ')" class="g-disc"/>' +
+      '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + f1(R * .64) + '" fill="none" style="stroke:var(--line)" stroke-width="1"/>' +
+      '<path d="' + garc(cx, cy, R, -135, 135) + '" fill="none" style="stroke:var(--viz-track)" stroke-width="' + f1(S * .028) + '" stroke-linecap="round"/>';
+  }
+  function gtick(cx, cy, R, sw, deg, big, color) {
+    var p1 = gpt(cx, cy, R - sw * 1.1, deg), p2 = gpt(cx, cy, R - sw * (big ? 2.7 : 1.9), deg);
+    return '<path d="M' + f1(p1[0]) + ' ' + f1(p1[1]) + 'L' + f1(p2[0]) + ' ' + f1(p2[1]) + '" style="stroke:var(' + color + ')" stroke-width="' + (big ? 2.2 : 1.3) + '" stroke-linecap="round"/>';
+  }
+  function gnum(cx, cy, R, sw, deg, txt, rem) {
+    var q = gpt(cx, cy, R - sw * 4.1, deg);
+    return '<text x="' + f1(q[0]) + '" y="' + f1(q[1] + rem * .34) + '" text-anchor="middle" class="g-num" style="font-size:' + f1(rem * .95) + 'px">' + txt + '</text>';
+  }
+  // the prayer gauge: from the prayer just passed to the one that is coming, the needle at now
+  VIZ.gauge = function (w, h, now) {
+    var P = App.prayer, t = P.today, nx = P.next(now), pi, p0;
+    if (nx.tomorrow) { pi = 5; p0 = t[5]; } else if (nx.i === 0) { pi = 5; p0 = new Date(t[5].getTime() - 864e5); } else { pi = nx.i - 1; p0 = t[pi]; }
+    var a = p0.getTime(), b = nx.t.getTime(), span = Math.max(60000, b - a), k = Math.max(0, Math.min(1, (now - a) / span));
+    var S = Math.min(w, h), cx = w / 2, cy = h / 2 - S * .02, R = S * .4, sw = S * .028, rem = REM(), deg = -135 + 270 * k, o = gface(cx, cy, R, S, 'gdP');
+    o += '<path d="' + garc(cx, cy, R, -135, deg) + '" fill="none" style="stroke:var(--gold)" stroke-width="' + f1(sw) + '" stroke-linecap="round"/>';
+    var step = span <= 3 * 36e5 ? 15 : span <= 8 * 36e5 ? 30 : 60, d0 = new Date(a); d0.setHours(0, 0, 0, 0);
+    for (var m = Math.ceil((a - d0.getTime()) / 6e4 / step) * step; ; m += step) {
+      var tt = d0.getTime() + m * 6e4;
+      if (tt > b) break;
+      var dd = -135 + 270 * (tt - a) / span, hour = m % 60 === 0;
+      o += gtick(cx, cy, R, sw, dd, hour, hour ? '--muted' : '--dim');
+      if (hour) o += gnum(cx, cy, R, sw, dd, App.d(new Date(tt).getHours() % 12 || 12), rem);
+    }
+    var n1 = gpt(cx, cy, R + sw * .7, deg), n2 = gpt(cx, cy, R * .66, deg);
+    o += '<path d="M' + f1(n1[0]) + ' ' + f1(n1[1]) + 'L' + f1(n2[0]) + ' ' + f1(n2[1]) + '" style="stroke:var(--text)" stroke-width="' + f1(S * .013 + 1) + '" stroke-linecap="round"/>' +
+      '<circle cx="' + f1(n1[0]) + '" cy="' + f1(n1[1]) + '" r="' + f1(sw * .6) + '" style="fill:var(--gold)"/>';
+    var e1 = gpt(cx, cy, R, -135), e2 = gpt(cx, cy, R, 135), ly = cy + R * .9;
+    o += label(e1[0] + rem * .3, ly, 'middle', P.name(pi, p0), App.hm(p0), 'past', 'mid') +
+      label(e2[0] - rem * .3, ly, 'middle', P.name(nx.i, nx.t), App.hm(nx.t), 'next', 'mid');
+    return svg(w, h, o);
+  };
+  // the speed gauge: its face is drawn once per size, the needle turns on the compositor (no repaint)
+  var sg = { key: '', arc: null }, SMAX = 220;
+  var DIRS = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
+  function speedFace() {
+    var box = $('sgBox');
+    if (!box || !App.theme.cur || App.theme.cur.layout !== 'cluster') return;
+    var r = box.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height), lim = +App.settings.speedLimit || 120;
+    if (w < 60 || h < 60) return;
+    var key = w + 'x' + h + ':' + lim + ':' + App.settings.digits + ':' + REM();
+    if (key === sg.key && sg.arc && sg.arc.isConnected) return;
+    sg.key = key;
+    var S = Math.min(w, h), cx = w / 2, cy = h / 2 - S * .02, R = S * .4, sw = S * .028, rem = REM(), o = gface(cx, cy, R, S, 'gdS');
+    function d(v) { return -135 + 270 * v / SMAX; }
+    o += '<path d="' + garc(cx, cy, R, d(lim), 135) + '" fill="none" style="stroke:var(--danger)" stroke-opacity=".3" stroke-width="' + f1(sw) + '"/>' +
+      '<path id="sgArc" d="' + garc(cx, cy, R, -135, 135) + '" pathLength="100" stroke-dasharray="0 100" fill="none" style="stroke:var(--accent)" stroke-width="' + f1(sw) + '" stroke-linecap="round"/>';
+    for (var v = 0; v <= SMAX; v += 10) {
+      o += gtick(cx, cy, R, sw, d(v), v % 20 === 0, v > lim ? '--danger' : v % 20 === 0 ? '--muted' : '--dim');
+      if (v % 20 === 0) o += gnum(cx, cy, R, sw, d(v), App.d(v), rem);
+    }
+    $('sgFace').innerHTML = svg(w, h, o);
+    sg.arc = $('sgArc');
+    var nd = $('sgNeedle'), L = R + sw * .7;
+    nd.style.left = f1(cx) + 'px'; nd.style.top = f1(cy - L) + 'px'; nd.style.height = f1(L) + 'px';
+    var rd = $('sgRead'); rd.style.top = f1(cy) + 'px'; rd.style.fontSize = f1(S * .21) + 'px';
+    speedSet(App.loc && App.loc.fix);
+  }
+  function speedSet(f) {
+    if (!sg.arc || !sg.arc.isConnected) return;
+    var v = f && f.speed != null ? Math.max(0, f.speed) : 0, lim = +App.settings.speedLimit || 120, k = Math.min(v, SMAX) / SMAX;
+    sg.arc.setAttribute('stroke-dasharray', f1(k * 100) + ' 100');
+    sg.arc.style.stroke = v > lim ? 'var(--danger)' : 'var(--accent)';
+    $('sgNeedle').style.transform = 'rotate(' + f1(-135 + 270 * k) + 'deg)';
+    var n = App.d(Math.round(v)), num = $('sgNum');
+    if (num.textContent !== n) num.textContent = n;
+    var dir = f && v > 3 && f.heading != null ? 'متجه ' + DIRS[Math.round((((f.heading % 360) + 360) % 360) / 45) % 8] : '';
+    var de = $('sgDir');
+    if (de.textContent !== dir) de.textContent = dir;
+  }
+
   function drawViz() {
     var box = $('wViz'), kind = App.theme.cur ? App.theme.cur.viz : 'none';
     watch = null;
@@ -410,6 +498,7 @@
       box.innerHTML = VIZ[kind](w, h, new Date());
       if (kind === 'watch') bindWatch(box, w, h);
     } catch (e) { box.innerHTML = ''; }
+    speedFace();
   }
   H.drawViz = drawViz;
 
@@ -467,6 +556,7 @@
     neon: function () { return stars(90, .6, 9) + '<i class="nsun-glow"></i><i class="nsun"></i><i class="nhaze"></i>' + mountains() + '<div class="nfloor"><i class="ngrid"></i></div>'; },
     luxe: function () { return '<i class="lsheen"></i>'; },
     pure: function () { return ''; },
+    tablon: function () { return ''; },
     girls: girlsScene,
     glass: function () { return '<i class="gbg" id="gbg"></i><i class="gshade"></i><i class="gorb o1"></i><i class="gorb o2"></i><i class="gorb o3"></i><i class="gsheen"></i>'; },
     friday: function () { return '<i class="fx-pat"></i><i class="fglow"></i>' + lantern('l1') + lantern('l2'); }
@@ -668,19 +758,11 @@
           b: [['أقرب مسجد', 'route', function () { App.panels.open('prayer'); }]] };
       }
     }
-    var TS = App.tires && App.tires.state();
-    if (TS && (TS.k === 'vlow' || TS.k === 'low') && TS.days < 10) {
-      return { ic: 'tire', k: 'ضغط الإطارات', t: TS.msg, s: 'آخر قراءة ' + App.tires.ago(TS.last.t) + ' — المطلوب ' + App.tires.fmt(App.tires.rec()) + ' والكفرات باردة',
-        b: [['التفاصيل', 'tire', function () { App.tires.open(); }], ['عبّيتها', 'check', function () { App.tires.fillAll(); smart(); }]] };
-    }
     if (!rideDone && Date.now() - BOOT < 10 * 60000) {
       return { ic: 'car', k: 'دعاء الركوب', t: RIDE, q: 1, b: [['اسمعه', 'speak', function () { App.nav.say(RIDE); }], ['تم', 'check', function () { rideDone = true; smart(); }]] };
     }
     var TR = App.trips && App.trips.card(now);
     if (TR) return TR;
-    var TF = App.tires && App.tires.nag();
-    if (TF && TF.k === 'none') return { ic: 'tire', k: 'ضغط الإطارات', t: 'سجّل ضغط كفراتك', s: 'المطلوب للكامري ' + App.tires.fmt(App.tires.rec()) + ' — وأنبهك إذا كفر ناقص',
-      b: [['سجّل', 'edit', function () { App.tires.open(true); }], ['لاحقاً', 'clock', function () { App.tires.snooze(); smart(); }]] };
     if (App.fridayPhase && App.fridayPhase() && App.fridayKey) {
       var fs = App.store.get('fri.' + App.fridayKey(), null) || {}, done = ['g', 'e', 'k', 's', 'd'].filter(function (x) { return fs[x]; }).length;
       if (!fs.k) return { ic: 'book', k: 'يوم الجمعة', t: 'سورة الكهف', s: 'من قرأها يوم الجمعة أضاء له من النور ما بين الجمعتين',
@@ -703,10 +785,6 @@
           s: 'وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ', b: [['افتح الأذكار', 'book', function () { A.open(mode); }]] };
       }
     }
-    var TN = App.tires && App.tires.nag();
-    if (TN) return { ic: 'tire', k: 'ضغط الإطارات', t: TN.k === 'none' ? 'سجّل ضغط كفراتك' : TN.msg,
-      s: 'المطلوب للكامري ' + App.tires.fmt(App.tires.rec()) + ' — وأنبهك إذا كفر ناقص',
-      b: [['سجّل', 'edit', function () { App.tires.open(true); }], ['لاحقاً', 'clock', function () { App.tires.snooze(); smart(); }]] };
     if (App.theme.key === 'girls' && ST && ST.quiz) {
       return { ic: 'quiz', k: 'سؤال للبنات', t: 'مين النبي اللي ابتلعه الحوت؟', s: 'مسابقة صوتية عن الأنبياء والصحابة',
         b: [['العبوا', 'play', function () { ST.quiz(); }]] };
@@ -883,7 +961,7 @@
     App.on('skin', function (k) { if (k !== 'glass') glassClear(); scene(); renderPhoto(); setTimeout(function () { H.refresh(); }, 40); });
     App.on('settings', function () { document.body.classList.toggle('calm', !!App.settings.calm); H.refresh(); });
     App.on('stories', smart);
-    App.on('tires', smart);
+    App.on('loc', speedSet);
     window.addEventListener('resize', debounce(function () { scene(); drawViz(); }, 250));
   };
 })();
