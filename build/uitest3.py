@@ -6,7 +6,7 @@ import datetime
 sys.path.insert(0, os.path.dirname(__file__))
 import uitest  # noqa: E402
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/dev/camry/out'
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(uitest.ROOT, 'out')
 os.makedirs(OUT, exist_ok=True)
 uitest.OUT = OUT
 
@@ -20,7 +20,7 @@ WHEN = {
 ORDER = ['tablon', 'othio', 'orbit', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding']
 
 
-SP = '/tmp/dev-0/-home-dev/1696dbce-1f1f-58f1-a7e0-73ec14da2a1a/scratchpad'
+SP = os.environ.get('SCRATCH', os.path.join(uitest.ROOT, 'tmp'))
 
 
 def settle(p):

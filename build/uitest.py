@@ -8,8 +8,9 @@ import sys
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
-WEB = 'file:///home/dev/camry/web/index.html'
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/dev/camry/out'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WEB = 'file://' + os.path.join(ROOT, 'web', 'index.html')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'out')
 
 BRIDGE = r"""
 window.__calls = []; window.__noIntro = !/intro=1/.test(location.search);
@@ -296,7 +297,7 @@ if __name__ == '__main__':
     elif which == 'logo':
         def a(p):
             p.click('#carChip'); p.wait_for_timeout(500); p.click('#cEdit'); p.wait_for_timeout(400)
-            p.set_input_files('#cFile', '/home/dev/camry/tmp/test_logo.jpg'); p.wait_for_timeout(1200)
+            p.set_input_files('#cFile', os.path.join(ROOT, 'tmp', 'test_logo.jpg')); p.wait_for_timeout(1200)
             print('mode:', p.evaluate('App.car.logoMode()'), 'alpha:', p.evaluate('App.car.logo().a'),
                   'kb:', p.evaluate('Math.round(App.car.logo().d.length/1024)'))
             p.screenshot(path='%s/ui_logo_editor.png' % OUT)
@@ -310,7 +311,7 @@ if __name__ == '__main__':
     elif which == 'logointro':
         def a(p):
             p.click('#carChip'); p.wait_for_timeout(400); p.click('#cEdit'); p.wait_for_timeout(300)
-            p.set_input_files('#cFile', '/home/dev/camry/tmp/test_logo.jpg'); p.wait_for_timeout(1000)
+            p.set_input_files('#cFile', os.path.join(ROOT, 'tmp', 'test_logo.jpg')); p.wait_for_timeout(1000)
             p.goto(WEB + '?intro=1'); p.wait_for_timeout(1700)
         print(run(1024, 600, 'ui_logo_intro', a, {'theme': 'founding', 'autoOccasion': False}))
     elif which == 'about':

@@ -16,8 +16,8 @@ import sys
 
 Q = 17                                   # 1 unit ~ 1.2 m at the equator
 SC = 256 * (1 << Q)
-NE = '/home/dev/data/ne/geojson/'
-KSA = '/home/dev/data/ksa/json/'
+NE = os.environ.get('NE_DIR', os.path.expanduser('~/data/ne/geojson/'))
+KSA = os.environ.get('KSA_DIR', os.path.expanduser('~/data/ksa/json/'))
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'data', 'ksa.js')
 BB = (33.8, 15.2, 56.8, 32.8)            # lon/lat window: the Kingdom plus a margin of its neighbours
 
