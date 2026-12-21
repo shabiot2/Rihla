@@ -93,7 +93,8 @@
     var a0 = pt(g, g.R, A0);
     c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(a0[0], a0[1], g.w / 2, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over';
     c.lineWidth = g.w + .6; c.strokeStyle = 'rgba(' + rgb(css('--ck-shade')).join() + ',.024)';      // forty thin layers, each a little longer: no seams
-    for (var i = 1; i <= 40; i++) { c.beginPath(); c.arc(g.x, g.y, g.R, rad(A0 - 4), rad(A0 + i * 4.2)); c.stroke(); }
+    for (var i = 1; i <= 40; i++) { c.beginPath(); c.arc(g.x, g.y, g.R, rad(A0), rad(A0 + i * 4.2)); c.stroke(); }
+    c.fillStyle = 'rgba(' + rgb(css('--ck-shade')).join() + ',.62)'; c.beginPath(); c.arc(a0[0], a0[1], g.w / 2, rad(A0), rad(A0) + Math.PI, true); c.fill();     // its round start
     var t1 = pt(g, g.R - g.w * .92, A0), t2 = pt(g, g.R - g.w * .92 - g.S * .036, A0), tn = pt(g, g.R - g.w * .92 - g.S * .078, A0);      // the zero mark, back on top
     c.lineWidth = 3.2; c.lineCap = 'round'; c.strokeStyle = c.fillStyle = css('--ck-tick'); c.beginPath(); c.moveTo(t1[0], t1[1]); c.lineTo(t2[0], t2[1]); c.stroke();
     c.font = '500 ' + f1(g.S * .044) + 'px "Changa", sans-serif'; c.textAlign = 'center'; c.fillText(App.d(0), tn[0], tn[1] + g.S * .044 * .35);
