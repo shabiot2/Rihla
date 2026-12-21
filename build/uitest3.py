@@ -12,12 +12,13 @@ uitest.OUT = OUT
 
 # a moment that suits each world (Riyadh time)
 WHEN = {
+    'qumra': (2026, 11, 16, 16, 38),
     'tablon': (2026, 11, 16, 15, 40), 'othio': (2026, 11, 16, 20, 34),
     'orbit': (2026, 11, 16, 20, 34), 'dune': (2026, 11, 16, 16, 38), 'neon': (2026, 11, 16, 21, 12),
     'luxe': (2026, 11, 16, 13, 7), 'pure': (2026, 11, 16, 10, 21), 'girls': (2026, 11, 16, 16, 2), 'glass': (2026, 11, 16, 18, 41), 'live': (2026, 11, 16, 21, 12),
     'friday': (2026, 11, 20, 10, 46), 'national': (2026, 9, 23, 9, 15), 'founding': (2027, 2, 22, 19, 25),
 }
-ORDER = ['tablon', 'othio', 'orbit', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding']
+ORDER = ['qumra', 'tablon', 'othio', 'orbit', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding']
 
 
 SP = os.environ.get('SCRATCH', os.path.join(uitest.ROOT, 'tmp'))
@@ -35,7 +36,7 @@ def with_photo(p):
 
 
 def shot(key, w, h, name=None, actions=settle, extra=None):
-    st = {'onboarded': 3, 'theme': key, 'briefing': False, 'autoFriday': key == 'friday', 'autoOccasion': False}
+    st = {'onboarded': 3, 'liteV': 99, 'qumraV': 9, 'othioV': 9, 'theme': key, 'briefing': False, 'autoFriday': key == 'friday', 'autoOccasion': False}
     st.update(extra or {})
     errs, _ = uitest.run(w, h, name or ('skin_%s_%dx%d' % (key, w, h)), actions, settings=st, clock=WHEN[key])
     print(key, w, h, 'OK' if not errs else errs[:4])

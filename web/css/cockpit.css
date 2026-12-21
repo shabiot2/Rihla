@@ -1,0 +1,252 @@
+/* cockpit.css — «قمرة», the cockpit look: two large dials and the live map flowing between them. Every colour is a
+   token with a night value and a day value; the day look comes on by itself at sunrise (cockpit.js sets body.day).
+   Sizes are for a screen read at arm's length: nothing under 1rem, and no button smaller than a fingertip. */
+.ck, .ck-veil, .ck-line, .w.ck-trip, .ck-find, .dk-cp { display: none; }
+
+body[data-skin="qumra"] {
+  --f-ui: "Readex Pro", "Tajawal", sans-serif; --f-disp: "Readex Pro", "Tajawal", sans-serif;
+  --f-clock: "Changa", "Readex Pro", sans-serif; --f-latin: "Readex Pro", sans-serif;
+  --bg2: #0a1013; --card: #131b1f; --card-a: #162025; --card-b: #11191c; --card-c: #0d1417;
+  --sheet: #0b1114; --glass: #131b1f; --scrim: rgba(3, 6, 7, .72);
+  --line: rgba(214, 240, 240, .08); --line2: rgba(214, 240, 240, .16);
+  --text: #f1f7f7; --muted: #9fb0b5; --dim: #64757b;
+  --accent: #2fd4c0; --accent-rgb: 47, 212, 192; --accent-d: #17a596; --accent-l: #8cf0e2; --on-accent: #03211d;
+  --gold: #f2bc57; --danger: #ff5a4f; --warn: #ffb547;
+  --pri-a: #3adcc8; --pri-b: #1fb9a7;
+  --btn-a: #1c272c; --btn-b: #182226; --dock-a: #0d1417; --dock-b: #0d1417; --act-a: #14302e; --act-b: #102624;
+  --field: #11191c; --chip: #1b262b; --seg: #131b1f; --tab-on: #1f3a3a; --off: #29363b; --press: #1c282d;
+  --navc-a: #17605a; --navc-b: #114742;
+  --w-bg: #121a1e; --w-border: 0; --w-r: 1.5rem; --w-shadow: none; --w-pad: .7rem 1rem;
+  --clock-size: 5.5rem; --clock-w: 600; --clock-c: var(--text);
+  --top-h: 3.5rem; --dock-h: 5.7rem; --gap: .8rem;
+  --ck-dial-a: #18242a; --ck-dial-b: #0e161a; --ck-dial-c: #090e11; --ck-track: rgba(196, 232, 232, .095);
+  --ck-metal-a: #e9f1f2; --ck-metal-b: #52626a; --ck-metal-c: #aebcc1;
+  --ck-tick: #dfeaea; --ck-tick2: #55666d; --ck-gold2: #8a6b32; --ck-tip: #ffffff;
+  --ck-lit-b: #4fe9d5; --ck-lit-c: #1fa797; --ck-over-b: #ff5a4f; --ck-over-c: #c02b21; --ck-shade: #0a1013;
+}
+body[data-skin="qumra"].day {
+  --bg2: #e4ebed; --card: #ffffff; --card-a: #ffffff; --card-b: #f7fafa; --card-c: #eef3f4;
+  --sheet: #eef3f4; --glass: #ffffff; --scrim: rgba(20, 36, 40, .42);
+  --line: rgba(12, 40, 44, .1); --line2: rgba(12, 40, 44, .18);
+  --text: #0a1619; --muted: #485b61; --dim: #7d8f95;
+  --accent: #077a6f; --accent-rgb: 7, 122, 111; --accent-d: #05645b; --accent-l: #0a9e90; --on-accent: #ffffff;
+  --gold: #a86800; --danger: #d0281c; --warn: #b56a00; --ok: #0f8a4b; --ok-rgb: 15, 138, 75;
+  --pri-a: #0b8a7e; --pri-b: #077468;
+  --btn-a: #ffffff; --btn-b: #f3f7f7; --dock-a: #ffffff; --dock-b: #ffffff; --act-a: #d6efec; --act-b: #c9e9e5;
+  --field: #ffffff; --chip: #ffffff; --seg: #dde6e8; --tab-on: #ffffff; --off: #c3cfd2; --press: #dfe9ea;
+  --navc-a: #cdeae6; --navc-b: #bfe3de;
+  --w-bg: #ffffff;
+  --ck-dial-a: #ffffff; --ck-dial-b: #f4f8f8; --ck-dial-c: #dbe5e7; --ck-track: rgba(10, 44, 48, .11);
+  --ck-metal-a: #ffffff; --ck-metal-b: #93a3a9; --ck-metal-c: #d5dee1;
+  --ck-tick: #17282d; --ck-tick2: #9dadb2; --ck-gold2: #e6c58b; --ck-tip: #ffffff;
+  --ck-lit-b: #0b8f82; --ck-lit-c: #066a60; --ck-over-b: #d83226; --ck-over-c: #ad1d12; --ck-shade: #f2f7f7;
+}
+/* one flat ground: the map's edges fade into exactly this colour, and a flat fill costs the screen nothing */
+body[data-skin="qumra"] #app { background: #0a1013; }
+body[data-skin="qumra"].day #app { background: #e4ebed; }
+
+/* ---------- the home screen ---------- */
+body[data-layout="cockpit"] #home { display: block; padding: 0; }
+body[data-layout="cockpit"] #home > .w { position: absolute; }
+body[data-layout="cockpit"] #prayerCard, body[data-layout="cockpit"] #wCarplay, body[data-layout="cockpit"] #appsCard, body[data-layout="cockpit"] #wViz,
+body[data-layout="cockpit"] #wFuel, body[data-layout="cockpit"] #wPhoto, body[data-layout="cockpit"] #wSpeed { display: none !important; }
+body[data-layout="cockpit"] { --ck-s: 26.8rem; --ck-row: 5.7rem; }
+
+/* the map: no box and no border, its edges run out under the dials */
+body[data-layout="cockpit"] #home > .w-map { display: block; top: 0; bottom: calc(var(--ck-row) + 1.1rem); left: 19.5rem; right: 19.5rem; padding: 0; border: 0; border-radius: 0; background: none; }
+body[data-layout="cockpit"] .ck-veil { display: block; position: absolute; z-index: 1; pointer-events: none; top: 0; bottom: calc(var(--ck-row) + 1.1rem - 1px); left: calc(19.5rem - 1px); right: calc(19.5rem - 1px); }
+body[data-skin="qumra"] .ck-veil { background:
+  linear-gradient(90deg, #0a1013 0%, rgba(10, 16, 19, 0) 26%, rgba(10, 16, 19, 0) 74%, #0a1013 100%),
+  linear-gradient(180deg, #0a1013 0%, rgba(10, 16, 19, 0) 26%, rgba(10, 16, 19, 0) 80%, #0a1013 100%); }
+body[data-skin="qumra"].day .ck-veil { background:
+  linear-gradient(90deg, #e4ebed 0%, rgba(228, 235, 237, 0) 26%, rgba(228, 235, 237, 0) 74%, #e4ebed 100%),
+  linear-gradient(180deg, #e4ebed 0%, rgba(228, 235, 237, 0) 26%, rgba(228, 235, 237, 0) 80%, #e4ebed 100%); }
+body[data-layout="cockpit"] .mp { background: none; border-radius: 0; }
+body[data-layout="cockpit"] .mp.mini .mp-spd, body[data-layout="cockpit"] .mp.mini .mp-ctl, body[data-layout="cockpit"] .mp.mini .mp-attr { display: none; }
+body[data-layout="cockpit"] .mp.mini .mp-wait { top: auto; bottom: 2.2rem; right: 50%; transform: translateX(50%); z-index: 2; font-size: 1.05rem; padding: .55rem 1.2rem; border-radius: 99px; background: var(--w-bg); color: var(--muted); white-space: nowrap; }
+
+/* where to? — the way into the destinations page, and the route's own line once one is chosen */
+body[data-layout="cockpit"] .ck-find { display: flex; align-items: center; gap: .7rem; position: absolute; z-index: 3; top: .75rem; left: 50%; transform: translateX(-50%);
+  height: 3.3rem; min-width: 17rem; max-width: 25rem; padding: 0 1.2rem; border-radius: 99px; font-size: 1.12rem; font-weight: 500; color: var(--text); background: var(--w-bg); white-space: nowrap; }
+body[data-skin="qumra"].day .ck-find { box-shadow: 0 .35rem 1.1rem rgba(20, 50, 56, .16); }
+.ck-find .ic { width: 1.55rem; height: 1.55rem; color: var(--accent); }
+.ck-find b { font-weight: 700; } .ck-find span { overflow: hidden; text-overflow: ellipsis; }
+.ck-find:active { background: var(--press); }
+
+/* the dials */
+body[data-layout="cockpit"] .ck { display: block; position: absolute; z-index: 2; top: .15rem; width: var(--ck-s); height: var(--ck-s); }
+body[data-layout="cockpit"] .ck-spd { left: .8rem; } body[data-layout="cockpit"] .ck-pr { right: .8rem; }
+.ck-f, .ck-f svg, .ck canvas { position: absolute; top: 0; left: 0; }
+.ck-half { position: absolute; top: 0; left: 0; overflow: hidden; } #ckL1, #ckL2, #ckTip { will-change: transform; }
+#ckTip { position: absolute; border-radius: 50%; } #ckTip::after { content: ""; position: absolute; top: 22%; left: 22%; right: 22%; bottom: 22%; border-radius: 50%; background: var(--ck-tip); }
+.ck.zero .ck-half, .ck.zero #ckTip, .ck.zero #ckTop { opacity: 0; }
+.ck text { font-family: "Changa", "Readex Pro", sans-serif; font-weight: 500; fill: var(--ck-tick); }
+.ck text.ck-p { font-family: "Readex Pro", sans-serif; font-weight: 500; fill: var(--muted); }
+.ck text.ck-p.nx { fill: var(--gold); font-weight: 700; }
+.ck-read { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-56%); text-align: center; line-height: 1; pointer-events: none; }
+.ck-read b { display: block; font-family: "Changa", sans-serif; font-weight: 600; font-size: 8.3rem; line-height: .92; letter-spacing: -.02em; color: var(--text); }
+.ck-read b.c3 { font-size: 7rem; line-height: 1.09; }
+.ck-read small { display: block; margin-top: .3rem; font-size: 1.15rem; font-weight: 500; color: var(--muted); }
+body.over .ck-read b { color: var(--danger); }
+/* the limit, as the road sign it is */
+#ckLim { position: absolute; left: 50%; bottom: 1.15rem; width: 4rem; height: 4rem; margin-left: -2rem; border-radius: 50%; background: #ffffff; color: #101416;
+  border: .5rem solid #d8231a; font-family: "Changa", sans-serif; font-weight: 700; font-size: 1.42rem; line-height: 2.95rem; text-align: center; letter-spacing: -.02em; }
+.ck-at { position: absolute; left: 0; right: 0; bottom: 1.5rem; text-align: center; line-height: 1.15; pointer-events: none; }
+.ck-at small { display: block; font-size: 1rem; color: var(--muted); } .ck-at b { font-family: "Changa", sans-serif; font-size: 1.75rem; font-weight: 600; color: var(--gold); }
+
+/* the clock sits in the prayer dial */
+body[data-layout="cockpit"] #home > .w-clock { display: flex; z-index: 3; top: .15rem; right: .8rem; width: var(--ck-s); height: var(--ck-s); padding: 0 0 2.4rem; background: none; border: 0; gap: 0; pointer-events: none; }
+body[data-layout="cockpit"] .greet, body[data-layout="cockpit"] #dateGreg, body[data-layout="cockpit"] .lv-chips { display: none; }
+body[data-layout="cockpit"] .clock { letter-spacing: -.01em; line-height: 1; }
+body[data-layout="cockpit"] .clock small { font-size: .3em; margin-right: .18em; }
+body[data-layout="cockpit"] #dateHijri { font-size: 1.02rem; font-weight: 500; color: var(--muted); }
+body[data-layout="cockpit"] .cl-next { display: block; margin-top: .55rem; font-size: 1.38rem; font-weight: 500; color: var(--text); white-space: nowrap; }
+body[data-layout="cockpit"] .cl-next b { color: var(--gold); font-weight: 700; }
+body[data-layout="cockpit"] .cl-next .num { font-family: "Changa", sans-serif; font-weight: 600; font-size: 1.6rem; }
+
+/* the street, under the speed */
+body[data-layout="cockpit"] .ck-line { display: flex; align-items: baseline; justify-content: center; gap: .6rem; position: absolute; z-index: 2; left: .8rem; width: var(--ck-s); bottom: calc(var(--ck-row) + .75rem); white-space: nowrap; overflow: hidden; }
+.ck-line b { font-size: 1.12rem; font-weight: 600; } .ck-line small { font-size: 1rem; color: var(--muted); }
+
+/* the bottom row: the trip, what is playing, and the suggestion of the moment */
+body[data-layout="cockpit"] #home > .ck-trip, body[data-layout="cockpit"] #home > .w-media, body[data-layout="cockpit"] #home > .w-smart { bottom: .35rem; height: var(--ck-row); }
+body[data-layout="cockpit"] #home > .ck-trip { display: flex; align-items: center; gap: 1.2rem; left: .8rem; width: 15.4rem; padding: 0 1.2rem; }
+.ck-trip .ic { width: 2rem; height: 2rem; color: var(--accent); }
+.ck-trip span { display: block; line-height: 1.15; text-align: right; } .ck-trip b { font-family: "Changa", sans-serif; font-size: 2.05rem; font-weight: 600; } .ck-trip small { display: block; font-size: 1rem; color: var(--muted); white-space: nowrap; }
+body[data-layout="cockpit"] #home > .w-media { flex-direction: row; align-items: center; gap: 1rem; left: 17rem; right: 25.8rem; padding: 0 1.2rem 0 .8rem; }
+body[data-layout="cockpit"] .w-media .w-head, body[data-layout="cockpit"] .w-media .mc-prog, body[data-layout="cockpit"] .w-media .mc-go { display: none; }
+body[data-layout="cockpit"] .w-media .mc-main { flex: 1; margin: 0; }
+body[data-layout="cockpit"] .mc-info b { font-size: 1.14rem; font-weight: 600; line-height: 1.4; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+body[data-layout="cockpit"] .mc-info small { display: none; } body[data-layout="cockpit"] .w-media.live .mc-info small { display: flex; font-size: 1rem; }
+body[data-layout="cockpit"] .w-media .mc-ctl { flex: none; gap: .5rem; margin: 0; }
+body[data-layout="cockpit"] .w-media .round { width: 3.7rem; height: 3.7rem; background: var(--chip); border: 0; } body[data-skin="qumra"].day .w-media .round { background: #e8eff0; }
+body[data-layout="cockpit"] .w-media .round .ic { width: 1.7rem; height: 1.7rem; }
+body[data-layout="cockpit"] .w-media .round.big { width: 4.5rem; height: 4.5rem; background: var(--accent); color: var(--on-accent); } body[data-layout="cockpit"] .w-media .round.big .ic { width: 2.1rem; height: 2.1rem; }
+body[data-layout="cockpit"] #home > .w-smart { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .7rem; right: .8rem; width: 24.2rem; padding: .3rem 1.2rem .3rem .8rem; }
+body[data-layout="cockpit"] .w-smart .sm-k { grid-column: 1; align-self: end; font-size: 1rem; font-weight: 600; color: var(--gold); white-space: nowrap; overflow: hidden; }
+body[data-layout="cockpit"] .w-smart .sm-t { grid-column: 1; align-self: start; font-size: 1.12rem; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body[data-layout="cockpit"] .w-smart.has-q .sm-k { display: none; }
+body[data-layout="cockpit"] .w-smart .sm-t.q { grid-row: 1 / span 2; align-self: center; font-size: 1.32rem; line-height: 1.7; font-weight: 400; -webkit-line-clamp: 3; }
+body[data-layout="cockpit"] .w-smart .sm-s { display: none; }
+body[data-layout="cockpit"] .w-smart .sm-act { grid-column: 2; grid-row: 1 / span 2; margin: 0; flex-wrap: nowrap; gap: .45rem; }
+body[data-layout="cockpit"] .w-smart .sm-act button { width: 3.5rem; height: 3.5rem; padding: 0; justify-content: center; font-size: 0; gap: 0; border: 0; background: var(--chip); color: var(--text); }
+body[data-skin="qumra"].day .w-smart .sm-act button { background: #e8eff0; }
+body[data-layout="cockpit"] .w-smart .sm-act button:first-child { background: var(--accent); color: var(--on-accent); }
+body[data-layout="cockpit"] .w-smart .sm-act button .ic { width: 1.6rem; height: 1.6rem; }
+
+/* ---------- the top line ---------- */
+body[data-skin="qumra"] #bar { gap: 1rem; padding: 0 1.1rem; }
+body[data-skin="qumra"] .car-chip small { display: none; } body[data-skin="qumra"] .car-chip b { font-size: 1.15rem; font-weight: 600; }
+body[data-skin="qumra"] .badge-logo.bl-chip { width: 2.6rem; height: 2.6rem; }
+body[data-skin="qumra"] .weather { font-size: 1.1rem; } body[data-skin="qumra"] .weather b { font-family: "Changa", sans-serif; font-size: 1.5rem; font-weight: 600; }
+body[data-skin="qumra"] .st-b { min-width: 2.9rem; height: 2.9rem; justify-content: center; padding: 0 .4rem; } body[data-skin="qumra"] .st { width: 1.65rem; height: 1.65rem; }
+body[data-skin="qumra"] #fanLbl { font-size: 1.05rem; font-weight: 600; }
+
+/* ---------- the dock: one flat strip, the open page marked by a filled pill behind its icon ---------- */
+body[data-layout="cockpit"] .dk-cp { display: flex; } body[data-layout="cockpit"] .dk[data-panel="nav"] { display: none; }
+body[data-skin="qumra"] #dock { gap: 0; padding: .3rem .8rem .45rem; background: var(--dock-a); }
+body[data-skin="qumra"].day #dock { box-shadow: 0 -1px 0 rgba(12, 40, 44, .1); }
+body[data-skin="qumra"] .dk { max-width: none; border-radius: 1.2rem; gap: .2rem; font-size: 1.04rem; font-weight: 500; color: var(--muted); }
+body[data-skin="qumra"] .dk .ic { width: 4.4rem; height: 2.5rem; padding: .28rem 1.2rem; border-radius: 99px; color: var(--text); stroke-width: 1.8; }
+body[data-skin="qumra"] .dk.active { color: var(--text); font-weight: 600; } body[data-skin="qumra"] .dk.active .ic { background: var(--accent); color: var(--on-accent); }
+body[data-skin="qumra"] .dk .badge { top: .1rem; left: 26%; font-size: .95rem; min-width: 1.6rem; height: 1.6rem; line-height: 1.6rem; }
+
+/* portrait screens: dials side by side, then the map, then the cards */
+@media (max-aspect-ratio: 1/1) {
+  body[data-layout="cockpit"] { --ck-s: 47vw; }
+  body[data-layout="cockpit"] .ck-spd { left: 1.5vw; } body[data-layout="cockpit"] .ck-pr, body[data-layout="cockpit"] #home > .w-clock { right: 1.5vw; }
+  body[data-skin="qumra"] .dk { flex: 1 0 18%; }
+  .ck-read b { font-size: 6.2rem; } body[data-layout="cockpit"] { --clock-size: 4rem; } #ckLim { transform: scale(.8); bottom: .5rem; }
+  body[data-layout="cockpit"] .cl-next { font-size: 1.05rem; } body[data-layout="cockpit"] .cl-next .num { font-size: 1.2rem; }
+  body[data-layout="cockpit"] .ck-line { bottom: auto; top: 48vw; left: 1.5vw; width: 47vw; }
+  body[data-layout="cockpit"] #home > .w-map, body[data-layout="cockpit"] .ck-veil { left: 0; right: 0; top: 52vw; bottom: 13rem; }
+  body[data-layout="cockpit"] .ck-find { top: calc(52vw + .8rem); }
+  body[data-layout="cockpit"] #home > .ck-trip { left: .8rem; width: 40%; } body[data-layout="cockpit"] #home > .w-smart { width: calc(60% - 2.4rem); }
+  body[data-layout="cockpit"] #home > .w-media { left: .8rem; right: .8rem; bottom: 6.8rem; }
+}
+
+/* =====================================================================================================
+   Pages, in every look: they open above the dock and the dock stays live, so another page is one touch away
+   without closing the first.
+   ===================================================================================================== */
+@media (min-aspect-ratio: 1/1) {
+  .scrim { bottom: var(--dock-h); }
+  .sheet { left: .8rem; right: .8rem; top: .7rem; bottom: calc(var(--dock-h) + .45rem); }
+}
+.sheet { animation-duration: .2s; box-shadow: none; }
+.sheet-head { min-height: 4.4rem; padding: .5rem .8rem .3rem 1.4rem; }
+.sheet-head h2 { font-size: 1.62rem; font-weight: 700; }
+.sheet-head .round { width: 3.5rem; height: 3.5rem; min-width: 0; min-height: 0; } .sheet-head .round .ic { width: 1.7rem; height: 1.7rem; }
+body[data-skin="qumra"] .sheet { border: 0; background: var(--sheet); }
+
+/* ---------- a word before a speed camera (every look) ---------- */
+.road-alert { position: fixed; z-index: 60; top: .7rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 1rem; min-width: 21rem; padding: .7rem 1.2rem .7rem 1rem;
+  border-radius: 1.6rem; background: #ffc247; color: #1b1200; font-family: "Readex Pro", "Tajawal", sans-serif; }
+.road-alert .ic { width: 2.8rem; height: 2.8rem; stroke-width: 1.8; }
+.road-alert span { flex: 1; line-height: 1.3; } .road-alert b { display: block; font-size: 1.3rem; font-weight: 700; } .road-alert small { display: block; font-size: 1.3rem; font-weight: 500; }
+.road-alert i { width: 4rem; height: 4rem; border-radius: 50%; border: .5rem solid #d8231a; background: #fff; color: #101416; font: 700 1.4rem/2.95rem "Changa", sans-serif; text-align: center; }
+.road-alert.bad { background: #d8231a; color: #fff; }
+
+/* the chosen destination on the map's pill */
+.ck-find.dest { padding-left: .4rem; } .ck-find.dest > .ic { display: none; } .ck-find.dest > span:first-of-type { flex: 1; display: flex; align-items: baseline; gap: .75rem; min-width: 0; }
+.ck-find.dest b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .ck-find em, .ck-find i { flex: none; font-style: normal; font-weight: 600; } .ck-find em { color: var(--accent); font-weight: 700; } .ck-find i { color: var(--muted); }
+body.cam-on .ck-find { visibility: hidden; }
+#ckFindX { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--chip); flex: none; } #ckFindX .ic { width: 1.25rem; height: 1.25rem; color: var(--text); }
+body[data-skin="qumra"].day #ckFindX { background: #e8eff0; }
+
+/* settings in short pages; the pump's quick amounts */
+.set-tabs { position: sticky; top: 0; z-index: 2; margin-bottom: 1rem; } .set-tabs button { display: flex; align-items: center; justify-content: center; gap: .5rem; } .set-tabs .ic { margin: 0; }
+.fuel-go { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin-bottom: .8rem; } .fuel-go .btn { height: 5.2rem; font-size: 1.1rem; } .fuel-go b { font-size: 1.9rem; margin-left: .35rem; }
+
+/* the map page: edge to edge, its title and buttons over it */
+.sheet[data-page="map"] .sheet-body { padding: 0; overflow: hidden; } .sheet[data-page="map"] .mp { height: 100%; max-height: none; border-radius: 0; }
+.sheet[data-page="map"] .sheet-head { position: absolute; top: 0; right: 0; left: auto; z-index: 5; border: 0; padding: .8rem; background: none; } .sheet[data-page="map"] .sheet-head h2 { display: none; }
+.sheet[data-page="map"] .mp-ctl { top: .8rem; left: .8rem; gap: .5rem; } .sheet[data-page="map"] .mp .mp-b { width: 3.5rem; height: 3.5rem; border-radius: 1.1rem; }
+.mp-b { background: rgba(12, 20, 23, .9); border-color: rgba(214, 240, 240, .12); } .mp-spd { background: rgba(12, 20, 23, .9); } .mp-spd small { font-size: 1rem; opacity: .8; } .mp-wait { font-size: 1.1rem; }
+.mp:not(.dark) .mp-b, .mp:not(.dark) .mp-spd { background: #fff; color: #0a1619; border-color: rgba(12, 40, 44, .12); }
+
+/* ---------- pages in the cockpit look: flat surfaces, one level deep, nothing outlined ---------- */
+body[data-skin="qumra"] .sheet-head { border: 0; }
+body[data-skin="qumra"] .round { box-shadow: none; border: 0; background: var(--chip); }
+body[data-skin="qumra"].day .sheet .round { background: #ffffff; }
+body[data-skin="qumra"] .sheet-body .row, body[data-skin="qumra"] .sheet-body .set-row, body[data-skin="qumra"] .sheet-body .maint, body[data-skin="qumra"] .sheet-body .big-status, body[data-skin="qumra"] .sheet-body .tr-row, body[data-skin="qumra"] .sheet-body .tr-stat, body[data-skin="qumra"] .sheet-body .card, body[data-skin="qumra"] .sheet-body .app, body[data-skin="qumra"] .sheet-body .adh, body[data-skin="qumra"] .sheet-body .st-card, body[data-skin="qumra"] .sheet-body .pr-cell, body[data-skin="qumra"] .sheet-body .car-hero, body[data-skin="qumra"] .sheet-body .tabs, body[data-skin="qumra"] .sheet-body .search-input, body[data-skin="qumra"] .sheet-body .seg, body[data-skin="qumra"] .sheet-body .chip, body[data-skin="qumra"] .sheet-body .btn { border-color: transparent; box-shadow: none; }
+body[data-skin="qumra"] .sheet-body .row, body[data-skin="qumra"] .sheet-body .set-row, body[data-skin="qumra"] .sheet-body .maint, body[data-skin="qumra"] .sheet-body .big-status, body[data-skin="qumra"] .sheet-body .tr-row, body[data-skin="qumra"] .sheet-body .tr-stat, body[data-skin="qumra"] .sheet-body .car-hero { background: var(--card); border-radius: 1.2rem; }
+body[data-skin="qumra"] .sheet-body .row, body[data-skin="qumra"] .sheet-body .set-row, body[data-skin="qumra"] .sheet-body .maint, body[data-skin="qumra"] .sheet-body .tr-row { min-height: 4.7rem; margin-bottom: .55rem; }
+body[data-skin="qumra"] .btn { min-height: 3.7rem; border-radius: 1.1rem; background: var(--chip); border: 0; font-weight: 600; }
+body[data-skin="qumra"].day .btn { background: #fff; } body[data-skin="qumra"].day .set-row .btn, body[data-skin="qumra"].day .row .btn, body[data-skin="qumra"].day .maint .btn, body[data-skin="qumra"].day .big-status .btn { background: #e8eff0; }
+body[data-skin="qumra"] .btn.primary, body[data-skin="qumra"].day .btn.primary { background: var(--accent); color: var(--on-accent); }
+body[data-skin="qumra"] .chip { height: 3.3rem; padding: 0 1.2rem; background: var(--chip); } body[data-skin="qumra"].day .chip { background: #fff; }
+body[data-skin="qumra"] .chip.on { background: rgba(var(--accent-rgb), .2); color: var(--text); }
+body[data-skin="qumra"] .tabs { background: var(--card); padding: .35rem; border-radius: 1.2rem; } body[data-skin="qumra"] .tabs button { height: 3.4rem; border-radius: .95rem; }
+body[data-skin="qumra"] .tabs button.on { background: var(--accent); color: var(--on-accent); box-shadow: none; } body[data-skin="qumra"].day .set-tabs { background: #dde6e8; }
+body[data-skin="qumra"] .seg { border-radius: 1rem; background: var(--seg); padding: .25rem; } body[data-skin="qumra"] .seg button { height: 3.1rem; border: 0; border-radius: .8rem; background: none; padding: 0 1.1rem; font-size: 1.05rem; }
+body[data-skin="qumra"] .seg button.on { background: var(--accent); color: var(--on-accent); }
+body[data-skin="qumra"] .search-input { background: var(--card); border-radius: 1.3rem; height: 4.2rem; }
+body[data-skin="qumra"] .apps-grid { grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr)); gap: .8rem; }
+body[data-skin="qumra"] .app { background: var(--card); border-radius: 1.3rem; padding: 1rem .4rem .8rem; font-size: 1.05rem; } body[data-skin="qumra"] .app img, body[data-skin="qumra"] .app .ph { width: 4.4rem; height: 4.4rem; }
+body[data-skin="qumra"] .cats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .6rem; } body[data-skin="qumra"] .cats .chip { flex-direction: column; justify-content: center; gap: .45rem; height: 6.6rem; margin: 0; padding: 0 .3rem; border-radius: 1.3rem; font-size: 1.08rem; background: var(--card); }
+body[data-skin="qumra"] .cats .chip .ic { width: 2.3rem; height: 2.3rem; margin: 0; color: var(--accent); }
+
+body[data-skin="qumra"].day .drive-note { background: #fdf0d5; color: #6d4600; border-color: transparent; } body[data-skin="qumra"] .drive-note { border-color: transparent; border-radius: 1.1rem; }
+
+/* its card in Settings */
+.sk-prev.p-qumra { background: #0a1013; }
+.p-qumra i:nth-child(1), .p-qumra i:nth-child(3) { width: 5.2rem; height: 5.2rem; top: 50%; margin-top: -2.6rem; border-radius: 50%; background: #131d21; border: .5rem solid #26343a; border-bottom-color: transparent; transform: rotate(-20deg); }
+.p-qumra i:nth-child(1) { right: 5%; border-left-color: #f2bc57; border-top-color: #f2bc57; } .p-qumra i:nth-child(3) { left: 5%; border-left-color: #2fd4c0; border-top-color: #2fd4c0; }
+.p-qumra i:nth-child(2) { left: 34%; right: 34%; top: 0; bottom: 0; background: linear-gradient(115deg, transparent 46%, #31444b 46%, #31444b 54%, transparent 54%), linear-gradient(20deg, transparent 47%, #24343a 47%, #24343a 53%, transparent 53%); }
+
+/* the lead card of a page: a quiet tint of the accent instead of an outline */
+body[data-skin="qumra"] .sheet-body .ph-next, body[data-skin="qumra"] .sheet-body .assist, body[data-skin="qumra"] .sheet-body .car-radio, body[data-skin="qumra"] .sheet-body .fan-hero { background: var(--act-b); border: 0; box-shadow: none; border-radius: 1.5rem; }
+body[data-skin="qumra"] .sheet-body .qibla, body[data-skin="qumra"] .sheet-body .dhikr, body[data-skin="qumra"] .sheet-body .skin-card { background: var(--card); border-color: transparent; box-shadow: none; border-radius: 1.5rem; }
+body[data-skin="qumra"] .sheet-body .skin-card.on { border-color: var(--accent); }
+body[data-skin="qumra"] .sheet-body .dhikr .dh-text.q { color: var(--text); }
+body[data-skin="qumra"] .sheet-body .ph-next .btn:not(.primary), body[data-skin="qumra"] .sheet-body .assist .btn:not(.primary), body[data-skin="qumra"] .sheet-body .car-radio .btn:not(.primary) { background: rgba(var(--accent-rgb), .16); color: var(--text); }
+body[data-skin="qumra"].day .sheet-body .ph-next .set-row, body[data-skin="qumra"].day .sheet-body .assist .set-row, body[data-skin="qumra"].day .sheet-body .car-radio .set-row { background: rgba(255, 255, 255, .55); }
+.skin-card small { font-size: .95rem; }
+
+/* without a key Google's page has no night colours of its own: turn its light map dark so it does not glare at night */
+.mp.dark .mp-gf { filter: invert(.91) hue-rotate(180deg) saturate(.75) brightness(1.05); }
+
+body[data-skin="qumra"].day .silver-text { background: linear-gradient(180deg, #5b6d74, #2c3a40); -webkit-background-clip: text; background-clip: text; }
+body[data-skin="qumra"]:not(.day) .ck-find { background: #18242a; }
+.prayer-alert > .ic { display: block; margin: 0 auto .3rem; }

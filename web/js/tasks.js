@@ -166,6 +166,11 @@
       'يفتح صفحة الإطارات في الشاشة — ضغطة طويلة تختار التطبيق</small></span><span class="st">افتح</span></button>';
   }
 
+  function fuelRow() {
+    var o = App.fuel ? App.fuel.stats() : { month: 0 };
+    return '<button class="maint ok" id="cFuel">' + App.icon('fuel', 'lead') + '<span class="txt"><b>دفتر البنزين</b><small>' + (o.month ? 'صرفت هالشهر ' + App.d(Math.round(o.month)) + ' ريال' + (o.kml ? '، وتمشي ' + App.d(o.kml.toFixed(1)) + ' كم باللتر' : '') : 'سجّل تعبئاتك واعرف كم تصرف') + '</small></span><span class="st">افتح</span></button>';
+  }
+
   // ---------- "My car" panel ----------
   function renderCar(body) {
     var C = App.car, odo = TK.odo();
@@ -174,8 +179,9 @@
       '<small style="margin-top:.6vmin">' + (odo != null ? 'العدّاد يتحدّث تلقائياً من GPS' : 'قطعت ' + App.d(TK.gpsKm().toFixed(1)) + ' كم منذ التثبيت — سجّل قراءة عدّاد سيارتك') + '</small></div></div>' +
       '<div class="btn-row" style="margin-bottom:1.4vmin"><button class="btn primary" id="cOdo">' + App.icon('gauge') + 'تسجيل قراءة العدّاد</button>' +
       '<button class="btn" id="cEdit">' + App.icon('edit') + 'تعديل بيانات السيارة</button></div>' +
-      '<div class="sec"><div class="sec-title">العناية بالسيارة</div>' + tireRow() + maintHtml() + '</div>';
+      '<div class="sec"><div class="sec-title">العناية بالسيارة</div>' + fuelRow() + tireRow() + maintHtml() + '</div>';
     bindMaint(body);
+    App.$('cFuel').onclick = function () { App.panels.push('دفتر البنزين', App.fuel.render); };
     App.$('cTires').onclick = function () { App.tires.open(false); };
     App.$('cTires').oncontextmenu = function (e) { e.preventDefault(); App.tires.open(true); };
     App.$('cEdit').onclick = function () {

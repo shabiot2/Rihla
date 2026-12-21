@@ -8,6 +8,7 @@
   function show(title, render, sub) {
     App.$('scrim').classList.remove('hidden');
     App.$('sheet').classList.remove('hidden');
+    App.$('sheet').dataset.page = sub ? 'sub' : P.current || '';
     App.$('sheetTitle').textContent = title;
     App.$('sheetBack').classList.toggle('hidden', !sub);
     var body = App.$('sheetBody');
@@ -240,6 +241,7 @@
     return '<div class="set-row"><div class="txt"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + ctrl + '</div>';
   }
   var PN = ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
+  var setTab = 'look';
   function renderSettings(body) {
     var s = App.settings, cp = s.carplayApp ? S.label(s.carplayApp) : '';
     var sd = App.stories ? App.stories.dirText() : '';
@@ -250,6 +252,7 @@
           '<button class="btn primary" id="sElGo">تفعيل</button>') + '</div>' : '') +
       '<div class="sec"><div class="sec-title">الثيمات — كل ثيم عالم مختلف</div>' + App.theme.cards(App.theme.key) + '</div>' +
       '<div class="sec"><div class="sec-title">المظهر</div>' +
+      row('نهاري وليلي', 'ثيم قمرة يفتّح مع الشروق ويغمق مع المغرب', seg('sDay', [['auto', 'من نفسه'], ['day', 'نهاري'], ['night', 'ليلي']], s.dayMode || 'auto')) +
       row('حركة الخلفية', 'الغيوم والنجوم والأضواء المتحركة — أطفها إذا تبي هدوء أكثر', sw('sMotion', !s.calm)) +
       row('ثيم الجمعة تلقائياً', 'أخضر وذهبي بالمحراب والفوانيس — من مغرب الخميس إلى آخر يوم الجمعة', sw('sFri', s.autoFriday)) +
       row('ثيمات المناسبات تلقائياً', 'اليوم الوطني في سبتمبر ويوم التأسيس في فبراير', sw('sOcc', s.autoOccasion)) +
@@ -257,6 +260,13 @@
       row('سيارتي', App.esc(App.car.title() + (App.car.subtitle() ? ' — ' + App.car.subtitle() : '')),
         '<button class="btn" id="sCar">' + App.icon('car') + 'تعديل</button>') +
       row('شاشة الترحيب', 'إعادة خطوات اختيار السيارة والثيم', '<button class="btn" id="sWelcome">' + App.icon('sparkle') + 'عرض</button>') + '</div>' +
+      '<div class="sec"><div class="sec-title">الطريق</div>' +
+      row('حد السرعة', 'لما ما يكون للشارع حد معروف', seg('sLim', [['80', '80'], ['100', '100'], ['120', '120'], ['140', '140']], s.speedLimit || 120)) +
+      row('حد الشارع واسمه', 'يعرف الشارع اللي أنت فيه من الخرائط المفتوحة ويغيّر اللوحة لحاله', sw('sRoad', s.roadLimit !== false)) +
+      row('تنبيه كاميرات السرعة', 'صوت وبطاقة قبل الكاميرا. من الخرائط المفتوحة، فممكن تنقصه كاميرات', sw('sCam', s.camAlert !== false)) +
+      row('نغمة إذا تعدّيت الحد', 'نغمة خفيفة كل دقيقة لين تهدّي', sw('sOver', !!s.overBeep)) +
+      row('الصلاة على الطريق', 'إذا الأذان قبل ما توصل، يقول لك ويعطيك المساجد اللي بطريقك', sw('sWay', s.wayPrayer !== false)) +
+      row('دفتر البنزين', 'كم صرفت هالشهر، وكم تمشي باللتر', '<button class="btn" id="sFuel">' + App.icon('fuel') + 'افتح</button>') + '</div>' +
       '<div class="sec"><div class="sec-title">CarPlay</div>' +
       row('تطبيق CarPlay', cp ? 'بطاقة CarPlay تفتح «' + App.esc(cp) + '»' : 'اختر تطبيق الشاشة اللي يشغّل CarPlay (ZLink أو AutoKit أو TLink…)',
         '<button class="btn" id="sCarplay">' + App.icon('carplay') + (cp ? 'تغيير' : 'اختيار') + '</button>') + '</div>' +
@@ -264,9 +274,10 @@
       row('مكان ملفات القصص', sd || 'ضع ملفات الصوت في فلاش USB أو ذاكرة الشاشة — داخل مجلد اسمه «قصص»',
         '<button class="btn" id="sStories">' + App.icon('folder') + 'المكتبة</button>') + '</div>' +
       '<div class="sec"><div class="sec-title">الوجهات</div>' +
-      row('الخريطة في الرئيسية', 'خريطة حية مكان بطاقة الصلاة، والأوقات تبقى حول الساعة', sw('sMapCard', s.mapCard !== false)) +
+      row('الخريطة في الرئيسية', 'خريطة حية قدامك على طول', sw('sMapCard', s.mapCard !== false)) +
       row('الخرائط بدون نت', 'حمّل خريطة منطقتك وتشتغل لو انقطع النت', '<button class="btn" id="sMapDl">' + App.icon('dl') + 'تحميل</button>') +
       row('تطبيق الملاحة', 'للمساجد والأماكن والمهام', seg('sNavApp', [['auto', 'تلقائي'], ['petal', 'بيتل ماب'], ['google', 'خرائط قوقل'], ['waze', 'ويز'], ['geo', 'أسأل كل مرة']], s.navApp || 'auto')) +
+      '</div><div class="sec"><div class="sec-title">الصوت</div>' +
       row('التنبيهات الصوتية', 'الصلاة والجمعة والقصص' + (App.voice.hasKey() ? '' : ' — يتطلب محرك نطق عربي في الشاشة'), sw('sVoice', s.voice)) +
       row('جرّب الصوت', '<span id="sVtMsg">تسمع جملة قصيرة وتعرف أي صوت اشتغل</span>', '<button class="btn" id="sVt">' + App.icon('speak') + 'جرّب</button>') +
       (App.voice.hasKey() ? row('صوت ElevenLabs', 'مضبوط جاهز — صوت طبيعي يحتاج نت أول مرة، والجمل اللي قالها تنحفظ وتشتغل بدون نت', sw('sElOn', s.elOn !== false)) : '') + '</div>' +
@@ -315,6 +326,20 @@
         if (after) after();
       };
     }
+    // one long list is hard to use at the wheel: five short pages, the open one remembered
+    var TABS = [['look', 'المظهر', 'palette', /^(الثيمات|المظهر|العرض)/], ['road', 'الطريق', 'route', /^(الطريق|CarPlay|الوجهات)/], ['pray', 'الصلاة', 'mosque', /^مواقيت/], ['voice', 'الصوت والقصص', 'speak', /^(الصوت|القصص)/], ['dev', 'الجهاز', 'settings', /^(النظام|الجهاز|حول)/]];
+    var tabs = document.createElement('div'); tabs.className = 'tabs set-tabs';
+    tabs.innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '">' + App.icon(t[2]) + t[1] + '</button>'; }).join('');
+    body.insertBefore(tabs, body.firstChild);
+    function tab(k) {
+      setTab = k;
+      tabs.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === k); });
+      var rx = TABS.filter(function (t) { return t[0] === k; })[0][3];
+      body.querySelectorAll('.sec').forEach(function (x) { var h = x.querySelector('.sec-title').textContent; x.style.display = /^التفعيل/.test(h) || rx.test(h) ? '' : 'none'; });
+      body.scrollTop = 0;
+    }
+    tabs.querySelectorAll('button').forEach(function (b) { b.onclick = function () { tab(b.dataset.tab); }; });
+    tab(setTab);
     App.$('sMotion').onclick = function () { s.calm = !s.calm; this.classList.toggle('on', !s.calm); App.saveSettings(); };
     bindSw('sVoice', 'voice', function () { if (s.voice) App.voice.stop(); });
     App.$('sVt').onclick = function () { var m = App.$('sVtMsg'); App.voice.test(function (t) { if (m.isConnected) m.textContent = t; }); };
@@ -334,6 +359,9 @@
       s.bgGps = s.bgGps === false; this.classList.toggle('on', s.bgGps); App.saveSettings();
       if (App.Native.has) App.Native.call('bg', s.bgGps ? '1الموقع ورحلاتي شغّالة في الخلفية' : '0');
     };
+    function onSw(id, key) { App.$(id).onclick = function () { s[key] = s[key] === false; this.classList.toggle('on', s[key]); App.saveSettings(); }; }     // on unless switched off
+    onSw('sRoad', 'roadLimit'); onSw('sCam', 'camAlert'); onSw('sWay', 'wayPrayer'); bindSw('sOver', 'overBeep');
+    App.$('sFuel').onclick = function () { App.panels.open('fuel'); };
     if (App.$('sMapDl')) App.$('sMapDl').onclick = function () { App.map.download(); };
     if (App.$('sMapCard')) App.$('sMapCard').onclick = function () {
       s.mapCard = s.mapCard === false; this.classList.toggle('on', s.mapCard); App.saveSettings(); if (App.map) App.map.placeCard();
@@ -369,6 +397,8 @@
       });
     }
     bindSeg('sNavApp', function (v) { s.navApp = v; });
+    bindSeg('sLim', function (v) { s.speedLimit = +v; });
+    bindSeg('sDay', function (v) { s.dayMode = v; });
     bindSeg('sDig', function (v) { s.digits = v; });
     bindSeg('sClk', function (v) { s.clock24 = v === '24'; });
     bindSeg('sPre', function (v) { s.prePrayer = +v; });

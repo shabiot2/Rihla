@@ -51,14 +51,14 @@
     if (ge.textContent !== gr) ge.textContent = gr;
     App.prayer.tick(now);
     var cn = $('clNext');
-    if (cn && App.prayer.today && App.theme.cur && App.theme.cur.layout === 'cluster') {
+    if (cn && App.prayer.today && App.theme.cur && /^(cluster|cockpit)$/.test(App.theme.cur.layout)) {
       var nx = App.prayer.next(now), ct = '<b>' + App.esc(App.prayer.name(nx.i, nx.t)) + '</b> بعد <span class="num">' + App.countdown(nx.t - now) + '</span>';
       if (cn._h !== ct) { cn._h = ct; cn.innerHTML = ct; }
     }
     if (watch) watch(now);
     if (now.getMinutes() !== lastMin) { lastMin = now.getMinutes(); minute(now); }
   }
-  function minute(now) { drawViz(); sky(now); smart(); }
+  function minute(now) { drawViz(); sky(now); smart(); if (App.cockpit) App.cockpit.draw(now); }
   H.refresh = function () { dayKey = ''; lastMin = -1; tick(); };
 
   // =====================================================================================================
@@ -803,7 +803,7 @@
     var html = '<div class="sm-k">' + App.icon(c.ic) + '<span>' + c.k + '</span></div>' +
       '<div class="sm-t' + (c.q ? ' q' : '') + '">' + c.t + '</div>' + (c.s ? '<div class="sm-s">' + c.s + '</div>' : '') +
       (c.b && c.b.length ? '<div class="sm-act">' + c.b.map(function (b, i) { return '<button data-i="' + i + '">' + App.icon(b[1]) + b[0] + '</button>'; }).join('') + '</div>' : '');
-    if (box._h !== html) { box._h = html; box.innerHTML = html; }
+    if (box._h !== html) { box._h = html; box.innerHTML = html; box.classList.toggle('has-q', !!c.q); }
   }
   H.smart = smart;
 

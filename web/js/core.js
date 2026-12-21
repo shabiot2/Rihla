@@ -23,7 +23,7 @@ var App = window.App = {};
   };
 
   // ---------- native bridge (prompt() is intercepted by the Android shell) ----------
-  App.VERSION = '3.9.2';
+  App.VERSION = '4.0.0';
   var Native = App.Native = {
     has: false,
     call: function (cmd, arg) {
@@ -65,7 +65,7 @@ var App = window.App = {};
     digits: 'latn', clock24: false, mapStyle: 'auto', headingUp: true,
     speedLimit: 120, speedAlert: true, voice: true, adhanChime: true,
     offsets: [0, 0, 0, 0, 0, 0], radioApp: '', btApp: '', fanApp: '', favs: [],
-    theme: 'tablon', customAccent: '#56c8f5', autoOccasion: true, themeLocked: false, car: null, onboarded: 0,
+    theme: 'qumra', dayMode: 'auto', roadLimit: true, camAlert: true, wayPrayer: true, fuelType: 91, fuelPrice: null, customAccent: '#56c8f5', autoOccasion: true, themeLocked: false, car: null, onboarded: 0,
     prePrayer: 10, adhkarRemind: true, autoFriday: true, fridayRemind: true, introSound: true, adhkarScale: 1, briefing: true, fanAlert: true, fanLimit: 75, maint: {}, odo: null,
     home: null, work: null, recents: [], full: false, stations: [], lastStation: null, mapBig: false,
     maps: false, navApp: 'auto', shortcuts: null, radioBack: false,
@@ -85,6 +85,12 @@ var App = window.App = {};
     App.settings.calm = true;
     if (App.settings.theme !== 'girls' && App.settings.theme !== 'glass') App.settings.theme = 'tablon';   // the new look, once
     App.settings.liteV = 1;
+    App.store.set('settings', App.settings);
+  }
+  // 4.0: the cockpit look becomes the house default — once, and only for screens still on one of the old defaults
+  if (!App.settings.qumraV) {
+    if (['tablon', 'othio', 'orbit'].indexOf(App.settings.theme) >= 0) App.settings.theme = 'qumra';
+    App.settings.qumraV = 1;
     App.store.set('settings', App.settings);
   }
   App.saveSettings = function () { App.store.set('settings', App.settings); App.emit('settings'); };
@@ -209,7 +215,7 @@ var App = window.App = {};
     var m = Math.max(1, Math.round(ms / 60000));
     if (m < 60) return App.d(m) + ' دقيقة';
     var h = Math.floor(m / 60), r = m % 60;
-    return App.d(h) + ' ساعة' + (r ? ' و' + App.d(r) + ' دقيقة' : '');
+    return (h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : App.d(h) + (h < 11 ? ' ساعات' : ' ساعة')) + (r ? ' و' + App.d(r) + ' دقيقة' : '');
   };
 
   var actx = null;

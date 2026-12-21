@@ -88,9 +88,14 @@
     }
     function spot(lat, lon) { var p = toPx(lat, lon, tz); return [w / 2 + (p[0] - c[0]) * sc, h / 2 + (p[1] - c[1]) * sc]; }
     var ac = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#2ee6c8', f = here();
-    if (dest) {                                   // the destination, and a light line to it from the car
+    var way = App.road && App.road.path();
+    if (dest) {                                   // the destination, and the way to it (a light straight line until the route is known)
       var d = spot(dest.lat, dest.lon);
-      if (f) { var a0 = spot(f.lat, f.lon); g.save(); g.setLineDash([10 * r, 8 * r]); g.strokeStyle = ac; g.globalAlpha = .55; g.lineWidth = 3 * r;
+      if (way) {
+        g.save(); g.lineJoin = g.lineCap = 'round'; g.beginPath();
+        way.forEach(function (q, i) { var s = spot(q[0], q[1]); if (i) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); });
+        g.strokeStyle = dark ? '#06201d' : '#ffffff'; g.lineWidth = 10 * r; g.stroke(); g.strokeStyle = ac; g.lineWidth = 6 * r; g.stroke(); g.restore();
+      } else if (f) { var a0 = spot(f.lat, f.lon); g.save(); g.setLineDash([10 * r, 8 * r]); g.strokeStyle = ac; g.globalAlpha = .55; g.lineWidth = 3 * r;
         g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(d[0], d[1]); g.stroke(); g.restore(); }
       g.fillStyle = '#ff5a5f'; g.beginPath(); g.arc(d[0], d[1] - 16 * r, 11 * r, Math.PI, 0); g.lineTo(d[0], d[1]); g.closePath(); g.fill();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(d[0], d[1] - 16 * r, 4.5 * r, 0, 7); g.fill();
@@ -308,17 +313,26 @@
       gm.car = gmOverlay('gm-car', '<i></i><svg viewBox="-17 -17 34 34"><circle r="15.5"/><path d="M0-11 8 9 0 4-8 9Z"/></svg>');
     } else if (gm.div.parentNode !== box) box.appendChild(gm.div);
     gm.map.setOptions({ styles: dark ? NIGHT : DAY, gestureHandling: mini ? 'none' : 'greedy', zoom: Math.round(st.z) });
-    gm.line.setOptions({ icons: [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: .7, strokeColor: ac, scale: 3 }, offset: '0', repeat: '16px' }] });
+    gm.ac = ac; gmWay();
     gm.trf.setMap(App.settings.mapTraffic !== false ? gm.map : null);
     if (App.$('mpTrf')) App.$('mpTrf').classList.toggle('on', App.settings.mapTraffic !== false);
     gmSync(true);
+  }
+  // the way there: the route as a solid line, or a dotted straight one until it is known
+  function gmWay() {
+    if (!gm.line) return;
+    var way = App.road && App.road.path();
+    gm.way = !!way;
+    if (way) gm.line.setOptions({ strokeColor: gm.ac, strokeOpacity: .95, strokeWeight: 7, icons: [] });
+    else gm.line.setOptions({ strokeOpacity: 0, icons: [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: .7, strokeColor: gm.ac, scale: 3 }, offset: '0', repeat: '16px' }] });
+    gm.line.setPath(way ? way.map(function (q) { return { lat: q[0], lng: q[1] }; }) : []);
   }
   function gmSync(jump) {                            // a new fix (or a fresh view): glide the car to it, the camera with it
     if (!gm.map) return;
     var f = here();
     gm.map.setMapTypeId(gl.sat ? 'hybrid' : 'roadmap');
     gm.pin.at(dest ? dest.lat : null, dest ? dest.lon : null);
-    if (!dest) gm.line.setPath([]);
+    if (!dest && !gm.way) gm.line.setPath([]);
     if (!f) { gm.car.at(null); return; }
     var p = gm.pos || { lat: f.lat, lon: f.lon, brg: f.heading || 0 };
     gm.from = { lat: p.lat, lon: p.lon, brg: p.brg };
@@ -341,11 +355,12 @@
       var c = { lat: p.lat, lng: p.lon };
       if (gm.map.moveCamera) gm.map.moveCamera({ center: c }); else gm.map.setCenter(c);
     }
-    if (dest && (k === 1 || now - gm.lineT > 300)) { gm.lineT = now; gm.line.setPath([{ lat: p.lat, lng: p.lon }, { lat: dest.lat, lng: dest.lon }]); }
+    if (dest && !gm.way && (k === 1 || now - gm.lineT > 300)) { gm.lineT = now; gm.line.setPath([{ lat: p.lat, lng: p.lon }, { lat: dest.lat, lng: dest.lon }]); }
     if (k < 1) gm.raf = requestAnimationFrame(gmStep);
   }
 
-  M.setDest = function (d) { dest = d && d.lat ? { lat: d.lat, lon: d.lon, name: d.name } : null; App.store.set('mapDest', dest); if (gl.js) gmSync(true); ask(); };
+  M.setDest = function (d) { dest = d && d.lat ? { lat: d.lat, lon: d.lon, name: d.name } : null; App.store.set('mapDest', dest); App.emit('dest', dest); if (gl.js) gmSync(true); ask(); };
+  M.dest = function () { return dest; };
   // one live view at a time: the card on the dashboard, or the full panel while it is open
   var mini = false;
   function mount(el, small) {
@@ -510,6 +525,7 @@
   M.init = function () {
     dest = App.store.get('mapDest', null);
     App.on('loc', onLoc);
+    App.on('route', function () { if (gl.js) { gmWay(); gmSync(true); } ask(); });
     App.on('panel', function (name) { if (!name && card()) setTimeout(function () { mount(card(), true); }, 60); });
     window.addEventListener('resize', size);
     window.addEventListener('online', function () { if (cv && cv.isConnected && !gl.on && App.settings.mapSrc !== 'saved') gShow(true); });

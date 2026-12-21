@@ -29,6 +29,8 @@
   // ---------- the skins ----------
   // layout: how the home grid is arranged (CSS), viz: how home.js draws the prayer day, metal: the logo bezel
   var SKINS = {
+    qumra: { name: 'قمرة', sub: 'عدّادين كبار والخريطة بينهم. فاتح بالنهار وغامق بالليل من نفسه، وكلامه كبير وواضح', layout: 'cockpit', viz: 'none', metal: 'silver',
+      font: '"Readex Pro"', bg: '#0a1013', fg: '#f1f7f7' },
     tablon: { name: 'طبلون', sub: 'عدّادات مثل طبلون سيارتك: الصلاة والسرعة على الجنبين والخريطة في النص، ثابت وخفيف على الشاشة', layout: 'cluster', viz: 'gauge', metal: 'silver',
       font: '"Changa"', bg: '#0b0d10', fg: '#eef2f5' },
     othio: { name: 'أوثيو', sub: 'هوية OTHIO: كحلي هادئ لليل بلمسات فيروزية من تدرّج الشعار وخط دائري واضح', layout: 'orbit', viz: 'ring', metal: 'silver',
@@ -54,7 +56,7 @@
     founding: { name: 'يوم التأسيس', sub: 'طين نجدي ونقش السدو — في موسمه', layout: 'dune', viz: 'sun', metal: 'gold', occasion: 'founding',
       font: '"Aref Ruqaa"', bg: '#3b2414', fg: '#fbf1dc' }
   };
-  var ORDER = ['tablon', 'othio', 'orbit', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding'];
+  var ORDER = ['qumra', 'tablon', 'othio', 'orbit', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding'];
   var LEGACY = { silver: 'orbit', royal: 'orbit', match: 'pure', black: 'luxe', custom: 'othio' };   // skins of v2.x
   var METAL = {
     silver: ['#ffffff', '#d3d9de', '#7f8891', '#e2e6e9', '#8a939b'],
@@ -253,13 +255,14 @@
     if (occ && occ.weekly && s.autoFriday === false) occ = App.occasion(null, true);
     if (occ && (occ.weekly || s.autoOccasion !== false) && s.themeLocked !== occKey(occ)) return occ.theme;
     var k = LEGACY[s.theme] || s.theme;
-    return SKINS[k] ? k : 'othio';
+    return SKINS[k] ? k : 'qumra';
   };
   TH.get = function (key) { return SKINS[key] || SKINS.othio; };
   function swap(key) {
     var s = SKINS[key], b = document.body, st = document.documentElement.style;
     b.setAttribute('data-skin', key);
     b.setAttribute('data-layout', s.layout);
+    document.documentElement.setAttribute('data-layout', s.layout);      // the cockpit's base size is larger (shell.css)
     METAL[s.metal].forEach(function (c, i) { st.setProperty('--bezel-' + i, c); });
     TH.cur = s; TH.key = key;
     var occ = App.occasion(), chip = App.$('occChip');

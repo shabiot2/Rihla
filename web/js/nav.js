@@ -108,8 +108,8 @@
         });
       });
   }
-  function overpass(cat, radius, i) {
-    var h = here(); i = i || 0;
+  function overpass(cat, radius, i, at) {
+    var h = at || here(); i = i || 0;
     var qq = '[out:json][timeout:20];(node' + cat.q + '(around:' + radius + ',' + h.lat + ',' + h.lon + ');way' + cat.q +
       '(around:' + radius + ',' + h.lat + ',' + h.lon + '););out center 60;';
     return App.fetchJSON(OVERPASS[i] + '?data=' + encodeURIComponent(qq), 25000).then(function (j) {
@@ -118,8 +118,10 @@
         return { lat: lat, lon: lon, name: t['name:ar'] || t.name || t.brand || cat.n,
           sub: [t['addr:street'], t['addr:city']].filter(Boolean).join('، ') || cat.n };
       }).filter(function (r) { return r.lat && r.lon; });
-    }).catch(function (e) { if (i + 1 < OVERPASS.length) return overpass(cat, radius, i + 1); throw e; });
+    }).catch(function (e) { if (i + 1 < OVERPASS.length) return overpass(cat, radius, i + 1, at); throw e; });
   }
+  // the same search around another point of the road (the route's mosques)
+  N.around = function (k, lat, lon, radius) { return overpass(N.cat(k), radius, 0, { lat: lat, lon: lon }); };
   N.nearby = function (k, radius) {
     var cat = N.cat(k), h = here();
     if (!cat) return Promise.reject(new Error('unknown category'));
@@ -162,6 +164,7 @@
     body.innerHTML = list.slice(0, 30).map(function (p) { return placeRow(p, ic); }).join('');
     bindRows(body);
   }
+  N.fill = showResults;
   N.listPanel = function (title, k) {
     var cat = N.cat(k);
     App.panels.push(title, function (body) {
