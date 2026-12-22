@@ -201,9 +201,10 @@ def main():
     time.sleep(6)
     shot('3-home')
     p.js("(function(){var b=document.getElementById('briefing');b&&b.classList.add('hidden')})()")
-    for i in range(4):
-        adb('emu', 'geo', 'fix', '%.5f' % (46.6753 + i * .0002), '24.7136')
+    for i in range(6):
+        r = adb('emu', 'geo', 'fix', '%.5f' % (46.6753 + i * .0002), '24.7136')
         time.sleep(1)
+    print('geo fix:', r, '|', ' '.join(x.strip() for x in adb('shell', 'dumpsys', 'location').splitlines() if re.search(r'last location|Location\[gps|enabled|rihla', x))[:600])
     check('a place from the GPS', p.wait('!!(App.loc&&App.loc.fix)', 20), p.js('JSON.stringify(App.loc.fix||null)'))
     svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
     check('the background service runs', '.Gps' in svc and 'isForeground=true' in svc, ' '.join(svc.split())[:200])

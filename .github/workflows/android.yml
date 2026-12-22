@@ -14,7 +14,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [29, 33]
+        include:
+          - { api: 29, target: google_apis }
+          - { api: 31, target: default }
+          - { api: 33, target: default }
+          - { api: 34, target: default }
     steps:
       - uses: actions/checkout@v4
       - name: Tools
@@ -35,7 +39,7 @@ jobs:
         env: { SHOTS: '1' }
         with:
           api-level: ${{ matrix.api }}
-          target: google_apis
+          target: ${{ matrix.target }}
           arch: x86_64
           profile: pixel_c
           cores: 4
