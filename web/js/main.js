@@ -27,6 +27,7 @@
   };
   window.onAppResume = function () {
     App.system.status();
+    App.system.resumed();
     if (App.settings.full) App.Native.call('full', '1');
     if (App.panels.current === 'wifi' || App.panels.current === 'bt') App.panels.refresh();
     if (App.home) App.home.cpLabel();
@@ -64,14 +65,19 @@
     });
     if (App.settings.full) App.Native.call('full', '1');
     if (App.settings.voice) App.Native.call('tts', '');
-    // after a fresh install the natural voice and the live Google map wait for the activation code: say so once a day
-    setTimeout(function () {
+    // after a fresh install the natural voice and the live Google map wait for the activation code: say so once a day,
+    // after the first-start pages; with nothing waiting for it, offer to remove the old رحلة
+    function nudge() {
       var what = App.voice.locked && App.voice.locked(), day = new Date().toDateString();
-      if (!what || App.store.get('askCode') === day || App.panels.current) return;
+      if (App.$('welcome') || App.panels.current) return;
+      if (!App.$('briefing').classList.contains('hidden')) { setTimeout(nudge, 3000); return; }     // one card at a time
+      if (!what || App.store.get('askCode') === day) { App.system.askOld(); return; }
       App.reminder.show({ icon: 'speak', kind: 'التفعيل', title: 'اكتب رقم التفعيل', sub: 'يرجع لك ' + what + ' — مرة وحدة بس',
         chime: false, timeout: 30000, buttons: [['go', 'الإعدادات', 'settings'], ['later', 'لاحقاً', 'clock']],
         onButton: function (k) { App.store.set('askCode', day); if (k === 'go') App.panels.open('settings'); } });
-    }, 7000);
+    }
+    setTimeout(nudge, 7000);
+    App.on('welcomeDone', function () { setTimeout(nudge, 4000); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

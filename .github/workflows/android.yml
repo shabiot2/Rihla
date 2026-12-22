@@ -1,0 +1,42 @@
+# رحلة على أندرويد حقيقي: يثبّتها جنب القديمة ويشغّلها ويصوّرها (build/devicetest.py)
+name: Android
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'build/**', 'rihla.apk', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  device:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 33]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin >/dev/null
+          pip install -q cryptography websocket-client pillow
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: The published app when it is the same version, else a build of the source (with a throw-away key)
+        run: |
+          V=$(grep -oP "App.VERSION = '\K[^']+" web/js/core.js)
+          A=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
+          if $A dump badging rihla.apk | head -1 | tee /dev/stderr | grep -q "name='com.othio.rihla'.*versionName='$V'"; then cp rihla.apk /tmp/new.apk
+          else python3 build/build_apk.py | tail -4 && cp out/Rihla.apk /tmp/new.apk; fi
+          $A dump badging /tmp/new.apk | head -3
+          $(dirname $A)/apksigner verify --verbose --print-certs --min-sdk-version 21 /tmp/new.apk | head -8
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { SHOTS: '1' }
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_c
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: python3 build/devicetest.py /tmp/new.apk releases/Rihla-v3.9.2.apk

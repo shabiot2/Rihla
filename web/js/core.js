@@ -24,6 +24,8 @@ var App = window.App = {};
 
   // ---------- native bridge (prompt() is intercepted by the Android shell) ----------
   App.VERSION = '4.0.0';
+  App.ID = 'com.othio.rihla';
+  App.OLD_ID = 'com.carnav.camry';     // what Android knew رحلة as before 4.0: it stays on the unit until it is removed
   var Native = App.Native = {
     has: false,
     call: function (cmd, arg) {

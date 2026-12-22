@@ -20,7 +20,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from dex import build_dex  # noqa: E402
-from app_code import build_classes, PKG  # noqa: E402
+from app_code import build_classes, PKG, APP_ID  # noqa: E402
 import dexcheck  # noqa: E402
 from axml import E, encode_xml, decode_xml, encode_arsc_configs, decode_arsc  # noqa: E402
 
@@ -31,7 +31,10 @@ TMP = os.path.join(ROOT, 'tmp')
 KEYSTORE = os.path.join(HERE, 'release.p12')
 STOREPASS = 'camrynav2026'
 ALIAS = 'camry'
-APP_NAME = 'رحلة'
+APP_NAME = 'رحلة 4'         # not just «رحلة»: until the old app is removed the two icons sit side by side
+# the certificate of every published build of APP_ID. Android updates an app only with the same one, so a build made
+# with another key must not be published (build_private.py --sealed stops)
+PUBLISHED_CERT = 'F5B98877E80810D44D3521AD341FE7955F16C806A1022707FF48C7C10097D4CE'
 VERSION_CODE, VERSION_NAME = 41, '4.0.0'
 # launcher icon (OTHIO family): a classic icon for every density, plus an adaptive icon
 # (background + foreground layers) that Android 8+ masks to the launcher's own shape
@@ -43,7 +46,8 @@ ICON_ADAPTIVE = 'res/drawable-anydpi-v26/icon.xml'
 PERMS = ['FOREGROUND_SERVICE', 'INTERNET', 'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'CHANGE_WIFI_STATE',
          'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'BLUETOOTH', 'BLUETOOTH_ADMIN',
          'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN', 'NEARBY_WIFI_DEVICES', 'POST_NOTIFICATIONS',
-         'ACCESS_LOCATION_EXTRA_COMMANDS', 'READ_EXTERNAL_STORAGE']
+         'ACCESS_LOCATION_EXTRA_COMMANDS', 'READ_EXTERNAL_STORAGE',
+         'REQUEST_DELETE_PACKAGES']      # only to offer removing the old رحلة; Android asks the person itself
 # every config change handled in-place so the WebView (and an active route) never reloads,
 # e.g. when the head unit flips night mode with the headlights
 CONFIG_CHANGES = 0x0000FFFF | 0x10000000 | 0x40000000
@@ -80,7 +84,7 @@ def make_dex():
 # ---------------------------------------------------------------- manifest + resources
 def make_manifest():
     perms = [E('uses-permission', {'android:name': 'android.permission.' + p}) for p in PERMS]
-    root = E('manifest', {'package': PKG, 'android:versionCode': ('dec', VERSION_CODE),
+    root = E('manifest', {'package': APP_ID, 'android:versionCode': ('dec', VERSION_CODE),
                           'android:versionName': VERSION_NAME}, [
         # installs on any Android 5+ (head units often report a newer version than they run);
         # targetSdk 28 keeps the direct Wi-Fi/BT toggles
@@ -129,7 +133,7 @@ def make_icons():
     log(decode_xml(adaptive))
     files.append((ICON_ADAPTIVE, adaptive))
     configs.append((0xFFFE, 26, {'icon': ICON_ADAPTIVE}))
-    return encode_arsc_configs(PKG, ICON_KEYS, configs), files
+    return encode_arsc_configs(APP_ID, ICON_KEYS, configs), files
 
 
 # ---------------------------------------------------------------- zip
@@ -175,6 +179,13 @@ def ensure_key():
                            '-keyalg', 'RSA', '-keysize', '2048', '-sigalg', 'SHA256withRSA',
                            '-validity', '10950', '-dname', 'CN=Camry Nav, OU=Car, O=Personal, C=SA'],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def cert_sha256():
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.serialization import pkcs12
+    with open(KEYSTORE, 'rb') as f:
+        return pkcs12.load_key_and_certificates(f.read(), STOREPASS.encode())[1].fingerprint(hashes.SHA256()).hex().upper()
 
 
 def v1_signature_files(entries):

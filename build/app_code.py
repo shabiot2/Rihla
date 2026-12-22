@@ -12,7 +12,8 @@ Java equivalent (for reference):
 """
 from dex import ClassDef, ACC_PUBLIC, ACC_STATIC
 
-PKG = 'com.carnav.camry'
+PKG = 'com.carnav.camry'       # the classes' package, unchanged since the first version
+APP_ID = 'com.othio.rihla'     # what Android knows the app as since 4.0 (before: com.carnav.camry); it installs next to the old one
 MAIN = 'Lcom/carnav/camry/Main;'
 CHROME = 'Lcom/carnav/camry/Chrome;'
 SYS = 'Lcom/carnav/camry/Sys;'
@@ -320,7 +321,7 @@ def build_classes():
             ('wifi', True), ('bt', True), ('tts', True), ('vol', True), ('key', True), ('full', True),
             ('home', True), ('temp', True), ('sys', True), ('net', True), ('cache', True),
             ('radios', False), ('start', True), ('ls', True), ('perm', True), ('probe', True),
-            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True)]
+            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True), ('del', True)]
     h = ['const-string v0, "ping"', S_EQ % ('v0', 'p1'), 'move-result v1', 'if-eqz v1, :c0',
          'const-string v0, "pong"', 'return-object v0']
     for k, (c, has_arg) in enumerate(cmds):
@@ -461,6 +462,23 @@ def build_classes():
         move-result-object v1
         new-instance v0, Landroid/content/Intent;
         const-string v2, "android.intent.action.VIEW"
+        invoke-direct {v0, v2, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+        const/high16 v1, 0x10000000
+        invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+        invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+        const-string v1, "1"
+        return-object v1
+    ''')
+
+    # ask Android to remove an app: its own dialog asks the person first (REQUEST_DELETE_PACKAGES in the manifest)
+    main.method('del', [STR], STR, 5, '''
+        const-string v0, "package:"
+        invoke-virtual {v0, p1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+        move-result-object v0
+        invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+        move-result-object v1
+        new-instance v0, Landroid/content/Intent;
+        const-string v2, "android.intent.action.DELETE"
         invoke-direct {v0, v2, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
         const/high16 v1, 0x10000000
         invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
@@ -960,7 +978,7 @@ def build_classes():
     main.method('bg', [STR], STR, 6, '''
         new-instance v0, Landroid/content/Intent;
         invoke-direct {v0}, Landroid/content/Intent;-><init>()V
-        const-string v1, "com.carnav.camry"
+        const-string v1, "APP_ID"
         const-string v2, "com.carnav.camry.Gps"
         invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
         :try_start
@@ -992,7 +1010,7 @@ def build_classes():
         const-string v0, "0"
         return-object v0
         .catchall {:try_start .. :try_end} :handler
-    ''')
+    '''.replace('APP_ID', APP_ID))
 
     main.method('probe', [STR], STR, 3, '''
         invoke-static {p0, p1}, Lcom/carnav/camry/Sys;->probe(Landroid/app/Activity;Ljava/lang/String;)Ljava/lang/String;

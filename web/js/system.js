@@ -62,13 +62,32 @@
   S.apps = function (refresh) {
     if (S.list && !refresh) return S.list;
     var arr = N.json('apps') || [], seen = {};
-    S.launchers = arr.filter(function (a) { return a.p && a.p !== 'com.carnav.camry'; });   // every launcher icon, several per app too
+    S.old = arr.some(function (a) { return a.p === App.OLD_ID; });
+    S.launchers = arr.filter(function (a) { return a.p && a.p !== App.ID && a.p !== App.OLD_ID; });   // every launcher icon, several per app too
     S.list = arr.filter(function (a) {
-      if (!a.p || a.p === 'com.carnav.camry' || seen[a.p]) return false;
+      if (!a.p || a.p === App.ID || a.p === App.OLD_ID || seen[a.p]) return false;
       seen[a.p] = 1;
       return true;
     }).sort(function (a, b) { return String(a.l).localeCompare(String(b.l), 'ar'); });
     return S.list;
+  };
+  // رحلة from before 4.0 is another app to Android, so the new one lands next to it. Offer to remove it, once a day.
+  var OLD_SUB = 'مواقعك المحفوظة فيها ما تنتقل لحالها، فانقل اللي تحتاجه قبل';
+  S.removeOld = function () { S.oldGo = true; if (N.call('del', App.OLD_ID) !== '1') { S.oldGo = false; S.intent('android.settings.MANAGE_APPLICATIONS_SETTINGS'); } };
+  S.askOld = function () {
+    var day = new Date().toDateString();
+    S.apps();
+    if (!S.old || App.panels.current || App.store.get('askOld') === day) return;
+    App.reminder.show({ icon: 'trash', kind: 'رحلة القديمة', title: 'تحذف رحلة القديمة؟', sub: OLD_SUB, chime: false, timeout: 40000,
+      buttons: [['go', 'احذفها', 'trash'], ['later', 'لاحقاً', 'clock']],
+      onButton: function (k) { App.store.set('askOld', day); if (k === 'go') S.removeOld(); } });
+  };
+  S.resumed = function () {                  // back from Android's own dialog: is it gone?
+    if (!S.oldGo) return;
+    S.oldGo = false;
+    S.apps(true);
+    if (!S.old) App.toast('انحذفت رحلة القديمة');
+    if (App.panels.current === 'settings') App.panels.refresh();
   };
   S.label = function (p) {
     var a = (S.list || []).filter(function (x) { return x.p === p; })[0];
@@ -250,6 +269,8 @@
         row('رقم التفعيل', '<span id="sElMsg">اكتب الرقم اللي وصلك مرة وحدة، ويفتح لك ' + App.voice.locked() + '</span>',
           '<input class="field" id="sElCode" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="0000 0000 0000">' +
           '<button class="btn primary" id="sElGo">تفعيل</button>') + '</div>' : '') +
+      (S.old ? '<div class="sec"><div class="sec-title">رحلة القديمة</div>' + row('رحلة القديمة لسا على الشاشة', OLD_SUB,
+        '<button class="btn" id="sOldDel">' + App.icon('trash') + 'احذفها</button>') + '</div>' : '') +
       '<div class="sec"><div class="sec-title">الثيمات — كل ثيم عالم مختلف</div>' + App.theme.cards(App.theme.key) + '</div>' +
       '<div class="sec"><div class="sec-title">المظهر</div>' +
       row('نهاري وليلي', 'ثيم قمرة يفتّح مع الشروق ويغمق مع المغرب', seg('sDay', [['auto', 'من نفسه'], ['day', 'نهاري'], ['night', 'ليلي']], s.dayMode || 'auto')) +
@@ -335,7 +356,7 @@
       setTab = k;
       tabs.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === k); });
       var rx = TABS.filter(function (t) { return t[0] === k; })[0][3];
-      body.querySelectorAll('.sec').forEach(function (x) { var h = x.querySelector('.sec-title').textContent; x.style.display = /^التفعيل/.test(h) || rx.test(h) ? '' : 'none'; });
+      body.querySelectorAll('.sec').forEach(function (x) { var h = x.querySelector('.sec-title').textContent; x.style.display = /^(التفعيل|رحلة القديمة)/.test(h) || rx.test(h) ? '' : 'none'; });
       body.scrollTop = 0;
     }
     tabs.querySelectorAll('button').forEach(function (b) { b.onclick = function () { tab(b.dataset.tab); }; });
@@ -344,6 +365,7 @@
     bindSw('sVoice', 'voice', function () { if (s.voice) App.voice.stop(); });
     App.$('sVt').onclick = function () { var m = App.$('sVtMsg'); App.voice.test(function (t) { if (m.isConnected) m.textContent = t; }); };
     if (App.$('sElOn')) bindSw('sElOn', 'elOn');
+    if (App.$('sOldDel')) App.$('sOldDel').onclick = S.removeOld;
     if (App.$('sElGo')) App.$('sElGo').onclick = function () {
       var btn = this, msg = App.$('sElMsg');
       btn.disabled = true; msg.textContent = 'جاري التفعيل…';

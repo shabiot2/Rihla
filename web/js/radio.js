@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var R = App.radio = { cur: null, playing: false, car: false };
-  var SELF = 'com.carnav.camry';
+  var SELF = App.ID;
   var audio, retry = 0, tab = App.store.get('radioTab', 'quran'), lastList = null;
   var RADIO_PKGS = ['com.syu.radio', 'com.android.fmradio', 'com.microntek.radio', 'com.ts.radio', 'com.fyt.radio',
     'com.hzbhd.radio', 'com.yf.radio', 'com.autochips.radio', 'com.mediatek.fmradio', 'com.caf.fmradio',

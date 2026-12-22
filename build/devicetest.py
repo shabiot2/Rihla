@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""devicetest.py — رحلة on a real Android (an emulator or the unit, over adb): installs it next to the app from before
+4.0, starts it and walks the first minutes, the way the owner does it.
+
+    python3 build/devicetest.py NEW.apk [OLD.apk]        # needs adb and: pip install websocket-client pillow
+
+Checks that it installs beside the old app, starts, does not crash, shows no page error, that the bridge answers, the
+first-start pages lead to the home page, the background service runs, and that Android removes the old app when asked.
+With SHOTS=1 the screen shots are printed as base64 JPEG lines, so they can be read from a build log.
+"""
+import base64
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+
+import websocket
+from PIL import Image
+
+APP, OLD, MAIN = 'com.othio.rihla', 'com.carnav.camry', 'com.carnav.camry.Main'
+failed = []
+
+
+def adb(*a, raw=False, timeout=180):
+    r = subprocess.run(['adb', *a], capture_output=True, timeout=timeout)
+    return r.stdout if raw else (r.stdout + r.stderr).decode('utf-8', 'replace').strip()
+
+
+def check(name, ok, more=''):
+    print(('OK   ' if ok else 'FAIL ') + name, str(more)[:300], flush=True)
+    if not ok:
+        failed.append(name)
+
+
+def shot(name):
+    png = adb('exec-out', 'screencap', '-p', raw=True)
+    try:
+        im = Image.open(io.BytesIO(png)).convert('RGB')
+    except Exception as e:
+        print('no shot', name, e, len(png))
+        return
+    if os.environ.get('SHOTS'):
+        b = io.BytesIO()
+        im.save(b, 'JPEG', quality=52)
+        t = base64.b64encode(b.getvalue()).decode()
+        print('SHOT-BEGIN %s %dx%d' % (name, *im.size))
+        for i in range(0, len(t), 4000):
+            print('SHOT ' + t[i:i + 4000])
+        print('SHOT-END', flush=True)
+
+
+class Page:
+    """The app's page over the WebView's own debugging socket (open on emulator images only)."""
+
+    def __init__(self):
+        self.n, self.errors, tabs = 0, [], None
+        for _ in range(60):
+            pid = adb('shell', 'pidof', APP)
+            if pid.isdigit():
+                adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid)
+                try:
+                    tabs = json.load(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=3))
+                    if tabs:
+                        break
+                except Exception:
+                    pass
+            time.sleep(1)
+        if not tabs:
+            raise SystemExit('the page did not open')
+        self.ws = websocket.create_connection(tabs[0]['webSocketDebuggerUrl'], suppress_origin=True, timeout=30)
+        self.cmd('Runtime.enable')
+
+    def cmd(self, method, **params):
+        self.n += 1
+        self.ws.send(json.dumps({'id': self.n, 'method': method, 'params': params}))
+        while True:
+            m = json.loads(self.ws.recv())
+            if m.get('method') == 'Runtime.exceptionThrown':
+                d = m['params']['exceptionDetails']
+                self.errors.append((d.get('exception') or {}).get('description') or d.get('text'))
+            if m.get('id') == self.n:
+                return m.get('result', {})
+
+    def js(self, e):
+        r = self.cmd('Runtime.evaluate', expression=e, returnByValue=True, awaitPromise=True)
+        if 'exceptionDetails' in r:
+            return 'JS ERROR ' + json.dumps(r['exceptionDetails'])[:200]
+        return r.get('result', {}).get('value')
+
+    def tap(self, sel):
+        """A finger on the middle of an element, not a scripted click."""
+        r = self.js("(function(){var e=document.querySelector(%s);if(!e)return null;var b=e.getBoundingClientRect();"
+                    "return [b.left+b.width/2,b.top+b.height/2]})()" % json.dumps(sel))
+        if not r:
+            return False
+        for t, pts in (('touchStart', [{'x': r[0], 'y': r[1]}]), ('touchEnd', [])):
+            self.cmd('Input.dispatchTouchEvent', type=t, touchPoints=pts)
+        return True
+
+    def wait(self, e, s=20):
+        for _ in range(s * 2):
+            if self.js(e) is True:
+                return True
+            time.sleep(.5)
+        return False
+
+
+def tap_android(words):
+    """Press a button of an Android dialog by its text."""
+    for _ in range(6):
+        adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
+        x = adb('exec-out', 'cat', '/sdcard/ui.xml')
+        for w in words:
+            m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % w, x, re.I)
+            if m:
+                a, b, c, d = map(int, m.groups())
+                adb('shell', 'input', 'tap', str((a + c) // 2), str((b + d) // 2))
+                return w
+        time.sleep(1.5)
+    return ''
+
+
+def packages():
+    return set(re.findall(r'package:(\S+)', adb('shell', 'pm', 'list', 'packages')))
+
+
+def main():
+    new, old = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
+    print('Android', adb('shell', 'getprop', 'ro.build.version.release'), 'API', adb('shell', 'getprop', 'ro.build.version.sdk'))
+    adb('shell', 'wm', 'size', '1280x720')
+    adb('shell', 'wm', 'density', '160')
+    adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0')
+    adb('emu', 'geo', 'fix', '46.6753', '24.7136')
+    if old:
+        print('old app:', adb('install', '-r', old).splitlines()[-1:])
+        check('the old app is on the unit', OLD in packages())
+    r = adb('install', new)
+    check('installs, with the old app still there' if old else 'installs', 'Success' in r and APP in packages(), r[-200:])
+    for p in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'READ_EXTERNAL_STORAGE', 'POST_NOTIFICATIONS',
+              'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN', 'NEARBY_WIFI_DEVICES'):
+        adb('shell', 'pm', 'grant', APP, 'android.permission.' + p)
+    adb('logcat', '-c')
+    print(adb('shell', 'am', 'start', '-W', '-n', APP + '/' + MAIN).replace('\n', ' | '))
+    p = Page()
+    check('the page is up', p.wait("!!(window.App&&App.system&&document.readyState==='complete')", 40), p.js('navigator.userAgent'))
+    check('version', bool(p.js('App.VERSION')), p.js('App.VERSION'))
+    check('the bridge answers', p.js('App.Native.has') is True)
+    check('first-start page', p.wait("!!document.getElementById('wNext')", 20))
+    time.sleep(2)
+    shot('1-first-start')
+    p.tap('#wNext')
+    check('second page', p.wait("!!document.getElementById('wDone')", 10))
+    time.sleep(1.5)
+    shot('2-look')
+    p.tap('#wDone')
+    check('home page', p.wait("!document.getElementById('welcome')", 15))
+    time.sleep(6)
+    shot('3-home')
+    p.js("(function(){var b=document.getElementById('briefing');b&&b.classList.add('hidden')})()")
+    check('a place from the GPS', p.wait('!!(App.loc&&App.loc.fix)', 20), p.js('JSON.stringify(App.loc.fix||null)'))
+    svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
+    check('the background service runs', '.Gps' in svc and 'isForeground=true' in svc, ' '.join(svc.split())[:200])
+    if p.js('!!(App.voice.locked&&App.voice.locked())'):
+        check('asks for the activation code', p.wait("/رقم التفعيل/.test(document.getElementById('reminder').innerText)&&!document.getElementById('reminder').classList.contains('hidden')", 25))
+        shot('4-code')
+        p.tap('#reminder [data-b="go"]')
+        check('Settings opens on the code', p.wait("!!document.getElementById('sElCode')", 10))
+        time.sleep(1.5)
+        shot('5-settings')
+        go = '#sOldDel'
+    else:
+        go = '#reminder [data-b="go"]'
+    if old:
+        check('offers to remove the old app', p.wait("App.system.old===true&&!!document.querySelector('%s')" % go.replace("'", '"').replace('"', '\\"'), 25))
+        time.sleep(1)
+        shot('6-offer')
+        p.tap(go)
+        time.sleep(3)
+        shot('7-android-asks')
+        check('Android asks first', OLD in packages())
+        print('pressed:', tap_android(['OK', 'Uninstall']))
+        for _ in range(20):
+            if OLD not in packages():
+                break
+            time.sleep(1)
+        check('the old app is gone, the new one stays', OLD not in packages() and APP in packages())
+        check('رحلة noticed', p.wait('App.system.old===false', 15), p.js("document.getElementById('toast').textContent"))
+        time.sleep(1)
+    p.js('App.panels.close()')
+    time.sleep(2)
+    shot('8-after')
+    for i in range(10):                                   # a short drive
+        adb('emu', 'geo', 'fix', '%.5f' % (46.6753 + i * .0002), '%.5f' % (24.7136 + i * .0002))
+        time.sleep(1)
+    shot('9-drive')
+    check('no page error', not p.errors, p.errors[:3])
+    log = adb('logcat', '-d')
+    bad = [x for x in log.splitlines() if re.search(r'FATAL EXCEPTION|VerifyError|ANR in %s|Process: %s' % (APP, APP), x)]
+    check('no crash', not bad and adb('shell', 'pidof', APP).isdigit(), bad[:4])
+    for x in log.splitlines():
+        if 'CONSOLE' in x and re.search(r'Uncaught|Error', x):
+            print('console:', x[-220:])
+    print('FAILED: %s' % failed if failed else 'ALL OK')
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == '__main__':
+    main()
