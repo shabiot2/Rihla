@@ -221,6 +221,7 @@ def main():
     check('the page is up', p.wait("!!(window.App&&App.system&&document.readyState==='complete')", 40), p.js('navigator.userAgent'))
     check('version', bool(p.js('App.VERSION')), p.js('App.VERSION'))
     check('the bridge answers', p.js('App.Native.has') is True)
+    check('opens on the house look', p.js('App.settings.theme') == 'qumra', p.js('App.settings.theme'))
     settle()
     check('first-start page', p.wait("!!document.getElementById('wNext')", 20))
     time.sleep(2)
