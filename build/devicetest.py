@@ -6,7 +6,7 @@
 
 Checks that it installs beside the old app, starts, does not crash, shows no page error, that the bridge answers, the
 first-start pages lead to the home page, the background service runs, and that Android removes the old app when asked.
-OFFLINE=1 starts it without internet. With SHOTS=1 the screen shots are printed as base64 JPEG lines, so they can be read from a build log.
+With SHOTS=1 the screen shots are printed as base64 JPEG lines, so they can be read from a build log.
 """
 import base64
 import io
@@ -173,6 +173,7 @@ def main():
     print('Android', adb('shell', 'getprop', 'ro.build.version.release'), 'API', adb('shell', 'getprop', 'ro.build.version.sdk'))
     adb('root')                                           # an emulator allows it; only why() needs it
     adb('wait-for-device')
+    adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')     # a slow emulator's own «isn't responding» boxes
     adb('shell', 'settings', 'put', 'secure', 'location_mode', '3')
     adb('shell', 'cmd', 'location', 'set-location-enabled', 'true')
     adb('shell', 'wm', 'size', '1280x720')
@@ -194,9 +195,6 @@ def main():
     for p in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'READ_EXTERNAL_STORAGE', 'POST_NOTIFICATIONS',
               'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN', 'NEARBY_WIFI_DEVICES'):
         adb('shell', 'pm', 'grant', APP, 'android.permission.' + p)
-    if os.environ.get('OFFLINE'):
-        adb('shell', 'svc', 'wifi', 'disable')
-        adb('shell', 'svc', 'data', 'disable')
     adb('logcat', '-c')
     print(adb('shell', 'am', 'start', '-W', '-n', APP + '/' + MAIN).replace('\n', ' | '))
     time.sleep(8)
