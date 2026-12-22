@@ -71,17 +71,33 @@ class Page:
             time.sleep(1)
         if not tabs:
             raise SystemExit('the page did not open')
-        self.ws = websocket.create_connection(tabs[0]['webSocketDebuggerUrl'], suppress_origin=True, timeout=30)
+        self.url = tabs[0]['webSocketDebuggerUrl']
+        self.open()
+
+    def open(self):
+        self.ws = websocket.create_connection(self.url, suppress_origin=True, timeout=45)
         self.cmd('Runtime.enable')
 
     def cmd(self, method, **params):
+        t = time.time()
+        try:
+            return self.send(method, params)
+        except websocket.WebSocketTimeoutException:          # a busy page: say so, look at the screen, ask once more
+            print('the page did not answer for %d s: %s' % (time.time() - t, str(params)[:120]), flush=True)
+            shot('busy-%d' % self.n)
+            self.ws.close()
+            self.ws = websocket.create_connection(self.url, suppress_origin=True, timeout=120)
+            return self.send(method, params)
+
+    def send(self, method, params):
         self.n += 1
         self.ws.send(json.dumps({'id': self.n, 'method': method, 'params': params}))
         while True:
             m = json.loads(self.ws.recv())
             if m.get('method') == 'Runtime.exceptionThrown':
                 d = m['params']['exceptionDetails']
-                self.errors.append((d.get('exception') or {}).get('description') or d.get('text'))
+                if 'google' not in str(d.get('url')):          # Google's own map scripts on an old WebView are not ours
+                    self.errors.append('%s %s:%s' % ((d.get('exception') or {}).get('description') or d.get('text'), d.get('url'), d.get('lineNumber')))
             if m.get('id') == self.n:
                 return m.get('result', {})
 
@@ -93,12 +109,12 @@ class Page:
 
     def tap(self, sel):
         """A finger on the middle of an element, not a scripted click."""
-        r = self.js("(function(){var e=document.querySelector(%s);if(!e)return null;var b=e.getBoundingClientRect();"
-                    "return [b.left+b.width/2,b.top+b.height/2]})()" % json.dumps(sel))
-        if not r:
+        r = self.js("(function(){var e=document.querySelector(%s);if(!e)return null;var b=e.getBoundingClientRect(),d=window.devicePixelRatio;"
+                    "return [(b.left+b.width/2)*d,(b.top+b.height/2)*d,window.innerHeight*d]})()" % json.dumps(sel))
+        if not isinstance(r, list):
             return False
-        for t, pts in (('touchStart', [{'x': r[0], 'y': r[1]}]), ('touchEnd', [])):
-            self.cmd('Input.dispatchTouchEvent', type=t, touchPoints=pts)
+        top = 24 if 720 - r[2] in (72, 24) else 0             # below the status bar, unless the page has the whole screen
+        adb('shell', 'input', 'tap', str(round(r[0])), str(round(r[1] + top)))
         return True
 
     def wait(self, e, s=20):
@@ -145,6 +161,8 @@ def main():
         adb('shell', 'pm', 'grant', APP, 'android.permission.' + p)
     adb('logcat', '-c')
     print(adb('shell', 'am', 'start', '-W', '-n', APP + '/' + MAIN).replace('\n', ' | '))
+    time.sleep(8)
+    shot('0-start')
     p = Page()
     check('the page is up', p.wait("!!(window.App&&App.system&&document.readyState==='complete')", 40), p.js('navigator.userAgent'))
     check('version', bool(p.js('App.VERSION')), p.js('App.VERSION'))
@@ -161,6 +179,9 @@ def main():
     time.sleep(6)
     shot('3-home')
     p.js("(function(){var b=document.getElementById('briefing');b&&b.classList.add('hidden')})()")
+    for i in range(4):
+        adb('emu', 'geo', 'fix', '%.5f' % (46.6753 + i * .0002), '24.7136')
+        time.sleep(1)
     check('a place from the GPS', p.wait('!!(App.loc&&App.loc.fix)', 20), p.js('JSON.stringify(App.loc.fix||null)'))
     svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
     check('the background service runs', '.Gps' in svc and 'isForeground=true' in svc, ' '.join(svc.split())[:200])
