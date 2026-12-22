@@ -3,7 +3,7 @@ name: Android
 on:
   push:
     branches: [main]
-    paths: ['rihla.apk', 'build/devicetest.py', '.github/workflows/android.yml']      # with every release
+    paths: ['rihla.apk', 'banati.apk', 'build/devicetest.py', '.github/workflows/android.yml']      # with every release
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,10 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 29, target: google_apis, gpu: swiftshader_indirect }
-          - { api: 31, target: default, gpu: swiftshader_indirect }
-          - { api: 33, target: default, gpu: swangle_indirect }
-          - { api: 34, target: default, gpu: swangle_indirect }
+          - { api: 29, target: google_apis, gpu: swiftshader_indirect, apk: banati.apk }
+          - { api: 31, target: default, gpu: swiftshader_indirect, apk: rihla.apk }
+          - { api: 33, target: default, gpu: swangle_indirect, apk: banati.apk }
+          - { api: 34, target: default, gpu: swangle_indirect, apk: rihla.apk }
     steps:
       - uses: actions/checkout@v4
       - name: Tools
@@ -31,12 +31,13 @@ jobs:
         run: |
           V=$(grep -oP "App.VERSION = '\K[^']+" web/js/core.js)
           A=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
-          if $A dump badging rihla.apk | head -1 | tee /dev/stderr | grep -q "name='com.othio.rihla'.*versionName='$V'"; then cp rihla.apk /tmp/new.apk
+          if $A dump badging ${{ matrix.apk }} | head -1 | tee /dev/stderr | grep -q "name='com.othio.rihla'.*versionName='$V'"; then cp ${{ matrix.apk }} /tmp/new.apk
           else python3 build/build_apk.py | tail -4 && cp out/Rihla.apk /tmp/new.apk; fi
           $A dump badging /tmp/new.apk | head -3
           $(dirname $A)/apksigner verify --verbose --print-certs --min-sdk-version 21 /tmp/new.apk | head -8
       - uses: reactivecircus/android-emulator-runner@v2
-        env: { SHOTS: '1' }
+        # the logs of a public repository are public: no pictures of the owner's own build
+        env: { SHOTS: "${{ matrix.apk == 'rihla.apk' && '1' || '' }}" }
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
