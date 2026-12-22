@@ -17,7 +17,7 @@ jobs:
         include:
           - { api: 29, target: google_apis, gpu: swiftshader_indirect }
           - { api: 31, target: default, gpu: swiftshader_indirect }
-          - { api: 33, target: default, gpu: swiftshader_indirect }
+          - { api: 33, target: default, gpu: swiftshader_indirect, offline: '1' }
           - { api: 33, target: default, gpu: swangle_indirect }
           - { api: 34, target: default, gpu: swangle_indirect }
     steps:
@@ -37,7 +37,7 @@ jobs:
           $A dump badging /tmp/new.apk | head -3
           $(dirname $A)/apksigner verify --verbose --print-certs --min-sdk-version 21 /tmp/new.apk | head -8
       - uses: reactivecircus/android-emulator-runner@v2
-        env: { SHOTS: '1' }
+        env: { SHOTS: '1', OFFLINE: '${{ matrix.offline }}' }
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}

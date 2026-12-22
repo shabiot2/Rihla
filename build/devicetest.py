@@ -6,7 +6,7 @@
 
 Checks that it installs beside the old app, starts, does not crash, shows no page error, that the bridge answers, the
 first-start pages lead to the home page, the background service runs, and that Android removes the old app when asked.
-With SHOTS=1 the screen shots are printed as base64 JPEG lines, so they can be read from a build log.
+OFFLINE=1 starts it without internet. With SHOTS=1 the screen shots are printed as base64 JPEG lines, so they can be read from a build log.
 """
 import base64
 import io
@@ -160,7 +160,7 @@ def tap_android(words):
 
 
 def place(i):
-    return adb('shell', 'cmd', 'location', 'providers', 'set-test-provider-location', 'gps', '--location',
+    return adb('shell', 'su', '2000', 'cmd', 'location', 'providers', 'set-test-provider-location', 'gps', '--location',
                '%.5f,%.5f' % (24.7136 + i * .0002, 46.6753 + i * .0002), '--accuracy', '5')
 
 
@@ -194,6 +194,9 @@ def main():
     for p in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'READ_EXTERNAL_STORAGE', 'POST_NOTIFICATIONS',
               'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN', 'NEARBY_WIFI_DEVICES'):
         adb('shell', 'pm', 'grant', APP, 'android.permission.' + p)
+    if os.environ.get('OFFLINE'):
+        adb('shell', 'svc', 'wifi', 'disable')
+        adb('shell', 'svc', 'data', 'disable')
     adb('logcat', '-c')
     print(adb('shell', 'am', 'start', '-W', '-n', APP + '/' + MAIN).replace('\n', ' | '))
     time.sleep(8)
@@ -215,7 +218,8 @@ def main():
     time.sleep(6)
     shot('3-home')
     p.js("(function(){var b=document.getElementById('briefing');b&&b.classList.add('hidden')})()")
-    r = [adb('shell', 'cmd', 'location', 'providers', *a) for a in (('add-test-provider', 'gps', '--supportsSpeed', '--supportsBearing'), ('set-test-provider-enabled', 'gps', 'true'))]
+    adb('shell', 'appops', 'set', 'com.android.shell', 'android:mock_location', 'allow')
+    r = [adb('shell', 'su', '2000', 'cmd', 'location', 'providers', *a) for a in (('add-test-provider', 'gps', '--supportsSpeed', '--supportsBearing'), ('set-test-provider-enabled', 'gps', 'true'))]
     for i in range(6):
         r.append(place(i))
         time.sleep(1)
