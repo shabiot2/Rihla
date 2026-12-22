@@ -50,8 +50,8 @@
     var a = pt(g, g.R - g.w * .92, deg), b = pt(g, g.R - g.w * .92 - len, deg);
     return '<path d="M' + f1(a[0]) + ' ' + f1(a[1]) + 'L' + f1(b[0]) + ' ' + f1(b[1]) + '" style="stroke:var(' + color + ')" stroke-width="' + wid + '" stroke-linecap="round"/>';
   }
-  function text(g, deg, r, txt, cls, size) {
-    var p = pt(g, r, deg);
+  function text(g, deg, r, txt, cls, size, dy) {
+    var p = pt(g, r, deg); p[1] += dy || 0;
     return '<text x="' + f1(p[0]) + '" y="' + f1(p[1] + size * .35) + '" text-anchor="middle" class="' + cls + '" style="font-size:' + f1(size) + 'px">' + txt + '</text>';
   }
 
@@ -174,7 +174,7 @@
     NM.forEach(function (pi, j) {
       var dd = A0 + j * (seg + GAP) - (j ? GAP / 2 : 0), isN = j === 5 ? cur === 4 && nxi === 0 : j > 0 && pi === nxi && cur === j - 1;
       if (cur === 4 ? j === 0 : j === 5) return;                                      // fajr opens and closes the ring: name it once, on the side that matters now
-      m += text(g, dd, g.R - g.w * .92 - g.S * .06, P.name(pi, j === 5 ? new Date(st[5]) : t[pi]), 'ck-p' + (isN ? ' nx' : ''), g.S * (isN ? .047 : .04));
+      m += text(g, dd, g.R - g.w * .92 - g.S * .06, P.name(pi, j === 5 ? new Date(st[5]) : t[pi]), 'ck-p' + (isN ? ' nx' : ''), g.S * (isN ? .047 : .04), j === 1 || j === 4 ? g.S * .028 : 0);      // the two at the sides a little lower, clear of the clock
     });
     $('ckPrF').innerHTML = face(g, 'cp', FIVE.map(function (x, j) { return arc(g, g.R, A0 + j * (seg + GAP), A0 + j * (seg + GAP) + seg); }).join(''), m + tip);
     var nt = $('ckNext'), h = App.hmFull(next.t); if (nt.textContent !== h) nt.textContent = h;

@@ -98,7 +98,7 @@ body.over .ck-read b { color: var(--danger); }
 body[data-layout="cockpit"] #home > .w-clock { display: flex; z-index: 3; top: .15rem; right: .8rem; width: var(--ck-s); height: var(--ck-s); padding: 0 0 2.4rem; background: none; border: 0; gap: 0; pointer-events: none; }
 body[data-layout="cockpit"] .greet, body[data-layout="cockpit"] #dateGreg, body[data-layout="cockpit"] .lv-chips { display: none; }
 body[data-layout="cockpit"] .clock { letter-spacing: -.01em; line-height: 1; }
-body[data-layout="cockpit"] .clock small { font-size: .3em; margin-right: .18em; }
+body[data-layout="cockpit"] .clock small { font-size: .3em; margin-right: .18em; position: relative; top: -1.3em; }   /* up beside the digits: the prayer names stand below it */
 body[data-layout="cockpit"] #dateHijri { font-size: 1.02rem; font-weight: 500; color: var(--muted); }
 body[data-layout="cockpit"] .cl-next { display: block; margin-top: .55rem; font-size: 1.38rem; font-weight: 500; color: var(--text); white-space: nowrap; }
 body[data-layout="cockpit"] .cl-next b { color: var(--gold); font-weight: 700; }
