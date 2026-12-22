@@ -53,6 +53,17 @@ def shot(name):
         print('SHOT-END', flush=True)
 
 
+def why():
+    """What the unit is busy with, and where the app's main thread stands, when the page does not answer."""
+    print(adb('shell', 'top -b -n 1 -m 9 -q -o PID,%CPU,TIME+,ARGS'))
+    pid = adb('shell', 'pidof', APP)
+    adb('shell', 'kill', '-3', pid)
+    time.sleep(5)
+    t = adb('shell', 'cat $(ls -t /data/anr/* | head -1)')
+    m = re.search(r'"main" prio.*?\n\s*\n', t, re.S)
+    print('main thread:', m.group(0)[:3500] if m else t[:1500], flush=True)
+
+
 class Page:
     """The app's page over the WebView's own debugging socket (open on emulator images only)."""
 
@@ -75,7 +86,13 @@ class Page:
         self.open()
 
     def open(self):
-        self.ws = websocket.create_connection(self.url, suppress_origin=True, timeout=45)
+        try:
+            self.ws = websocket.create_connection(self.url, suppress_origin=True, timeout=45)
+        except (websocket.WebSocketTimeoutException, OSError) as e:
+            print('no connection:', e, flush=True)
+            shot('busy-0')
+            why()
+            self.ws = websocket.create_connection(self.url, suppress_origin=True, timeout=180)
         self.cmd('Runtime.enable')
 
     def cmd(self, method, **params):
@@ -85,6 +102,7 @@ class Page:
         except websocket.WebSocketTimeoutException:          # a busy page: say so, look at the screen, ask once more
             print('the page did not answer for %d s: %s' % (time.time() - t, str(params)[:120]), flush=True)
             shot('busy-%d' % self.n)
+            why()
             self.ws.close()
             self.ws = websocket.create_connection(self.url, suppress_origin=True, timeout=120)
             return self.send(method, params)
@@ -147,6 +165,10 @@ def packages():
 def main():
     new, old = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
     print('Android', adb('shell', 'getprop', 'ro.build.version.release'), 'API', adb('shell', 'getprop', 'ro.build.version.sdk'))
+    adb('root')                                           # an emulator allows it; only why() needs it
+    adb('wait-for-device')
+    adb('shell', 'settings', 'put', 'secure', 'location_mode', '3')
+    adb('shell', 'cmd', 'location', 'set-location-enabled', 'true')
     adb('shell', 'wm', 'size', '1280x720')
     adb('shell', 'wm', 'density', '160')
     adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0')

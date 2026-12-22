@@ -78,6 +78,7 @@
     }
     setTimeout(nudge, 7000);
     App.on('welcomeDone', function () { setTimeout(nudge, 4000); });
+    document.body.classList.remove('booting');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

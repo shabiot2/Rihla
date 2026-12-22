@@ -10,8 +10,10 @@
 <link rel="stylesheet" href="css/features.css">
 <link rel="stylesheet" href="css/stories.css">
 <link rel="stylesheet" href="css/cockpit.css">
+<style>body.booting { background: #0a1013; } body.booting #app { visibility: hidden; }</style>
 </head>
-<body data-skin="orbit">
+<body class="booting" data-skin="qumra">
+<script>setTimeout(function () { document.body.classList.remove('booting'); }, 9000);   // main.js takes it off when everything is in place</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6.5v14L9 18l6 2.5 6-2.5v-14L15 6.5 9 4zM9 4v14M15 6.5v14"/></symbol>
   <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8 17 3"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/></symbol>
