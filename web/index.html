@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/features.css">
 <link rel="stylesheet" href="css/stories.css">
 <link rel="stylesheet" href="css/cockpit.css">
-<style>body.booting { background: #0a1013; } body.booting #app { visibility: hidden; }</style>
+<style>body.booting::before { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 110; background: #0a1013; }</style>
 </head>
 <body class="booting" data-skin="qumra">
 <script>setTimeout(function () { document.body.classList.remove('booting'); }, 9000);   // main.js takes it off when everything is in place</script>

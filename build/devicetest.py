@@ -131,7 +131,8 @@ class Page:
                     "return [(b.left+b.width/2)*d,(b.top+b.height/2)*d,window.innerHeight*d]})()" % json.dumps(sel))
         if not isinstance(r, list):
             return False
-        top = 24 if 720 - r[2] in (72, 24) else 0             # below the status bar, unless the page has the whole screen
+        rest = 720 - r[2]                                     # the status bar on top, twice as much for the keys below
+        top = rest / 3 if rest in (72, 144) else 24 if rest == 24 else 0
         adb('shell', 'input', 'tap', str(round(r[0])), str(round(r[1] + top)))
         return True
 
@@ -158,6 +159,11 @@ def tap_android(words):
     return ''
 
 
+def place(i):
+    return adb('shell', 'cmd', 'location', 'providers', 'set-test-provider-location', 'gps', '--location',
+               '%.5f,%.5f' % (24.7136 + i * .0002, 46.6753 + i * .0002), '--accuracy', '5')
+
+
 def packages():
     return set(re.findall(r'package:(\S+)', adb('shell', 'pm', 'list', 'packages')))
 
@@ -176,6 +182,13 @@ def main():
     if old:
         print('old app:', adb('install', '-r', old).splitlines()[-1:])
         check('the old app is on the unit', OLD in packages())
+        adb('shell', 'pm', 'grant', OLD, 'android.permission.ACCESS_FINE_LOCATION')
+        adb('shell', 'am', 'start', '-W', '-n', OLD + '/' + MAIN)          # as on his unit: it has been in use
+        time.sleep(14)
+        shot('old')
+        if adb('get-state') != 'device':
+            raise SystemExit('EMULATOR DIED with the old app alone: ' + adb('get-state'))
+        adb('shell', 'am', 'force-stop', OLD)
     r = adb('install', new)
     check('installs, with the old app still there' if old else 'installs', 'Success' in r and APP in packages(), r[-200:])
     for p in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'READ_EXTERNAL_STORAGE', 'POST_NOTIFICATIONS',
@@ -198,14 +211,17 @@ def main():
     shot('2-look')
     p.tap('#wDone')
     check('home page', p.wait("!document.getElementById('welcome')", 15))
+    check('the map is light by day, dark by night', p.js("(function(){var m=document.querySelector('.mp');return !m||m.classList.contains('dark')!==document.body.classList.contains('day')})()"))
     time.sleep(6)
     shot('3-home')
     p.js("(function(){var b=document.getElementById('briefing');b&&b.classList.add('hidden')})()")
+    r = [adb('shell', 'cmd', 'location', 'providers', *a) for a in (('add-test-provider', 'gps', '--supportsSpeed', '--supportsBearing'), ('set-test-provider-enabled', 'gps', 'true'))]
     for i in range(6):
-        r = adb('emu', 'geo', 'fix', '%.5f' % (46.6753 + i * .0002), '24.7136')
+        r.append(place(i))
         time.sleep(1)
     print('geo fix:', r, '|', ' '.join(x.strip() for x in adb('shell', 'dumpsys', 'location').splitlines() if re.search(r'last location|Location\[gps|enabled|rihla', x))[:600])
-    check('a place from the GPS', p.wait('!!(App.loc&&App.loc.fix)', 20), p.js('JSON.stringify(App.loc.fix||null)'))
+    if int(adb('shell', 'getprop', 'ro.build.version.sdk')) >= 31:      # older emulators have no way in for a test position
+        check('a place from the GPS', p.wait('!!(App.loc&&App.loc.fix)', 20), p.js('JSON.stringify(App.loc.fix||null)'))
     svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
     check('the background service runs', '.Gps' in svc and 'isForeground=true' in svc, ' '.join(svc.split())[:200])
     if p.js('!!(App.voice.locked&&App.voice.locked())'):
@@ -238,9 +254,10 @@ def main():
     time.sleep(2)
     shot('8-after')
     for i in range(10):                                   # a short drive
-        adb('emu', 'geo', 'fix', '%.5f' % (46.6753 + i * .0002), '%.5f' % (24.7136 + i * .0002))
+        place(i + 6)
         time.sleep(1)
     shot('9-drive')
+    print('while driving:', p.js("JSON.stringify({speed:App.loc.fix&&App.loc.fix.speed,day:document.body.classList.contains('day'),limit:(document.querySelector('.ck-road')||{}).textContent})"))
     check('no page error', not p.errors, p.errors[:3])
     log = adb('logcat', '-d')
     bad = [x for x in log.splitlines() if re.search(r'FATAL EXCEPTION|VerifyError|ANR in %s|Process: %s' % (APP, APP), x)]

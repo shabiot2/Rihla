@@ -15,10 +15,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 29, target: google_apis }
-          - { api: 31, target: default }
-          - { api: 33, target: default }
-          - { api: 34, target: default }
+          - { api: 29, target: google_apis, gpu: swiftshader_indirect }
+          - { api: 31, target: default, gpu: swiftshader_indirect }
+          - { api: 33, target: default, gpu: swiftshader_indirect }
+          - { api: 33, target: default, gpu: swangle_indirect }
+          - { api: 34, target: default, gpu: swangle_indirect }
     steps:
       - uses: actions/checkout@v4
       - name: Tools
@@ -44,5 +45,5 @@ jobs:
           profile: pixel_c
           cores: 4
           ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: python3 build/devicetest.py /tmp/new.apk releases/Rihla-v3.9.2.apk
