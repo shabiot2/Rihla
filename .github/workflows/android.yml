@@ -3,7 +3,7 @@ name: Android
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'build/**', 'rihla.apk', '.github/workflows/android.yml']
+    paths: ['rihla.apk', 'build/devicetest.py', '.github/workflows/android.yml']      # with every release
   workflow_dispatch:
 permissions:
   contents: read

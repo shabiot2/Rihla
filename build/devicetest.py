@@ -159,6 +159,22 @@ def tap_android(words):
     return ''
 
 
+def settle():
+    """A slow emulator's own «isn't responding» boxes (its launcher, mostly) would take the touches: close them first."""
+    for _ in range(12):
+        adb('shell', 'rm', '-f', '/sdcard/ui.xml')
+        adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
+        x = adb('exec-out', 'cat', '/sdcard/ui.xml')
+        m = re.search(r'text="([^"]*responding[^"]*)"', x)
+        if not m:
+            return
+        print('closing the emulator\'s own box:', m.group(1), flush=True)
+        if APP in x or 'رحلة' in m.group(1):
+            failed.append(m.group(1))
+        tap_android(['Wait', 'Close app'])
+        time.sleep(6)
+
+
 def place(i):
     return adb('shell', 'su', '2000', 'cmd', 'location', 'providers', 'set-test-provider-location', 'gps', '--location',
                '%.5f,%.5f' % (24.7136 + i * .0002, 46.6753 + i * .0002), '--accuracy', '5')
@@ -180,6 +196,8 @@ def main():
     adb('shell', 'wm', 'density', '160')
     adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0')
     adb('emu', 'geo', 'fix', '46.6753', '24.7136')
+    time.sleep(10)
+    settle()
     if old:
         print('old app:', adb('install', '-r', old).splitlines()[-1:])
         check('the old app is on the unit', OLD in packages())
@@ -203,6 +221,7 @@ def main():
     check('the page is up', p.wait("!!(window.App&&App.system&&document.readyState==='complete')", 40), p.js('navigator.userAgent'))
     check('version', bool(p.js('App.VERSION')), p.js('App.VERSION'))
     check('the bridge answers', p.js('App.Native.has') is True)
+    settle()
     check('first-start page', p.wait("!!document.getElementById('wNext')", 20))
     time.sleep(2)
     shot('1-first-start')
