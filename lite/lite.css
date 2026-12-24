@@ -1,0 +1,159 @@
+/* رحلة لايت — written for the WebView of Android 4.4 (Chromium 30–33): no CSS variables, no grid, no flex gap,
+   -webkit- for transforms. 1rem is set by lite.js so the whole page fits the screen (about 1/100 of its width). */
+@font-face { font-family: Plex; font-weight: 300; src: url(fonts/IBMPlexSansArabic-Light.ttf) format('truetype'); }
+@font-face { font-family: Plex; font-weight: 400; src: url(fonts/IBMPlexSansArabic-Regular.ttf) format('truetype'); }
+@font-face { font-family: Plex; font-weight: 600; src: url(fonts/IBMPlexSansArabic-SemiBold.ttf) format('truetype'); }
+
+html { font-size: 7.68px; height: 100%; background: #0A0F16; }
+body { margin: 0; height: 100%; overflow: hidden; color: #EEF2F6; font: 400 3rem/1.35 Plex, sans-serif;
+  -webkit-user-select: none; -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-font-feature-settings: 'tnum'; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; outline: 0; }
+button:active { -webkit-transform: scale(.95); transform: scale(.95); }
+b { font-weight: 600; }
+small { font-size: 2.3rem; color: #8D9AAB; }
+em { font-style: normal; font-size: 2.3rem; font-weight: 400; color: #8D9AAB; }
+
+#app { box-sizing: border-box; height: 100%; max-width: 100rem; margin: 0 auto; padding: 2rem 3rem;
+  display: -webkit-box; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+
+/* ---- date line ---- */
+#top { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
+  -webkit-justify-content: space-between; justify-content: space-between; font-size: 2.5rem; color: #8D9AAB; }
+#dates b { color: #EEF2F6; margin-left: 1.4rem; }
+#dates span { margin-left: 1.4rem; }
+#greg { color: #5D6979; }
+#where { white-space: nowrap; }
+.gps { display: inline-block; width: 1.4rem; height: 1.4rem; border-radius: 50%; margin-right: 1rem; background: #4C5868;
+  vertical-align: middle; }
+.gps.ok { background: #5CCB8A; }
+.gps.weak { background: #F4B23E; }
+
+/* ---- clock ---- */
+#clock { -webkit-flex: none; flex: none; text-align: center; line-height: 1; margin: .6rem 0 0; }
+#hm { font-size: 21rem; font-weight: 300; letter-spacing: -.02em; }
+#ampm { font-size: 4.4rem; color: #8D9AAB; margin-right: 1.4rem; }
+
+/* ---- speed + trip ---- */
+#drive { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center; }
+#gauge { position: relative; width: 42rem; height: 42rem; -webkit-flex: none; flex: none; }
+#gauge svg { width: 100%; height: 100%; display: block; }
+.g-bg, .g-arc { fill: none; stroke-width: 13; stroke-linecap: round; }
+.g-bg { stroke: #18222E; }
+.g-arc { stroke: #F4B23E; }
+.g-lim { stroke: #EEF2F6; stroke-width: 3; stroke-linecap: round; opacity: .75; }
+#speed { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center; padding-top: 1.5rem; }
+#spd { font-size: 16rem; line-height: 1; }
+#speed small { font-size: 2.6rem; margin-top: .6rem; }
+#drive.over .g-arc { stroke: #FF5B4F; }
+#drive.over #spd { color: #FF5B4F; }
+#drive.still .g-arc { stroke: #4C5868; }
+
+#trip { -webkit-flex: 1; flex: 1; margin-right: 4rem; display: -webkit-flex; display: flex;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-align-content: center; align-content: center; }
+.t { width: 50%; box-sizing: border-box; padding: 1.4rem 0; border-top: 1px solid #18222E; }
+.t small { display: block; }
+.t b { font-size: 5rem; line-height: 1.15; white-space: nowrap; }
+#tReset { margin-top: 1.6rem; }
+
+.ghost { font-size: 2.5rem; color: #8D9AAB; border: 1px solid #263344; border-radius: 5rem; padding: .9rem 2.6rem; }
+
+/* ---- prayer: the day as a road, the prayers as milestones ---- */
+#prayer { -webkit-flex: none; flex: none; border-top: 1px solid #18222E; padding-top: 2rem; }
+#pNext { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+#pNext > div:first-child { -webkit-flex: 1; flex: 1; }
+#pNext small { display: block; }
+#pName { font-size: 6.4rem; line-height: 1.1; color: #F4B23E; }
+#pLeft { margin-left: 4rem; text-align: left; }
+#pLeft small { display: block; }
+#pLeft b { font-size: 6.4rem; font-weight: 300; line-height: 1.1; }
+#qibla { -webkit-flex: none; flex: none; text-align: center; width: 9rem; }
+#qibla svg { width: 7.4rem; height: 7.4rem; display: block; margin: 0 auto; }
+#qibla circle { fill: none; stroke: #263344; stroke-width: 2; }
+#qArrow { fill: #EEF2F6; }
+#qibla .qn { fill: #8D9AAB; font-size: 7px; text-anchor: middle; font-family: Plex, sans-serif; }
+#qibla .qf { fill: #F4B23E; display: none; }
+#qibla.mv .qn { display: none; }
+#qibla.mv .qf { display: block; }
+#qibla small { font-size: 2rem; white-space: nowrap; }
+
+#road { position: relative; height: 15rem; margin-top: 1.6rem; }
+#roadLine, #roadDone { position: absolute; top: 2.6rem; height: 2.4rem; border-radius: 1.2rem; }
+#roadLine { left: 0; right: 0; background: #141D28; overflow: hidden; }
+#roadLine:after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
+  background: repeating-linear-gradient(90deg, rgba(238,242,246,.28) 0, rgba(238,242,246,.28) 2.2rem, transparent 2.2rem, transparent 4.4rem); }
+#roadDone { right: 0; width: 0; background: rgba(244,178,62,.22); z-index: 1; }
+#now { position: absolute; top: 2.2rem; width: 3.2rem; height: 3.2rem; margin-right: -1.6rem; border-radius: 50%;
+  background: #F4B23E; box-shadow: 0 0 0 .9rem rgba(244,178,62,.2); z-index: 3; right: 0; }
+#miles { position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: 0; padding: 0; list-style: none;
+  display: -webkit-flex; display: flex; z-index: 2; }
+#miles li { -webkit-flex: 1; flex: 1; position: relative; text-align: center; padding-top: 6.4rem; }
+#miles li:before { content: ''; position: absolute; top: 1.6rem; left: 50%; width: 2px; margin-left: -1px; height: 4.4rem;
+  background: #5D6979; }
+#miles .n { display: block; font-size: 2.4rem; color: #8D9AAB; }
+#miles .v { display: block; font-size: 3.6rem; font-weight: 600; line-height: 1.15; }
+#miles .past { opacity: .4; }
+#miles .next .n, #miles .next .v { color: #F4B23E; }
+#miles .next:before { background: #F4B23E; width: 4px; margin-left: -2px; }
+
+/* ---- dock ---- */
+#dock { -webkit-flex: none; flex: none; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  border-top: 1px solid #18222E; padding-top: 2rem; margin-top: 1rem; }
+.round { width: 10rem; height: 10rem; border-radius: 50%; background: #16202B; display: block; -webkit-flex: none; flex: none; }
+.round.small { width: 8rem; height: 8rem; }
+.round svg { display: block; width: 44%; height: 44%; margin: 0 auto; fill: currentColor; }
+#rPlay.on { background: #F4B23E; color: #0A0F16; }
+#radio { -webkit-flex: 1; flex: 1; min-width: 0; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+#rInfo { -webkit-flex: 1; flex: 1; min-width: 0; margin: 0 2rem; }
+#rInfo small { display: block; }
+#rInfo b { display: block; font-size: 3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#apps { display: -webkit-flex; display: flex; margin: 0 1rem 0 2rem; }
+.app { width: 9rem; height: 9rem; border-radius: 2.4rem; background: #16202B; margin-left: 1.2rem; display: block; overflow: hidden;
+  text-align: center; font-size: 4rem; line-height: 9rem; box-sizing: border-box; }
+.app img { display: block; width: 6.6rem; height: 6.6rem; margin: 1.2rem auto 0; }
+.app.add { background: none; border: 2px dashed #263344; color: #5D6979; font-size: 5rem; line-height: 8.4rem; }
+
+/* ---- sheets ---- */
+.sheet { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; background: #0A0F16; display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column; max-width: 100rem; margin: 0 auto; }
+.sh-head { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between;
+  justify-content: space-between; padding: 3rem 3rem 2rem; font-size: 4rem; border-bottom: 1px solid #18222E; }
+.sh-body { -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 3rem 4rem; }
+.row { cursor: pointer; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: 9rem;
+  border-bottom: 1px solid #18222E; font-size: 3.2rem; padding: 1rem 0; }
+.row img, .row .ph { width: 6.4rem; height: 6.4rem; margin-left: 2.4rem; border-radius: 1.4rem; background: #16202B; -webkit-flex: none; flex: none; }
+.row .lbl { -webkit-flex: 1; flex: 1; min-width: 0; }
+.row .mark { color: #F4B23E; font-size: 2.6rem; }
+.row.on { color: #F4B23E; }
+.set { display: block; padding: 2.4rem 0 2.6rem; border-bottom: 1px solid #18222E; }
+.set > span { display: block; font-size: 3rem; margin-bottom: 1.4rem; }
+.seg { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+.seg button { min-width: 12rem; font-size: 2.8rem; padding: 1.2rem 2.2rem; margin: 0 0 1rem 1.2rem; border: 1px solid #263344;
+  border-radius: 1.6rem; color: #8D9AAB; }
+.seg button.on { background: #F4B23E; border-color: #F4B23E; color: #0A0F16; font-weight: 600; }
+.note { font-size: 2.5rem; color: #8D9AAB; padding: 3rem 0; line-height: 1.6; }
+.brand { text-align: center; color: #4C5868; font-size: 2.4rem; letter-spacing: .3em; padding-top: 4rem; }
+
+/* ---- prayer alert + toast ---- */
+#alert { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; background: rgba(10,15,22,.97); display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+#alert small { font-size: 4rem; }
+#aName { font-size: 15rem; line-height: 1.2; color: #F4B23E; }
+#aTime { font-size: 6rem; font-weight: 300; margin-bottom: 5rem; }
+#alert .ghost { font-size: 3.4rem; padding: 1.4rem 6rem; }
+#toast { position: fixed; z-index: 30; left: 6rem; right: 6rem; bottom: 18rem; text-align: center; font-size: 3rem;
+  background: #16202B; border-radius: 2rem; padding: 2rem 3rem; }
+
+/* a tall screen (no climate bar under the app): bigger clock and gauge */
+@media (max-aspect-ratio: 4/5) {
+  #hm { font-size: 24rem; }
+  #gauge { width: 48rem; height: 48rem; }
+  #trip { margin-right: 3rem; }
+  #road { height: 16rem; }
+}
+@media (orientation: landscape) {
+  #app { padding-top: 1rem; padding-bottom: 1rem; }
+}

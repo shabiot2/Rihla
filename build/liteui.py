@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""liteui.py — screenshots of رحلة لايت (lite/) in Chromium with a stand-in for the Android shell.
+
+    python3 build/liteui.py [OUTDIR]        # needs: pip install playwright && playwright install chromium
+
+Each shot: page errors (must be none), whether the page fits the screen, and a PNG in OUTDIR (default tmp/lite).
+"""
+import datetime
+import json
+import os
+import sys
+
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'tmp', 'lite')
+URL = 'file://' + os.path.join(ROOT, 'lite', 'index.html')
+APPS = [{'p': 'com.google.android.apps.maps', 'l': 'خرائط'}, {'p': 'com.waze', 'l': 'Waze'},
+        {'p': 'com.android.music', 'l': 'الموسيقى'}, {'p': 'com.example.dvr', 'l': 'DVR'}]
+SHELL = '''
+(function () {
+  var apps = %s;
+  window.__calls = [];
+  window.prompt = function (c, a) {
+    window.__calls.push([c, a]);
+    if (c === 'ping') return 'pong';
+    if (c === 'apps') return JSON.stringify(apps);
+    if (c === 'launch' || c === 'tts') return '1';
+    return '';
+  };
+})();
+''' % json.dumps(APPS, ensure_ascii=False)
+UA = 'Mozilla/5.0 (Linux; Android 4.4.4; rkpx3 Build/KTU84Q) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 ' \
+     'Chrome/33.0.0.0 Safari/537.36 CamryNav/3.0 (Android head unit; SDK 19)'
+FIX = 'onNativeLoc(%f, %f, %f, true, %f, true, %f, Date.now(), 12)'
+failed = []
+
+
+def shot(pw, w, h, name, clock, steps=(), store=None):
+    b = pw.chromium.launch()
+    ctx = b.new_context(viewport={'width': w, 'height': h}, user_agent=UA, timezone_id='Asia/Riyadh', locale='ar-SA')
+    page = ctx.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.add_init_script(SHELL)
+    if store:
+        page.add_init_script('for (var k in %s) localStorage.setItem("lite." + k, JSON.stringify(%s[k]));'
+                             % (json.dumps(store), json.dumps(store)))
+    page.clock.install(time=datetime.datetime(*clock))
+    page.goto(URL)
+    page.wait_for_timeout(400)
+    for s in steps:
+        if isinstance(s, (int, float)):
+            page.clock.run_for(int(s))
+        elif s.startswith('click:'):
+            page.click(s[6:])
+        else:
+            page.evaluate(s)
+        page.wait_for_timeout(150)
+    over = page.evaluate('''(function () {
+      var bad = [], H = innerHeight, W = innerWidth;
+      ['top', 'clock', 'drive', 'prayer', 'dock'].forEach(function (id) {
+        var r = document.getElementById(id).getBoundingClientRect();
+        if (r.bottom > H + 1 || r.right > W + 1 || r.left < -1) bad.push(id + ' ' + Math.round(r.bottom) + '/' + H);
+      });
+      return bad;
+    })()''')
+    os.makedirs(OUT, exist_ok=True)
+    page.screenshot(path=os.path.join(OUT, name + '.png'))
+    ok = not errors and not over
+    print(('OK   ' if ok else 'FAIL ') + name, errors[:2], over)
+    if not ok:
+        failed.append(name)
+    b.close()
+
+
+def main():
+    # a fix in Dammam at 87 km/h heading north-west
+    drive = [FIX % (26.4467, 49.8902, 24.2, 300, 8)] + [FIX % (26.4467 + 0.0002 * i, 49.8902 - 0.0002 * i, 24.2, 300, 8)
+                                                        for i in range(1, 6)]
+    with sync_playwright() as pw:
+        shot(pw, 768, 1024, 'portrait_afternoon', (2026, 12, 24, 14, 20), drive)
+        shot(pw, 768, 844, 'portrait_short_over_limit', (2026, 12, 24, 19, 5),
+             [FIX % (26.4467, 49.8902, 37.0, 120, 6)], {'set': {'limit': 120}})
+        shot(pw, 600, 961, 'nexus7_night', (2026, 12, 25, 2, 40), [], {'set': {'ar': 1, 'h12': 0}})
+        shot(pw, 768, 1024, 'alert_asr', (2026, 12, 24, 14, 34, 40), [60000])
+        shot(pw, 768, 1024, 'settings', (2026, 12, 24, 9, 0), ['click:#setBtn'])
+        shot(pw, 768, 1024, 'apps', (2026, 12, 24, 9, 0), ['click:.app.add'])
+        shot(pw, 768, 1024, 'dock_apps', (2026, 12, 24, 9, 0), [],
+             {'apps': [{'p': a['p'], 'l': a['l']} for a in APPS[:3]]})
+        shot(pw, 1024, 600, 'landscape', (2026, 12, 24, 12, 0), drive[:2])
+    if failed:
+        raise SystemExit('failed: ' + ', '.join(failed))
+
+
+if __name__ == '__main__':
+    main()

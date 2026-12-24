@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>رحلة لايت</title>
+<link rel="stylesheet" href="lite.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div id="dates"><b id="day"></b><span id="hijri"></span><span id="greg"></span></div>
+    <div id="where"><span id="city">—</span><i id="gps" class="gps"></i></div>
+  </header>
+
+  <section id="clock"><span id="hm" dir="ltr"></span><span id="ampm"></span></section>
+
+  <section id="drive">
+    <div id="gauge">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <path class="g-bg" d="M 43.4 156.6 A 80 80 0 1 1 156.6 156.6"/>
+        <path id="gArc" class="g-arc" style="stroke-dasharray:0 400" d="M 43.4 156.6 A 80 80 0 1 1 156.6 156.6"/>
+        <line id="gLim" class="g-lim" x1="100" y1="12" x2="100" y2="30"/>
+      </svg>
+      <div id="speed"><b id="spd" dir="ltr">0</b><small>كم/س</small></div>
+    </div>
+    <div id="trip">
+      <div class="t"><small>المسافة</small><b><span id="tDist" dir="ltr">0</span> <em>كم</em></b></div>
+      <div class="t"><small>مدة القيادة</small><b id="tTime" dir="ltr">0:00</b></div>
+      <div class="t"><small>المعدّل</small><b><span id="tAvg" dir="ltr">0</span> <em>كم/س</em></b></div>
+      <div class="t"><small>أعلى سرعة</small><b><span id="tMax" dir="ltr">0</span> <em>كم/س</em></b></div>
+      <button id="tReset" class="ghost">رحلة جديدة</button>
+    </div>
+  </section>
+
+  <section id="prayer">
+    <div id="pNext">
+      <div><small id="pLabel">الصلاة القادمة</small><b id="pName">—</b></div>
+      <div id="pLeft"><small>باقي</small><b id="pLeftV" dir="ltr">--:--</b></div>
+      <div id="qibla" title="القبلة"><svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="17"/><text class="qn" x="20" y="10.5">ش</text><path class="qf" d="M20 1.5 L23.5 6.5 L16.5 6.5 Z"/><path id="qArrow" d="M20 12 L25.5 29 L20 25.5 L14.5 29 Z"/></svg><small id="qDeg"></small></div>
+    </div>
+    <div id="road"><div id="roadDone"></div><div id="roadLine"></div><i id="now"></i><ol id="miles"></ol></div>
+  </section>
+
+  <footer id="dock">
+    <div id="radio">
+      <button id="rPlay" class="round" aria-label="تشغيل"></button>
+      <div id="rInfo"><small id="rState">إذاعة</small><b id="rName"></b></div>
+      <button id="rNext" class="round small" aria-label="التالية"></button>
+    </div>
+    <div id="apps"></div>
+    <button id="setBtn" class="round small" aria-label="الإعدادات"></button>
+  </footer>
+</div>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sh-head"><b id="shTitle"></b><button id="shClose" class="ghost">إغلاق</button></div>
+  <div id="shBody" class="sh-body"></div>
+</div>
+
+<div id="alert" hidden><small>حان الآن وقت صلاة</small><b id="aName"></b><span id="aTime" dir="ltr"></span><button id="aOk" class="ghost">تم</button></div>
+<div id="toast" hidden></div>
+
+<script src="js/cities.js"></script>
+<script src="js/lite.js"></script>
+</body>
+</html>
