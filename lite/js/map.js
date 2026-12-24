@@ -160,10 +160,10 @@
     trackPath(t); cx.stroke();
     cx.strokeStyle = '#47D3E6'; cx.lineWidth = 3;
     trackPath(t); cx.stroke();
-    var a = t[start()];
+    var a = t[pieceStart()];
     dot(sx(wx(a[1] / 1e5), wy(a[0] / 1e5)), sy(wx(a[1] / 1e5), wy(a[0] / 1e5)), 6, '#5CCB8A', '#0A0F16');
   }
-  function start() {          // where the last piece of the track begins (after a GPS jump a new piece starts)
+  function pieceStart() {     // where the last piece of the track begins (after a GPS jump a new piece starts)
     var t = L.track, i = t.length - 1;
     while (i > 0 && t[i][2] >= 0) i--;
     return Math.max(0, i);
@@ -414,7 +414,7 @@
   on($('mBack'), 'click', function () {
     var t = L.track;
     if (!t.length) { L.toast('ما فيه مسار مسجّل بعد'); return; }
-    var a = t[start()];
+    var a = t[pieceStart()];
     L.setTarget({ n: 'بداية المسار', lat: a[0] / 1e5, lon: a[1] / 1e5 });
     fitTrack(); info(); redraw();
     L.toast('ارجع مع الخط الأصفر إلى بداية المسار');
@@ -425,7 +425,7 @@
     clearAsk = 0; L.trackClear(); info(); redraw(); L.toast('انمسح المسار');
   });
   function fitTrack() {
-    var t = L.track.slice(start()), x0 = 2e9, y0 = 2e9, x1 = -2e9, y1 = -2e9;
+    var t = L.track.slice(pieceStart()), x0 = 2e9, y0 = 2e9, x1 = -2e9, y1 = -2e9;
     each(t, function (p) { var x = wx(p[1] / 1e5), y = wy(p[0] / 1e5); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
     var f = L.G.last;
     if (f) { x0 = Math.min(x0, wx(f.lon)); x1 = Math.max(x1, wx(f.lon)); y0 = Math.min(y0, wy(f.lat)); y1 = Math.max(y1, wy(f.lat)); }
