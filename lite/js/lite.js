@@ -289,12 +289,13 @@
   var TR = L.track = load('track', []), trSaved = 0;
   function trackAdd(f) {
     if (f.acc > 50) return;
-    var last = TR[TR.length - 1];
+    var last = TR[TR.length - 1], t = Math.round(f.t / 1000), jump = false;
     if (last) {
       var d = dist(last[0] / 1e5, last[1] / 1e5, f.lat, f.lon);
       if (d < 12 || (f.spd < 3 && d < 40)) return;
+      jump = d > 2000 && d / Math.max(1, t - Math.abs(last[2])) > 85;      // faster than 300 km/h: not driven
     }
-    TR.push([Math.round(f.lat * 1e5), Math.round(f.lon * 1e5), Math.round(f.t / 1000)]);
+    TR.push([Math.round(f.lat * 1e5), Math.round(f.lon * 1e5), jump ? -t : t]);   // a negative time starts a new piece
     if (TR.length > 20000) TR.splice(0, TR.length - 20000);
     if (f.t - trSaved > 20000) { trSaved = f.t; save('track', TR); }
   }

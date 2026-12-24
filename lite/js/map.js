@@ -160,15 +160,20 @@
     trackPath(t); cx.stroke();
     cx.strokeStyle = '#47D3E6'; cx.lineWidth = 3;
     trackPath(t); cx.stroke();
-    var a = t[0];
+    var a = t[start()];
     dot(sx(wx(a[1] / 1e5), wy(a[0] / 1e5)), sy(wx(a[1] / 1e5), wy(a[0] / 1e5)), 6, '#5CCB8A', '#0A0F16');
+  }
+  function start() {          // where the last piece of the track begins (after a GPS jump a new piece starts)
+    var t = L.track, i = t.length - 1;
+    while (i > 0 && t[i][2] >= 0) i--;
+    return Math.max(0, i);
   }
   function trackPath(t) {
     cx.beginPath();
     var lx = -1e9, ly = -1e9;
     for (var i = 0; i < t.length; i++) {
       var x = wx(t[i][1] / 1e5), y = wy(t[i][0] / 1e5), X = sx(x, y), Y = sy(x, y);
-      if (!i) cx.moveTo(X, Y); else if (Math.abs(X - lx) + Math.abs(Y - ly) > 2 || i === t.length - 1) cx.lineTo(X, Y); else continue;
+      if (!i || t[i][2] < 0) cx.moveTo(X, Y); else if (Math.abs(X - lx) + Math.abs(Y - ly) > 2 || i === t.length - 1) cx.lineTo(X, Y); else continue;
       lx = X; ly = Y;
     }
   }
@@ -287,7 +292,7 @@
   });
   function info() {
     var f = L.G.last, t = L.target, km = 0, i, tr = L.track;
-    for (i = 1; i < tr.length; i++) km += L.dist(tr[i - 1][0] / 1e5, tr[i - 1][1] / 1e5, tr[i][0] / 1e5, tr[i][1] / 1e5);
+    for (i = 1; i < tr.length; i++) if (tr[i][2] > 0) km += L.dist(tr[i - 1][0] / 1e5, tr[i - 1][1] / 1e5, tr[i][0] / 1e5, tr[i][1] / 1e5);
     $('mTrk').textContent = 'المسار ' + L.dg((km / 1000).toFixed(1)) + ' كم';
     if (f) {
       $('mPos').textContent = L.dg(dms ? toDms(f.lat, 'N', 'S') + '  ' + toDms(f.lon, 'E', 'W') : f.lat.toFixed(5) + ', ' + f.lon.toFixed(5));
@@ -409,7 +414,8 @@
   on($('mBack'), 'click', function () {
     var t = L.track;
     if (!t.length) { L.toast('ما فيه مسار مسجّل بعد'); return; }
-    L.setTarget({ n: 'بداية المسار', lat: t[0][0] / 1e5, lon: t[0][1] / 1e5 });
+    var a = t[start()];
+    L.setTarget({ n: 'بداية المسار', lat: a[0] / 1e5, lon: a[1] / 1e5 });
     fitTrack(); info(); redraw();
     L.toast('ارجع مع الخط الأصفر إلى بداية المسار');
   });
@@ -419,7 +425,7 @@
     clearAsk = 0; L.trackClear(); info(); redraw(); L.toast('انمسح المسار');
   });
   function fitTrack() {
-    var t = L.track, x0 = 2e9, y0 = 2e9, x1 = -2e9, y1 = -2e9;
+    var t = L.track.slice(start()), x0 = 2e9, y0 = 2e9, x1 = -2e9, y1 = -2e9;
     each(t, function (p) { var x = wx(p[1] / 1e5), y = wy(p[0] / 1e5); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
     var f = L.G.last;
     if (f) { x0 = Math.min(x0, wx(f.lon)); x1 = Math.max(x1, wx(f.lon)); y0 = Math.min(y0, wy(f.lat)); y1 = Math.max(y1, wy(f.lat)); }
