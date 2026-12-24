@@ -22,22 +22,7 @@
   var v = $('tvV'), boxEl = $('tvBox'), tab = 'free', list = [], shown = PAGE, cur = null, alt = 0, watch = 0, open = false;
   var favs = L.load('tvFav', []), more = L.load('tvMore', null), xt = L.load('xt', null), sub = L.load('tvSub', null);
 
-  // ---------- network (XMLHttpRequest: Android 4.4 has no fetch) ----------
-  function get(url, ms, ok, bad) {
-    var x = new XMLHttpRequest();
-    try { x.open('GET', url, true); x.timeout = ms; } catch (e) { bad(0); return; }
-    x.onload = function () { if ((x.status >= 200 && x.status < 300) || (!x.status && x.responseText)) ok(x.responseText); else bad(x.status); };
-    x.onerror = x.ontimeout = function () { bad(0); };
-    x.send();
-  }
-  function getAny(urls, ms, ok, bad) {      // the first address that answers; https → http when the old phone TLS fails
-    var all = [];
-    each(urls, function (u) { all.push(u); if (/^https:/.test(u)) all.push(u.replace(/^https:/, 'http:')); });
-    (function next(i) {
-      if (i >= all.length) { bad(); return; }
-      get(all[i], ms, ok, function () { next(i + 1); });
-    })(0);
-  }
+  var get = L.get, getAny = L.getAny;
   function parseM3U(text, group) {
     var out = [], lines = text.split(/\r?\n/), meta = null;
     for (var i = 0; i < lines.length; i++) {

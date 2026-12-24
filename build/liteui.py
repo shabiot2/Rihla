@@ -64,7 +64,7 @@ def shot(pw, w, h, name, clock, steps=(), store=None, expect=None):
         page.wait_for_timeout(150)
     over = page.evaluate('''(function () {
       var bad = [], H = innerHeight, W = innerWidth;
-      ['top', 'clock', 'drive', 'prayer', 'dock'].forEach(function (id) {
+      ['top', 'clock', 'drive', 'prayer', 'feat', 'dock'].forEach(function (id) {
         var r = document.getElementById(id).getBoundingClientRect();
         if (r.bottom > H + 1 || r.right > W + 1 || r.left < -1) bad.push(id + ' ' + Math.round(r.bottom) + '/' + H);
       });
@@ -109,6 +109,14 @@ def main():
         shot(pw, 768, 1024, 'map_region', (2026, 12, 24, 16, 0), city + ['key:M', 'wait:1500'], {'mapZ': 7})
         shot(pw, 768, 1024, 'map_mark', (2026, 12, 24, 16, 0), drive + ['key:M', 'wait:1200', 'click:#mMark'])
         shot(pw, 768, 1024, 'map_points', (2026, 12, 24, 16, 0), drive + ['key:M', 'wait:1200', 'click:#mPts'], desert)
+        for th in ('sand', 'sea', 'palm', 'day'):
+            shot(pw, 768, 1024, 'theme_' + th, (2026, 12, 24, 14, 20), drive, {'set': {'theme': th}})
+        wx = {'at': 1798106400000, 'lat': 26.442, 'lon': 50.109, 't': 17.6, 'code': 2, 'wind': 14,
+              'days': [['2026-12-24', 21.4, 11.2, 2], ['2026-12-25', 22.0, 12.1, 0], ['2026-12-26', 20.3, 10.8, 61]]}
+        shot(pw, 768, 1024, 'weather', (2026, 12, 24, 14, 20), ['click:#wx'], {'wx': wx})
+        shot(pw, 768, 1024, 'trips', (2026, 12, 24, 14, 20), drive + ['key:B'], {'wx': wx})
+        shot(pw, 768, 1024, 'youtube', (2026, 12, 24, 14, 20), ['key:Y'], {'ytq': ['سورة البقرة']})
+        shot(pw, 768, 1024, 'tires_pick', (2026, 12, 24, 14, 20), ['click:[data-f=tpms]'])
         shot(pw, 768, 1024, 'tv_free', (2026, 12, 24, 16, 0), ['key:T'],
              expect="document.querySelectorAll('#tvList .row').length >= 8")
         shot(pw, 768, 1024, 'tv_login', (2026, 12, 24, 16, 0), ['key:T', 'click:.tv-tabs [data-tab=sub]'],

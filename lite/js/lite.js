@@ -3,14 +3,14 @@
    The desert map (map.js, loaded when first opened) and the TV (tv.js) hang on the shared object L. */
 (function () {
   'use strict';
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   function $(id) { return document.getElementById(id); }
   function each(a, f) { for (var i = 0; i < a.length; i++) f(a[i], i); }
   function load(k, d) { try { var v = localStorage.getItem('lite.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem('lite.' + k, JSON.stringify(v)); } catch (e) { /* full */ } }
   function on(el, ev, f) { el.addEventListener(ev, f, false); }
 
-  var DEF = { limit: 120, beep: 1, adhan: 1, voice: 1, h12: 1, ar: 0, full: 0, gap: 0, hadj: 0, rec: 1 };
+  var DEF = { limit: 120, beep: 1, adhan: 1, voice: 1, h12: 1, ar: 0, full: 0, gap: 0, hadj: 0, rec: 1, theme: 'night' };
   var S = load('set', {}), k;
   for (k in DEF) if (!(k in S)) S[k] = DEF[k];
 
@@ -26,12 +26,29 @@
     el.src = src; el.onload = function () { done(); }; el.onerror = function () { done(true); };
     document.body.appendChild(el);
   };
+  // network without fetch (Android 4.4): XMLHttpRequest, and https → http when the old phone TLS fails
+  L.get = function (url, ms, ok, bad) {
+    var x = new XMLHttpRequest();
+    try { x.open('GET', url, true); x.timeout = ms; } catch (e) { bad(0); return; }
+    x.onload = function () { if ((x.status >= 200 && x.status < 300) || (!x.status && x.responseText)) ok(x.responseText); else bad(x.status); };
+    x.onerror = x.ontimeout = function () { bad(0); };
+    x.send();
+  };
+  L.getAny = function (urls, ms, ok, bad) {
+    var all = [];
+    each(urls, function (u) { all.push(u); if (/^https:/.test(u)) all.push(u.replace(/^https:/, 'http:')); });
+    (function next(i) {
+      if (i >= all.length) { bad(); return; }
+      L.get(all[i], ms, ok, function () { next(i + 1); });
+    })(0);
+  };
 
   // ---------- size: 1rem ≈ 1/100 of the width, smaller when the screen is short, so everything fits ----------
   function fit() {
     var h = window.innerHeight, w = window.innerWidth, gap = [0, 0.1, 0.16][S.gap] || 0;
     $('app').style.paddingBottom = gap ? Math.round(h * gap) + 'px' : '';
-    document.documentElement.style.fontSize = Math.min(w / 100, h * (1 - gap) / 112).toFixed(2) + 'px';
+    var tall = window.matchMedia && window.matchMedia('(max-aspect-ratio: 4/5)').matches;    // the bigger clock and gauge
+    document.documentElement.style.fontSize = Math.min(w / 100, h * (1 - gap) / (tall ? 134 : 124)).toFixed(2) + 'px';
   }
 
   // ---------- numbers, times and dates ----------
@@ -279,6 +296,7 @@
       P.seen = Date.now();          // the times of a new place do not ring for what already passed
       recalc(new Date());
       tickPrayer(new Date());
+      weather(false);
     }
     if (S.rec) trackAdd(f);
     qiblaShow();
@@ -393,11 +411,10 @@
     if (r && r !== 'ERR' && r.length > 50) { icons[p] = 'data:image/png;base64,' + r; return icons[p]; }
     return '';
   }
-  var MAXAPPS = 2;
+  var MAXAPPS = 3;
   if (favs.length > MAXAPPS) favs = favs.slice(0, MAXAPPS);
   function dockApps() {
-    var el = $('apps'), html = '<button class="app own" data-own="map" aria-label="خريطة البر">' + ICON.map + '</button>' +
-      '<button class="app own" data-own="tv" aria-label="التلفزيون">' + ICON.tv + '</button>';
+    var el = $('apps'), html = '';
     each(favs, function (a, i) {
       var src = icons[a.p] || '';
       html += '<button class="app" data-i="' + i + '">' + (src ? '<img src="' + src + '" alt="">' : '<b>' + a.l.charAt(0) + '</b>') + '</button>';
@@ -415,7 +432,7 @@
     var seen = {}, apps = [];
     each(list, function (a) { if (a.p && !seen[a.p] && a.p.indexOf('com.othio.rihla') !== 0) { seen[a.p] = 1; apps.push({ p: a.p, l: String(a.l || a.p) }); } });
     apps.sort(function (a, b) { return a.l < b.l ? -1 : a.l > b.l ? 1 : 0; });
-    var html = apps.length ? '<p class="note">اختر تطبيقين يظهرون أسفل الشاشة.</p>' : '<p class="note">تظهر هنا تطبيقات الشاشة.</p>';
+    var html = apps.length ? '<p class="note">اختر حتى ثلاثة تطبيقات تظهر أسفل الشاشة.</p>' : '<p class="note">تظهر هنا تطبيقات الشاشة.</p>';
     each(apps, function (a, i) {
       var fav = isFav(a.p) >= 0;
       html += '<div class="row' + (fav ? ' on' : '') + '" data-i="' + i + '"><span class="ph" id="ic' + i + '"></span><span class="lbl">' +
@@ -424,7 +441,7 @@
     openSheet('التطبيقات', html, function (b) {
       var a = apps[+b.getAttribute('data-i')], j = isFav(a.p);
       if (j >= 0) favs.splice(j, 1);
-      else if (favs.length >= MAXAPPS) { toast('الشريط فيه تطبيقين. شيل واحد أول'); return; }
+      else if (favs.length >= MAXAPPS) { toast('الشريط فيه ثلاثة تطبيقات. شيل واحد أول'); return; }
       else { favs.push(a); icon(a.p); save('icons', icons); }
       save('apps', favs);
       b.className = 'row' + (j >= 0 ? '' : ' on');
@@ -463,6 +480,7 @@
     openSheet('الإذاعات', html, function (b) { rPick(+b.getAttribute('data-i')); closeSheet(); });
   }
   var SETS = [
+    ['theme', 'الثيم', [['night', 'ليل'], ['sand', 'رمل'], ['sea', 'بحر'], ['palm', 'نخيل'], ['day', 'نهار']]],
     ['limit', 'حد السرعة للتنبيه', [[80, '80'], [100, '100'], [120, '120'], [140, '140']]],
     ['beep', 'صوت عند تجاوز الحد', [[1, 'تشغيل'], [0, 'إيقاف']]],
     ['adhan', 'تنبيه دخول وقت الصلاة', [[1, 'تشغيل'], [0, 'إيقاف']]],
@@ -487,7 +505,8 @@
       if (b.getAttribute('data-reset')) { resetTrip(); return; }
       var key = b.getAttribute('data-k');
       if (!key) return;
-      S[key] = +b.getAttribute('data-v');
+      var val = b.getAttribute('data-v');
+      S[key] = isNaN(+val) ? val : +val;
       save('set', S);
       each(b.parentNode.children, function (x) { x.className = x === b ? 'on' : ''; });
       applySettings();
@@ -495,6 +514,7 @@
   }
   function applySettings() {
     lastMin = -1; P.key = '';
+    document.documentElement.className = S.theme && S.theme !== 'night' ? 'th-' + S.theme : '';
     limitShow();
     fit();
     if (N.has) N.call('full', S.full ? '1' : '0');
@@ -518,6 +538,9 @@
     next: '<svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM16 5h3v14h-3z"/></svg>',
     map: '<svg viewBox="0 0 24 24"><path d="M9 3.5 3 6v14.5l6-2.5 6 2.5 6-2.5V3.5L15 6zm0 2.2 6 2.5v11.1l-6-2.5z"/></svg>',
     tv: '<svg viewBox="0 0 24 24"><path d="M8.3 2.6 12 6l3.7-3.4 1 1L14 6h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6L7.3 3.6zM4 8v10h16V8z"/></svg>',
+    yt: '<svg viewBox="0 0 24 24"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm6 3.5v7l6-3.5z"/></svg>',
+    tire: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM11 5.3h2v2.2h-2zm0 11.2h2v2.2h-2zM5.3 11h2.2v2H5.3zm11.2 0h2.2v2h-2.2z"/></svg>',
+    tent: '<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zm0 5.2L17.6 18H13v-5h-2v5H6.4z"/><path d="M1 21h22v1.5H1z"/></svg>',
     gear: '<svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>'
   };
 
@@ -564,6 +587,9 @@
     if (k === 77) openScreen('map');
     else if (k === 84) openScreen('tv');
     else if (k === 80 && scr === 'tv' && L.tv) L.tv.playFirst();
+    else if (k === 89) ytSheet();
+    else if (k === 85) yt('https://m.youtube.com/');
+    else if (k === 66) tripsSheet();
     else if (k === 27) window.onBackKey();
   });
 
@@ -594,6 +620,202 @@
   window.onAppResume = function () { if (N.has && S.full) N.call('full', '1'); lastMin = -1; };
   window.onerror = function (m, src, line) { if (/[?&]debug/.test(location.search)) toast(m + ' @' + line); };
 
+  // ---------- weather: Open-Meteo (no key), else wttr.in over plain http; the last one is kept ----------
+  var WC = [[0, 'صحو'], [3, 'غائم جزئياً'], [48, 'ضباب'], [57, 'رذاذ'], [67, 'أمطار'], [77, 'ثلوج'], [82, 'زخات مطر'], [86, 'ثلوج'],
+    [99, 'عواصف رعدية']];
+  function wdesc(code) { for (var i = 0; i < WC.length; i++) if (code <= WC[i][0]) return WC[i][1]; return WC[0][1]; }
+  var WX = load('wx', null), wxBusy = false;
+  function weather(force) {
+    if (wxBusy) return;
+    if (!force && WX && Date.now() - WX.at < 30 * 60000 && dist(WX.lat, WX.lon, loc.lat, loc.lon) < 20000) { wxShow(); return; }
+    wxBusy = true;
+    var q = 'latitude=' + loc.lat.toFixed(3) + '&longitude=' + loc.lon.toFixed(3);
+    L.getAny(['https://api.open-meteo.com/v1/forecast?' + q + '&current=temperature_2m,weather_code,wind_speed_10m' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3'], 15000, function (t) {
+      wxBusy = false;
+      try {
+        var j = JSON.parse(t), c = j.current, d = j.daily, w = { at: Date.now(), lat: loc.lat, lon: loc.lon, t: c.temperature_2m,
+          code: c.weather_code, wind: c.wind_speed_10m, days: [] };
+        for (var i = 0; i < d.time.length; i++) w.days.push([d.time[i], d.temperature_2m_max[i], d.temperature_2m_min[i], d.weather_code[i]]);
+        WX = w; save('wx', WX);
+      } catch (e) { /* keep the last one */ }
+      wxShow();
+    }, function () { wxBusy = false; wttr(); });
+  }
+  function wttr() {
+    L.get('http://wttr.in/' + loc.lat.toFixed(3) + ',' + loc.lon.toFixed(3) + '?format=j1', 15000, function (t) {
+      try {
+        var j = JSON.parse(t), c = j.current_condition[0], w = { at: Date.now(), lat: loc.lat, lon: loc.lon, t: +c.temp_C,
+          code: wwo(+c.weatherCode), wind: +c.windspeedKmph, days: [] };
+        each(j.weather || [], function (x) { w.days.push([x.date, +x.maxtempC, +x.mintempC, wwo(+(x.hourly && x.hourly[4] ? x.hourly[4].weatherCode : 113))]); });
+        WX = w; save('wx', WX);
+      } catch (e) { /* keep the last one */ }
+      wxShow();
+    }, wxShow);
+  }
+  function wwo(c) {          // wttr.in (WWO) codes → the WMO codes above
+    if (c === 113) return 0;
+    if (c <= 122) return 3;
+    if (c === 143 || c === 248 || c === 260) return 45;
+    if (c === 200 || c >= 386) return 95;
+    if (c === 179 || c === 182 || c === 185 || c === 227 || c === 230 || (c >= 317 && c <= 350) || (c >= 362 && c <= 377)) return 73;
+    return 63;
+  }
+  function wxShow() {
+    var el = $('wx');
+    if (!WX) { el.innerHTML = ''; return; }
+    el.innerHTML = '<b dir="ltr">' + dg(Math.round(WX.t)) + '°</b> ' + wdesc(WX.code);
+    el.className = Date.now() - WX.at > 3 * 3600000 ? 'old' : '';
+  }
+  function verdict() {
+    if (!WX) return '';
+    var d = WX.days[0] || [0, WX.t, WX.t, WX.code], c = Math.max(WX.code, d[3]);
+    if (c >= 95) return 'عواصف رعدية متوقعة: أجّل طلعة البر';
+    if (c >= 51) return 'فيه أمطار: انتبه للأودية والشعبان ولا تخيّم في مجرى السيل';
+    if (WX.wind >= 35) return 'رياح قوية وغبار محتمل: انتبه وأنت تمشي في الرمل';
+    if (d[1] >= 40) return 'حار جداً في النهار: البر في الليل أحسن، وخذ ماء زيادة';
+    if (d[2] <= 8) return 'الليل بارد: خذ ملابس ثقيلة وحطب';
+    return 'الجو مناسب للبر';
+  }
+  function weatherSheet() {
+    if (!WX) { weather(true); toast('جاري جلب الطقس… يحتاج إنترنت'); return; }
+    var html = '<div class="wxnow"><b dir="ltr">' + dg(Math.round(WX.t)) + '°</b><span>' + wdesc(WX.code) + '<small>الرياح ' +
+      dg(Math.round(WX.wind)) + ' كم/س</small></span></div><p class="verdict">' + verdict() + '</p>';
+    each(WX.days, function (d, i) {
+      html += '<div class="row"><span class="lbl">' + (i ? DAYS[new Date(d[0] + 'T12:00').getDay()] : 'اليوم') + '<small style="display:block">' +
+        wdesc(d[3]) + '</small></span><b dir="ltr">' + dg(Math.round(d[2])) + '° – ' + dg(Math.round(d[1])) + '°</b></div>';
+    });
+    html += '<p class="note">آخر تحديث ' + hm(new Date(WX.at)) + ' ' + ap(new Date(WX.at)) + '</p>';
+    openSheet('الطقس', html, function () { /* nothing to tap */ });
+    weather(false);
+  }
+
+  // ---------- tyres: the head unit's own TPMS app (found by its name, or picked once) ----------
+  function appList() {
+    var list = [], seen = {}, out = [];
+    try { list = JSON.parse(N.call('apps') || '[]') || []; } catch (e) { list = []; }
+    each(list, function (a) { if (a.p && !seen[a.p] && a.p.indexOf('com.othio.rihla') !== 0) { seen[a.p] = 1; out.push({ p: a.p, l: String(a.l || a.p) }); } });
+    out.sort(function (a, b) { return a.l < b.l ? -1 : a.l > b.l ? 1 : 0; });
+    return out;
+  }
+  function pickApp(title, apps, done) {
+    var html = apps.length ? '' : '<p class="note">تظهر هنا تطبيقات الشاشة.</p>';
+    each(apps, function (a, i) { html += '<div class="row" data-i="' + i + '"><span class="ph" id="pk' + i + '"></span><span class="lbl">' + esc(a.l) + '</span></div>'; });
+    openSheet(title, html, function (b) { var a = apps[+b.getAttribute('data-i')]; if (a) { closeSheet(); done(a); } });
+    var k = 0;
+    (function next() {
+      if (k >= apps.length || $('sheet').hidden) return;
+      var src = icon(apps[k].p), ph = $('pk' + k);
+      if (src && ph) { var im = document.createElement('img'); im.src = src; ph.parentNode.replaceChild(im, ph); }
+      k++; setTimeout(next, 15);
+    })();
+  }
+  function tires(choose) {
+    if (!N.has) { toast('يفتح تطبيق الكفرات من الشاشة نفسها'); return; }
+    var saved = load('tpms', '');
+    if (!choose && saved && N.call('launch', saved) === '1') return;
+    var apps = appList(), hit = null;
+    if (!choose) each(apps, function (a) { if (!hit && /tpms|tire|tyre|إطار|اطار|كفر/i.test(a.l + ' ' + a.p)) hit = a; });
+    if (hit && N.call('launch', hit.p) === '1') { save('tpms', hit.p); return; }
+    pickApp('اختر تطبيق الكفرات (TPMS)', apps, function (a) { save('tpms', a.p); if (N.call('launch', a.p) !== '1') toast('ما انفتح ' + a.l); });
+  }
+
+  // ---------- YouTube, inside the app (the shell opens it and brings you back) ----------
+  var YTLIVE = 'https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&autoplay=1';
+  function yt(url) {
+    if (!N.has) { window.open(url, '_blank'); return; }
+    if (R.on) rStop();
+    N.call('web', url);
+  }
+  function ytSheet() {
+    var rec = load('ytq', []), html = '<input class="field" id="ytQ" type="text" placeholder="ابحث في يوتيوب أو الصق رابط">' +
+      '<div class="quick"><button class="pill on" data-yt="q">بحث</button><button class="pill" data-yt="home">يوتيوب</button>' +
+      '<button class="pill" data-yt="live">الحرم المكي مباشر</button></div>';
+    if (rec.length) {
+      html += '<p class="note">آخر بحث</p>';
+      each(rec, function (q, i) { html += '<div class="row" data-r="' + i + '"><span class="lbl">' + esc(q) + '</span></div>'; });
+    }
+    html += '<p class="note">يفتح يوتيوب داخل التطبيق، وترجع بزر الرجوع أو «رجوع إلى رحلة». الصورة تتوقف أثناء القيادة والصوت مستمر.</p>';
+    function go(q) {
+      q = String(q || '').replace(/^\s+|\s+$/g, '');
+      if (!q) { toast('اكتب كلمة البحث'); return; }
+      var id = /(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/.exec(q);
+      if (id) { yt('https://www.youtube.com/embed/' + id[1] + '?autoplay=1'); return; }
+      rec = [q].concat(rec.filter(function (x) { return x !== q; })).slice(0, 6);
+      save('ytq', rec);
+      yt('https://m.youtube.com/results?search_query=' + encodeURIComponent(q));
+    }
+    openSheet('يوتيوب', html, function (b) {
+      var a = b.getAttribute('data-yt'), r = b.getAttribute('data-r');
+      if (r !== null) go(rec[+r]);
+      else if (a === 'home') yt('https://m.youtube.com/');
+      else if (a === 'live') yt(YTLIVE);
+      else if (a === 'q') go($('ytQ').value);
+    });
+    on($('ytQ'), 'keydown', function (e) { if (e.keyCode === 13) go($('ytQ').value); });
+  }
+
+  // ---------- desert suggestions: the sand seas and known spots, nearest first, with the weather's word ----------
+  L.DESERTS = [['الربع الخالي', 20.2, 50.0, 1], ['النفود الكبير', 28.4, 41.3, 1], ['الدهناء', 25.6, 47.6, 0], ['الصمان', 26.5, 48.3, 0],
+    ['الجافورة', 24.2, 50.1, 0], ['نفود الدحي', 22.4, 45.0, 0], ['عروق بني معارض', 19.6, 45.4, 0], ['حرة خيبر', 25.6, 39.9, 0],
+    ['حرة رهط', 23.0, 39.8, 0], ['حسمى', 28.9, 35.9, 0]];
+  var SPOTS = [['روضة خريم', 25.38, 47.28], ['حافة العالم', 24.95, 45.99], ['شاطئ العقير', 25.64, 50.22], ['جبل القارة', 25.42, 49.67],
+    ['واحة يبرين', 23.31, 48.95]];
+  var WIND8 = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
+  var TIPS = ['البنزين كامل، واحتياط إذا الطلعة بعيدة', 'ماء يكفي الجميع ويزيد', 'كفر احتياط وعدة ومضخة هواء، وخفّف هواء الكفرات في الرمل وعبّها إذا رجعت للإسفلت',
+    'حبل سحب ومجرفة ولوح تغريز', 'شاحن وباور بانك، وعلّم مكان المخيم والسيارة في «خريطة البر»', 'بلّغ أحد بمكانك ووقت رجعتك',
+    'لا تدخل الرمل وحدك بدون خبرة، ولا تخيّم في مجرى سيل'];
+  function nearestCity(lat, lon) {
+    var best = null, bd = 1e12;
+    each(window.CITIES || [], function (c) { var m = dist(lat, lon, c[1], c[2]); if (m < bd) { bd = m; best = c; } });
+    return best;
+  }
+  function tripsSheet() {
+    var f = G.last, here = f ? { lat: f.lat, lon: f.lon } : loc, items = [];
+    each(SPOTS, function (x) { items.push({ n: x[0], lat: x[1], lon: x[2], spot: 1 }); });
+    each(L.DESERTS, function (x) { items.push({ n: x[0], lat: x[1], lon: x[2], town: nearestCity(x[1], x[2]) }); });
+    each(items, function (o) { o.d = dist(here.lat, here.lon, o.lat, o.lon); o.b = bearing(here.lat, here.lon, o.lat, o.lon); });
+    items.sort(function (a, b) { return a.d - b.d; });
+    var html = WX ? '<p class="verdict">' + dg(Math.round(WX.t)) + '° ' + verdict() + '</p>' : '';
+    each(items, function (o, i) {
+      html += '<div class="row"><span class="lbl">' + o.n + '<small style="display:block">' + dg(Math.round(o.d / 1000)) + ' كم ' +
+        WIND8[Math.round(o.b / 45) % 8] + (o.town ? '، أقرب بلدة ' + o.town[0] : '') + '</small></span><span class="acts">' +
+        '<button data-act="map" data-i="' + i + '">الخريطة</button><button data-act="go" data-i="' + i + '">ودّني</button></span></div>';
+    });
+    html += '<p class="note">المواقع تقريبية. «ودّني» للصحاري يوجّهك لأقرب مدينة لها، ومن هناك تأكد من الطريق.</p>' +
+      '<p class="sub">قبل ما تطلع البر</p><ul class="tips"><li>' + TIPS.join('</li><li>') + '</li></ul>';
+    openSheet('مقترحات البر', html, function (b) {
+      var act = b.getAttribute('data-act'), o = items[+b.getAttribute('data-i')];
+      if (!act || !o) return;
+      closeSheet();
+      if (act === 'go') {
+        var t = o.town ? { n: o.town[0], lat: o.town[1], lon: o.town[2] } : { n: o.n, lat: o.lat, lon: o.lon };
+        L.setTarget(t); toast('الوجهة: ' + t.n);
+        openScreen('map');
+      } else { L.mapAt = { lat: o.lat, lon: o.lon, z: o.spot ? 11 : 8 }; openScreen('map'); }
+    });
+  }
+
+  // ---------- the feature row ----------
+  var featLong = 0, featLongDone = false;
+  on($('feat'), 'touchstart', function (e) {
+    featLongDone = false;
+    var b = closest(e.target, function (x) { return x.getAttribute && x.getAttribute('data-f') === 'tpms'; });
+    if (b) featLong = setTimeout(function () { featLongDone = true; tires(true); }, 700);
+  });
+  on($('feat'), 'touchend', function () { clearTimeout(featLong); });
+  on($('feat'), 'click', function (e) {
+    if (featLongDone) { featLongDone = false; return; }
+    var b = closest(e.target, function (x) { return x.getAttribute && x.getAttribute('data-f'); });
+    if (!b) return;
+    var f = b.getAttribute('data-f');
+    if (f === 'map' || f === 'tv') openScreen(f);
+    else if (f === 'yt') ytSheet();
+    else if (f === 'tpms') tires(false);
+    else if (f === 'trips') tripsSheet();
+  });
+  on($('wx'), 'click', function (e) { e.stopPropagation(); weatherSheet(); });
+
   // ---------- shared with map.js and tv.js ----------
   L.G = G; L.dist = dist; L.bearing = bearing; L.dg = dg; L.toast = toast; L.openSheet = openSheet;
   L.closeSheet = closeSheet; L.esc = esc; L.radioStop = function () { if (R.on) rStop(); }; L.onFix = [];
@@ -601,6 +823,10 @@
 
   // ---------- start ----------
   $('rNext').innerHTML = ICON.next;
+  each(document.querySelectorAll('#feat [data-ic]'), function (el) { el.innerHTML = ICON[el.getAttribute('data-ic')]; });
+  wxShow();
+  setTimeout(function () { weather(false); }, 4000);
+  setInterval(function () { weather(false); }, 10 * 60000);
   $('setBtn').innerHTML = ICON.gear;
   fit();
   applySettings();
