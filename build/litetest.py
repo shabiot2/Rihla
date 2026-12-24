@@ -32,8 +32,12 @@ def check(name, ok, more=''):
 
 
 def shot(name):
-    adb('shell', 'screencap', '-p', '/sdcard/s.png')
-    adb('pull', '/sdcard/s.png', '/tmp/s.png')
+    if os.path.exists('/tmp/s.png'):
+        os.remove('/tmp/s.png')
+    r = adb('shell', 'screencap', '-p', '/data/local/tmp/s.png') + adb('pull', '/data/local/tmp/s.png', '/tmp/s.png')
+    if not os.path.exists('/tmp/s.png'):
+        check('screen shot ' + name, False, r)
+        return 0
     im = Image.open('/tmp/s.png').convert('RGB')
     os.makedirs('/tmp/shots', exist_ok=True)
     im.save('/tmp/shots/%s.png' % name)
