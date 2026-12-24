@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""litetest.py — رحلة لايت on Android 4.4 (an emulator over adb): installs it, starts it, feeds it GPS and looks.
+
+    python3 build/litetest.py rihla-lite.apk        # needs adb and: pip install pillow
+
+Checks: it installs, starts and keeps running, no crash, no page error in the log, the screen is not blank, and it still
+runs after the back key and a restart. With SHOTS=1 the screen shots are printed as base64 JPEG lines.
+"""
+import base64
+import io
+import os
+import re
+import subprocess
+import sys
+import time
+
+from PIL import Image, ImageStat
+
+APP, MAIN = 'com.othio.rihla.lite', 'com.carnav.camry.Main'
+failed = []
+
+
+def adb(*a, timeout=120):
+    r = subprocess.run(['adb', *a], capture_output=True, timeout=timeout)
+    return (r.stdout + r.stderr).decode('utf-8', 'replace').strip()
+
+
+def check(name, ok, more=''):
+    print(('OK   ' if ok else 'FAIL ') + name, str(more)[:400], flush=True)
+    if not ok:
+        failed.append(name)
+
+
+def shot(name):
+    adb('shell', 'screencap', '-p', '/sdcard/s.png')
+    adb('pull', '/sdcard/s.png', '/tmp/s.png')
+    im = Image.open('/tmp/s.png').convert('RGB')
+    os.makedirs('/tmp/shots', exist_ok=True)
+    im.save('/tmp/shots/%s.png' % name)
+    stat = ImageStat.Stat(im.convert('L'))
+    if os.environ.get('SHOTS'):
+        small = im.resize((im.width * 480 // im.height, 480))
+        buf = io.BytesIO()
+        small.save(buf, 'JPEG', quality=72)
+        print('SHOT %s %s' % (name, base64.b64encode(buf.getvalue()).decode()), flush=True)
+    return stat.stddev[0]
+
+
+def running():
+    return APP in adb('shell', 'ps')
+
+
+def fix(lon, lat, knots=0):
+    adb('emu', 'geo', 'fix', '%.6f' % lon, '%.6f' % lat, '10', '8', str(knots))
+
+
+def main():
+    apk = sys.argv[1]
+    adb('wait-for-device')
+    for _ in range(90):
+        if adb('shell', 'getprop', 'sys.boot_completed').strip() == '1':
+            break
+        time.sleep(2)
+    print(adb('shell', 'getprop', 'ro.build.version.release'), adb('shell', 'wm', 'size'), adb('shell', 'wm', 'density'))
+    adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
+    adb('shell', 'input', 'keyevent', '82')
+    adb('logcat', '-c')
+    out = adb('install', '-r', apk, timeout=300)
+    check('installs on Android ' + adb('shell', 'getprop', 'ro.build.version.release'), 'Success' in out, out[-300:])
+    adb('shell', 'am', 'start', '-n', APP + '/' + MAIN)
+    time.sleep(12)
+    check('starts and keeps running', running())
+    fix(50.1090, 26.4420)
+    time.sleep(3)
+    # a short drive north-west at about 90 km/h (49 knots)
+    for i in range(1, 9):
+        fix(50.1090 - 0.00018 * i, 26.4420 + 0.00018 * i, 49)
+        time.sleep(1)
+    sd = shot('lite_drive')
+    check('the screen is drawn (not blank)', sd > 12, 'stddev %.1f' % sd)
+    adb('shell', 'input', 'keyevent', '4')
+    time.sleep(2)
+    check('back key sends it to the background, still running', running())
+    adb('shell', 'am', 'start', '-n', APP + '/' + MAIN)
+    time.sleep(4)
+    shot('lite_back')
+    adb('shell', 'am', 'force-stop', APP)
+    adb('shell', 'am', 'start', '-n', APP + '/' + MAIN)
+    time.sleep(10)
+    check('starts again after being stopped', running())
+    shot('lite_restart')
+    log = adb('logcat', '-d', timeout=60)
+    crash = [l for l in log.splitlines() if 'FATAL EXCEPTION' in l or ('AndroidRuntime' in l and ' E ' in l)]
+    check('no crash in the log', not crash, crash[:6])
+    js = [l for l in log.splitlines() if re.search(r'Uncaught|CONSOLE.*(Error|error)', l)]
+    check('no page error in the log', not js, js[:6])
+    vfy = [l for l in log.splitlines() if 'VFY' in l and 'carnav' in l]
+    print('verifier notes (expected for calls newer than 4.4, guarded in the code):', len(vfy))
+    for l in vfy[:12]:
+        print('   ', l[-160:])
+    for l in log.splitlines():
+        if 'chromium' in l.lower() and 'CONSOLE' in l:
+            print('   console:', l[-200:])
+    if failed:
+        raise SystemExit('failed: ' + ', '.join(failed))
+    print('all good')
+
+
+if __name__ == '__main__':
+    main()

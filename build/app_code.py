@@ -72,7 +72,11 @@ def build_classes():
         invoke-virtual {v1, v2}, Landroid/webkit/WebSettings;->setAllowUniversalAccessFromFileURLs(Z)V
         const/4 v3, 0
         invoke-virtual {v1, v3}, Landroid/webkit/WebSettings;->setMediaPlaybackRequiresUserGesture(Z)V
+        sget v4, Landroid/os/Build$VERSION;->SDK_INT:I
+        const/16 v2, 21
+        if-lt v4, v2, :mix21
         invoke-virtual {v1, v3}, Landroid/webkit/WebSettings;->setMixedContentMode(I)V
+        :mix21
         const/16 v3, 100
         invoke-virtual {v1, v3}, Landroid/webkit/WebSettings;->setTextZoom(I)V
         new-instance v3, Ljava/lang/StringBuilder;
