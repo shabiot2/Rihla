@@ -3,7 +3,7 @@
    The desert map (map.js, loaded when first opened) and the TV (tv.js) hang on the shared object L. */
 (function () {
   'use strict';
-  var VERSION = '1.2.0';
+  var VERSION = '1.2.1';
   function $(id) { return document.getElementById(id); }
   function each(a, f) { for (var i = 0; i < a.length; i++) f(a[i], i); }
   function load(k, d) { try { var v = localStorage.getItem('lite.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -735,7 +735,7 @@
       html += '<p class="note">آخر بحث</p>';
       each(rec, function (q, i) { html += '<div class="row" data-r="' + i + '"><span class="lbl">' + esc(q) + '</span></div>'; });
     }
-    html += '<p class="note">يفتح يوتيوب داخل التطبيق، وترجع بزر الرجوع أو «رجوع إلى رحلة». الصورة تتوقف أثناء القيادة والصوت مستمر.</p>';
+    html += '<p class="note">يفتح يوتيوب داخل التطبيق، وترجع بزر الرجوع أو «رجوع إلى رحلة».</p>';
     function go(q) {
       q = String(q || '').replace(/^\s+|\s+$/g, '');
       if (!q) { toast('اكتب كلمة البحث'); return; }

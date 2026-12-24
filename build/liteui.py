@@ -122,7 +122,7 @@ def main():
         shot(pw, 768, 1024, 'tv_login', (2026, 12, 24, 16, 0), ['key:T', 'click:.tv-tabs [data-tab=sub]'],
              expect="!!document.getElementById('xS')")
         shot(pw, 768, 1024, 'tv_driving', (2026, 12, 24, 16, 0), ['key:T', 'key:P'] + drive,
-             expect="/drive/.test(document.getElementById('tvBox').className)")
+             expect="!/drive/.test(document.getElementById('tvBox').className)")
     if failed:
         raise SystemExit('failed: ' + ', '.join(failed))
 

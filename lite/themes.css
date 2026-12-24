@@ -66,7 +66,6 @@ html.th-sand .pill.on { background: #E8B460; color: #15100A; }
 html.th-sand .quick button, html.th-sand .acts button { background: #271E14; }
 html.th-sand .field { background: #271E14; color: #F4ECDF; border: 1px solid #3D3022; }
 html.th-sand .tv-msg { color: #B6A68C; }
-html.th-sand #tvDrive { background: #000; color: #F4ECDF; }
 html.th-sand .mini-b { border: 1px solid rgba(244,236,223,.35); }
 html.th-sand .tv-tabs { border-bottom: 1px solid #2B2117; }
 html.th-sand .tv-tabs button { color: #B6A68C; }
@@ -146,7 +145,6 @@ html.th-sea .pill.on { background: #3FD0C9; color: #061219; }
 html.th-sea .quick button, html.th-sea .acts button { background: #0F2331; }
 html.th-sea .field { background: #0F2331; color: #E6F3F7; border: 1px solid #1E3D52; }
 html.th-sea .tv-msg { color: #8EB2C2; }
-html.th-sea #tvDrive { background: #000; color: #E6F3F7; }
 html.th-sea .mini-b { border: 1px solid rgba(230,243,247,.35); }
 html.th-sea .tv-tabs { border-bottom: 1px solid #132A3B; }
 html.th-sea .tv-tabs button { color: #8EB2C2; }
@@ -226,7 +224,6 @@ html.th-palm .pill.on { background: #D9B44A; color: #08130E; }
 html.th-palm .quick button, html.th-palm .acts button { background: #11261A; }
 html.th-palm .field { background: #11261A; color: #EAF3EC; border: 1px solid #214030; }
 html.th-palm .tv-msg { color: #97B19F; }
-html.th-palm #tvDrive { background: #000; color: #EAF3EC; }
 html.th-palm .mini-b { border: 1px solid rgba(234,243,236,.35); }
 html.th-palm .tv-tabs { border-bottom: 1px solid #152D20; }
 html.th-palm .tv-tabs button { color: #97B19F; }
@@ -306,7 +303,6 @@ html.th-day .pill.on { background: #B86E00; color: #EEF1F4; }
 html.th-day .quick button, html.th-day .acts button { background: #FFFFFF; }
 html.th-day .field { background: #FFFFFF; color: #101820; border: 1px solid #C3CCD6; }
 html.th-day .tv-msg { color: #4F5D6E; }
-html.th-day #tvDrive { background: #000; color: #101820; }
 html.th-day .mini-b { border: 1px solid rgba(16,24,32,.35); }
 html.th-day .tv-tabs { border-bottom: 1px solid #DCE2E9; }
 html.th-day .tv-tabs button { color: #4F5D6E; }
