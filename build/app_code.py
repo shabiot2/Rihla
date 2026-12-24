@@ -43,7 +43,7 @@ WEB_GUARD = _ascii_js(
     "c.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;background:#000;color:#eee;"
     "font:22px sans-serif;text-align:center;padding-top:38%;display:none';"
     "c.textContent='الصورة تتوقف أثناء القيادة، والصوت مستمر';"
-    "b.style.cssText='position:fixed;left:10px;bottom:10px;z-index:2147483646;background:rgba(0,0,0,.78);color:#fff;"
+    "b.style.cssText='position:fixed;left:10px;bottom:72px;z-index:2147483646;background:rgba(0,0,0,.78);color:#fff;"
     "font:bold 18px sans-serif;padding:12px 20px;border-radius:26px';"
     "b.textContent='رجوع إلى رحلة';b.onclick=function(){prompt('web','app');};"
     "d.documentElement.appendChild(c);d.documentElement.appendChild(b);"
