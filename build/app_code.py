@@ -31,6 +31,27 @@ S_EQ = 'invoke-virtual {%s, %s}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 APPEND_S = 'invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;'
 
 
+def _ascii_js(t):
+    # the dex strings are ASCII: Arabic goes in as JavaScript \\u escapes
+    return ''.join(c if ord(c) < 128 else '\\u%04x' % ord(c) for c in t)
+
+
+# run on every web page the app opens (YouTube…): black while the car moves (from 10 km/h, back under 5; the sound goes
+# on) and a button back to the app. Single quotes only: it sits in a const-string.
+WEB_GUARD = _ascii_js(
+    "(function(){if(window.__og)return;window.__og=1;var d=document,c=d.createElement('div'),b=d.createElement('div'),on=false;"
+    "c.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;background:#000;color:#eee;"
+    "font:22px sans-serif;text-align:center;padding-top:38%;display:none';"
+    "c.textContent='الصورة تتوقف أثناء القيادة، والصوت مستمر';"
+    "b.style.cssText='position:fixed;left:10px;bottom:10px;z-index:2147483646;background:rgba(0,0,0,.78);color:#fff;"
+    "font:bold 18px sans-serif;padding:12px 20px;border-radius:26px';"
+    "b.textContent='رجوع إلى رحلة';b.onclick=function(){prompt('web','app');};"
+    "d.documentElement.appendChild(c);d.documentElement.appendChild(b);"
+    "window.onNativeLoc=function(a,o,s,h){var k=h?s*3.6:0;if(!on&&k>10)on=true;else if(on&&k<5)on=false;"
+    "c.style.display=on?'block':'none';};})()")
+assert '"' not in WEB_GUARD
+
+
 def build_classes():
     main = ClassDef(MAIN, ACT, ['Landroid/location/LocationListener;',
                                 'Landroid/speech/tts/TextToSpeech$OnInitListener;'])
@@ -150,10 +171,46 @@ def build_classes():
         return-void
     ''')
 
-    main.method('onBackPressed', [], 'V', 2, '''
+    # on a web page (YouTube…) the back key comes straight back to the app; on the app's own page it is the page's
+    main.method('onBackPressed', [], 'V', 4, '''
+        iget-object v0, p0, Lcom/carnav/camry/Main;->wv:Landroid/webkit/WebView;
+        invoke-virtual {v0}, Landroid/webkit/WebView;->getUrl()Ljava/lang/String;
+        move-result-object v1
+        if-eqz v1, :page
+        const-string v2, "file:"
+        invoke-virtual {v1, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+        move-result v2
+        if-nez v2, :page
+        const-string v2, "file:///android_asset/index.html"
+        invoke-virtual {v0, v2}, Landroid/webkit/WebView;->loadUrl(Ljava/lang/String;)V
+        return-void
+        :page
         const-string v0, "window.onBackKey&&onBackKey()"
         invoke-virtual {p0, v0}, Lcom/carnav/camry/Main;->js(Ljava/lang/String;)V
         return-void
+    ''')
+
+    # "app": back to the app's page; any other address: open it in the app itself, introduced by a Referer (the YouTube
+    # player wants one), e.g. YouTube
+    main.method('web', [STR], STR, 6, '''
+        iget-object v1, p0, Lcom/carnav/camry/Main;->wv:Landroid/webkit/WebView;
+        const-string v0, "app"
+        invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+        move-result v0
+        if-eqz v0, :out
+        const-string v0, "file:///android_asset/index.html"
+        invoke-virtual {v1, v0}, Landroid/webkit/WebView;->loadUrl(Ljava/lang/String;)V
+        const-string v0, "1"
+        return-object v0
+        :out
+        new-instance v0, Ljava/util/HashMap;
+        invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
+        const-string v2, "Referer"
+        const-string v3, "https://com.othio.rihla.lite/"
+        invoke-virtual {v0, v2, v3}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+        invoke-virtual {v1, p1, v0}, Landroid/webkit/WebView;->loadUrl(Ljava/lang/String;Ljava/util/Map;)V
+        const-string v0, "1"
+        return-object v0
     ''')
 
     main.method('onRequestPermissionsResult', ['I', '[Ljava/lang/String;', '[I'], 'V', 5, '''
@@ -325,7 +382,7 @@ def build_classes():
             ('wifi', True), ('bt', True), ('tts', True), ('vol', True), ('key', True), ('full', True),
             ('home', True), ('temp', True), ('sys', True), ('net', True), ('cache', True),
             ('radios', False), ('start', True), ('ls', True), ('perm', True), ('probe', True),
-            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True), ('del', True), ('video', True)]
+            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True), ('del', True), ('video', True), ('web', True)]
     h = ['const-string v0, "ping"', S_EQ % ('v0', 'p1'), 'move-result v1', 'if-eqz v1, :c0',
          'const-string v0, "pong"', 'return-object v0']
     for k, (c, has_arg) in enumerate(cmds):
@@ -2044,6 +2101,19 @@ def build_classes():
         iput-object p1, p0, Lcom/carnav/camry/Web;->dir:Ljava/io/File;
         return-void
     ''')
+    web.method('onPageFinished', ['Landroid/webkit/WebView;', STR], 'V', 5, '''
+        if-eqz p2, :done
+        const-string v0, "file:"
+        invoke-virtual {p2, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+        move-result v0
+        if-nez v0, :done
+        const-string v0, "%s"
+        const/4 v1, 0
+        invoke-virtual {p1, v0, v1}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+        :done
+        return-void
+    ''' % WEB_GUARD)
+
     web.method('shouldInterceptRequest', ['Landroid/webkit/WebView;', 'Landroid/webkit/WebResourceRequest;'],
                'Landroid/webkit/WebResourceResponse;', 11, '''
         :try_start

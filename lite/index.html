@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>رحلة لايت</title>
 <link rel="stylesheet" href="lite.css">
+<link rel="stylesheet" href="themes.css">
 </head>
 <body>
 <div id="app">
   <header id="top">
     <div id="dates"><b id="day"></b><span id="hijri"></span><span id="greg"></span></div>
+    <span id="wx"></span>
     <div id="where"><span id="city">—</span><i id="gps" class="gps"></i></div>
     <button id="setBtn" class="mini" aria-label="الإعدادات"></button>
   </header>
@@ -42,6 +44,14 @@
     </div>
     <div id="road"><div id="roadDone"></div><div id="roadLine"></div><i id="now"></i><ol id="miles"></ol></div>
   </section>
+
+  <nav id="feat">
+    <button data-f="map"><i data-ic="map"></i><span>خريطة البر</span></button>
+    <button data-f="tv"><i data-ic="tv"></i><span>التلفزيون</span></button>
+    <button data-f="yt"><i data-ic="yt"></i><span>يوتيوب</span></button>
+    <button data-f="tpms"><i data-ic="tire"></i><span>الكفرات</span></button>
+    <button data-f="trips"><i data-ic="tent"></i><span>مقترحات البر</span></button>
+  </nav>
 
   <footer id="dock">
     <div id="radio">

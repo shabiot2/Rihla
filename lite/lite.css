@@ -18,12 +18,15 @@ em { font-style: normal; font-size: 2.3rem; font-weight: 400; color: #8D9AAB; }
   display: -webkit-box; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
 
 /* ---- date line ---- */
-#top { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
+#top { position: relative; z-index: 2; display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
   -webkit-justify-content: space-between; justify-content: space-between; font-size: 2.5rem; color: #8D9AAB; }
 #dates b { color: #EEF2F6; margin-left: 1.4rem; }
 #dates span { margin-left: 1.4rem; }
 #greg { color: #5D6979; }
-#where { white-space: nowrap; margin-right: auto; }
+#wx { margin-right: auto; white-space: nowrap; color: #EEF2F6; }
+#wx b { font-weight: 600; }
+#wx.old { color: #5D6979; }
+#where { white-space: nowrap; margin-right: 2.4rem; }
 #city.tgt { color: #F4B23E; font-weight: 600; }
 .mini { width: 4.6rem; height: 4.6rem; margin-right: 2rem; color: #8D9AAB; vertical-align: middle; }
 .mini svg { width: 100%; height: 100%; fill: currentColor; display: block; }
@@ -102,9 +105,25 @@ em { font-style: normal; font-size: 2.3rem; font-weight: 400; color: #8D9AAB; }
 #miles .next .n, #miles .next .v { color: #F4B23E; }
 #miles .next:before { background: #F4B23E; width: 4px; margin-left: -2px; }
 
+/* ---- the feature row ---- */
+#feat { -webkit-flex: none; flex: none; display: -webkit-flex; display: flex; margin: 1.4rem -0.7rem 0; }
+#feat button { -webkit-flex: 1; flex: 1; margin: 0 .7rem; height: 11rem; border-radius: 2.4rem; background: #16202B; text-align: center; }
+#feat i { display: block; width: 4.8rem; height: 4.8rem; margin: 1.5rem auto .5rem; color: #F4B23E; }
+#feat i svg { width: 100%; height: 100%; fill: currentColor; display: block; }
+#feat span { display: block; font-size: 2.3rem; white-space: nowrap; }
+
+/* ---- weather and suggestions sheets ---- */
+.wxnow { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 3rem 0 1rem; }
+.wxnow b { font-size: 12rem; font-weight: 300; line-height: 1; margin-left: 3rem; }
+.wxnow span { font-size: 4rem; }
+.wxnow small { display: block; font-size: 2.6rem; }
+.verdict { color: #F4B23E; font-size: 3rem; padding: 2rem 0; font-weight: 600; }
+.sub { font-size: 3rem; font-weight: 600; padding-top: 2rem; }
+.tips { margin: 0; padding: 0 3rem 0 0; font-size: 2.8rem; line-height: 1.7; color: #8D9AAB; }
+
 /* ---- dock ---- */
 #dock { -webkit-flex: none; flex: none; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
-  border-top: 1px solid #18222E; padding-top: 2rem; margin-top: 1rem; }
+  padding-top: 1.6rem; }
 .round { width: 10rem; height: 10rem; border-radius: 50%; background: #16202B; display: block; -webkit-flex: none; flex: none; }
 .round.small { width: 8rem; height: 8rem; }
 .round svg { display: block; width: 44%; height: 44%; margin: 0 auto; fill: currentColor; }

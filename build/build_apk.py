@@ -46,7 +46,7 @@ LITE = '--lite' in sys.argv
 if LITE:
     APP_ID = app_code.APP_ID = 'com.othio.rihla.lite'
     WEB, APP_NAME, MIN_SDK, APK_NAME = os.path.join(ROOT, 'lite'), 'رحلة لايت', 19, 'RihlaLite.apk'
-    VERSION_CODE, VERSION_NAME = 2, '1.1.0'
+    VERSION_CODE, VERSION_NAME = 3, '1.2.0'
 ICON_DENSITIES = [('mdpi', 160), ('hdpi', 240), ('xhdpi', 320), ('xxhdpi', 480), ('xxxhdpi', 640)]
 ICON_KEYS = ['icon', 'icon_bg', 'icon_fg']      # ids 0x7F010000.. in this order
 ICON_REF, ICON_BG_REF, ICON_FG_REF = 0x7F010000, 0x7F010001, 0x7F010002
@@ -285,6 +285,9 @@ def v2_sign(apk):
 
 # ---------------------------------------------------------------- main
 def main():
+    if LITE:                      # the themes are made from lite.css: always fresh in the build
+        import lite_themes
+        lite_themes.main()
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(TMP, exist_ok=True)
     log('[1/5] classes.dex')

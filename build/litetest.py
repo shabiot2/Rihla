@@ -119,10 +119,19 @@ def main():
     shot('lite_tv')
     adb('shell', 'input', 'keyevent', '4')
     time.sleep(2)
+    # YouTube inside the app (U opens its mobile site), then the back key must bring the app back
+    adb('shell', 'input', 'keyevent', '49')
+    time.sleep(30)
+    check('YouTube opens inside the app', running())
+    shot('lite_youtube')
+    adb('shell', 'input', 'keyevent', '4')
+    time.sleep(8)
+    check('the back key comes back from YouTube to the app', running())
+    shot('lite_after_youtube')
     log = adb('logcat', '-d', timeout=60)
     crash = [l for l in log.splitlines() if 'FATAL EXCEPTION' in l or ('AndroidRuntime' in l and ' E ' in l)]
     check('no crash in the log', not crash, crash[:6])
-    js = [l for l in log.splitlines() if re.search(r'Uncaught|CONSOLE.*(Error|error)', l)]
+    js = [l for l in log.splitlines() if re.search(r'Uncaught|CONSOLE.*(Error|error)', l) and 'android_asset' in l]
     check('no page error in the log', not js, js[:6])
     vfy = [l for l in log.splitlines() if 'VFY' in l and 'carnav' in l]
     print('verifier notes (expected for calls newer than 4.4, guarded in the code):', len(vfy))
