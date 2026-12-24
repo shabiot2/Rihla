@@ -1,15 +1,16 @@
 /* رحلة لايت — one ES5 file for the WebView of Android 4.4 (no Promise, fetch, arrow functions or let).
-   Clock and dates, Umm al-Qura prayer times on a road, GPS speed and the trip, Qibla, Quran radio, apps. */
+   Clock and dates, Umm al-Qura prayer times on a road, GPS speed and the trip, Qibla, Quran radio, apps.
+   The desert map (map.js, loaded when first opened) and the TV (tv.js) hang on the shared object L. */
 (function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   function $(id) { return document.getElementById(id); }
   function each(a, f) { for (var i = 0; i < a.length; i++) f(a[i], i); }
   function load(k, d) { try { var v = localStorage.getItem('lite.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem('lite.' + k, JSON.stringify(v)); } catch (e) { /* full */ } }
   function on(el, ev, f) { el.addEventListener(ev, f, false); }
 
-  var DEF = { limit: 120, beep: 1, adhan: 1, voice: 1, h12: 1, ar: 0, full: 0, gap: 0, hadj: 0 };
+  var DEF = { limit: 120, beep: 1, adhan: 1, voice: 1, h12: 1, ar: 0, full: 0, gap: 0, hadj: 0, rec: 1 };
   var S = load('set', {}), k;
   for (k in DEF) if (!(k in S)) S[k] = DEF[k];
 
@@ -19,6 +20,12 @@
     try { return window.prompt(c, a == null ? '' : String(a)); } catch (e) { return null; }
   } };
   N.has = /CamryNav/.test(navigator.userAgent) && N.call('ping') === 'pong';
+  var L = window.L = { $: $, each: each, load: load, save: save, on: on, N: N, S: S };
+  L.script = function (src, done) {
+    var el = document.createElement('script');
+    el.src = src; el.onload = function () { done(); }; el.onerror = function () { done(true); };
+    document.body.appendChild(el);
+  };
 
   // ---------- size: 1rem ≈ 1/100 of the width, smaller when the screen is short, so everything fits ----------
   function fit() {
@@ -136,7 +143,7 @@
     $('day').textContent = DAYS[now.getDay()];
     $('hijri').textContent = dg(h.d) + ' ' + HM[h.m - 1] + ' ' + dg(h.y) + ' هـ';
     $('greg').textContent = dg(now.getDate()) + ' ' + GM[now.getMonth()] + ' ' + dg(now.getFullYear());
-    $('city').textContent = cityName();
+    where();
     each(P.t, function (t, i) {
       html += '<li><span class="n">' + pname(i, now) + '</span><span class="v" dir="ltr">' + hm(new Date(t)) + '</span></li>';
     });
@@ -273,8 +280,36 @@
       recalc(new Date());
       tickPrayer(new Date());
     }
+    if (S.rec) trackAdd(f);
     qiblaShow();
     gpsState();
+    if (L.onFix) each(L.onFix, function (h) { h(f); });
+  }
+  // the desert track: a point every 12 m or more while moving, kept on the device (the last 20,000)
+  var TR = L.track = load('track', []), trSaved = 0;
+  function trackAdd(f) {
+    if (f.acc > 50) return;
+    var last = TR[TR.length - 1];
+    if (last) {
+      var d = dist(last[0] / 1e5, last[1] / 1e5, f.lat, f.lon);
+      if (d < 12 || (f.spd < 3 && d < 40)) return;
+    }
+    TR.push([Math.round(f.lat * 1e5), Math.round(f.lon * 1e5), Math.round(f.t / 1000)]);
+    if (TR.length > 20000) TR.splice(0, TR.length - 20000);
+    if (f.t - trSaved > 20000) { trSaved = f.t; save('track', TR); }
+  }
+  L.trackClear = function () { TR.length = 0; save('track', TR); };
+  L.trackSave = function () { save('track', TR); };
+  // a place to go back to (the camp, the car…): shown on the map and, with its distance, on the home screen
+  L.target = load('tg', null);
+  L.setTarget = function (t) { L.target = t; save('tg', t); where(); };
+  function where() {
+    var el = $('city'), t = L.target, f = G.last;
+    if (t && f) {
+      var m = dist(f.lat, f.lon, t.lat, t.lon);
+      el.textContent = t.n + ' ' + dg(m < 1000 ? Math.round(m) + ' م' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' كم');
+      el.className = 'tgt';
+    } else { el.textContent = cityName(); el.className = ''; }
   }
   // Qibla: against the way the car is heading while it moves, else against north («ش» on top)
   function qiblaShow() {
@@ -286,6 +321,7 @@
   function gpsState() {
     var f = G.last, age = f ? Date.now() - f.t : 1e9, el = $('gps');
     el.className = 'gps' + (age < 5000 ? (f.acc <= 30 ? ' ok' : ' weak') : '');
+    where();
     if (age > 8000 && $('spd').textContent !== dg(0)) speedShow(0);
   }
   window.onNativeLoc = function (lat, lon, spd, hasSpd, brg, hasBrg, acc) {
@@ -356,13 +392,16 @@
     if (r && r !== 'ERR' && r.length > 50) { icons[p] = 'data:image/png;base64,' + r; return icons[p]; }
     return '';
   }
+  var MAXAPPS = 2;
+  if (favs.length > MAXAPPS) favs = favs.slice(0, MAXAPPS);
   function dockApps() {
-    var el = $('apps'), html = '';
+    var el = $('apps'), html = '<button class="app own" data-own="map" aria-label="خريطة البر">' + ICON.map + '</button>' +
+      '<button class="app own" data-own="tv" aria-label="التلفزيون">' + ICON.tv + '</button>';
     each(favs, function (a, i) {
       var src = icons[a.p] || '';
       html += '<button class="app" data-i="' + i + '">' + (src ? '<img src="' + src + '" alt="">' : '<b>' + a.l.charAt(0) + '</b>') + '</button>';
     });
-    if (favs.length < 4) html += '<button class="app add" data-add="1" aria-label="أضف تطبيق">+</button>';
+    if (favs.length < MAXAPPS) html += '<button class="app add" data-add="1" aria-label="أضف تطبيق">+</button>';
     el.innerHTML = html;
   }
   function launch(a) {
@@ -375,7 +414,7 @@
     var seen = {}, apps = [];
     each(list, function (a) { if (a.p && !seen[a.p] && a.p.indexOf('com.othio.rihla') !== 0) { seen[a.p] = 1; apps.push({ p: a.p, l: String(a.l || a.p) }); } });
     apps.sort(function (a, b) { return a.l < b.l ? -1 : a.l > b.l ? 1 : 0; });
-    var html = apps.length ? '<p class="note">اختر حتى أربعة تطبيقات تظهر أسفل الشاشة.</p>' : '<p class="note">تظهر هنا تطبيقات الشاشة.</p>';
+    var html = apps.length ? '<p class="note">اختر تطبيقين يظهرون أسفل الشاشة.</p>' : '<p class="note">تظهر هنا تطبيقات الشاشة.</p>';
     each(apps, function (a, i) {
       var fav = isFav(a.p) >= 0;
       html += '<div class="row' + (fav ? ' on' : '') + '" data-i="' + i + '"><span class="ph" id="ic' + i + '"></span><span class="lbl">' +
@@ -384,7 +423,7 @@
     openSheet('التطبيقات', html, function (b) {
       var a = apps[+b.getAttribute('data-i')], j = isFav(a.p);
       if (j >= 0) favs.splice(j, 1);
-      else if (favs.length >= 4) { toast('الشريط فيه أربعة تطبيقات. شيل واحد أول'); return; }
+      else if (favs.length >= MAXAPPS) { toast('الشريط فيه تطبيقين. شيل واحد أول'); return; }
       else { favs.push(a); icon(a.p); save('icons', icons); }
       save('apps', favs);
       b.className = 'row' + (j >= 0 ? '' : ' on');
@@ -430,6 +469,7 @@
     ['h12', 'الساعة', [[1, '12 ساعة'], [0, '24 ساعة']]],
     ['ar', 'الأرقام', [[0, '123'], [1, '١٢٣']]],
     ['hadj', 'تعديل التاريخ الهجري', [[-1, 'يوم قبل'], [0, 'أم القرى'], [1, 'يوم بعد']]],
+    ['rec', 'تسجيل مسار البر', [[1, 'تشغيل'], [0, 'إيقاف']]],
     ['full', 'ملء الشاشة', [[0, 'إيقاف'], [1, 'تشغيل']]],
     ['gap', 'مسافة فوق شريط المكيف', [[0, 'بدون'], [1, 'صغيرة'], [2, 'كبيرة']]]
   ];
@@ -475,6 +515,8 @@
     play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>',
     pause: '<svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',
     next: '<svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM16 5h3v14h-3z"/></svg>',
+    map: '<svg viewBox="0 0 24 24"><path d="M9 3.5 3 6v14.5l6-2.5 6 2.5 6-2.5V3.5L15 6zm0 2.2 6 2.5v11.1l-6-2.5z"/></svg>',
+    tv: '<svg viewBox="0 0 24 24"><path d="M8.3 2.6 12 6l3.7-3.4 1 1L14 6h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6L7.3 3.6zM4 8v10h16V8z"/></svg>',
     gear: '<svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>'
   };
 
@@ -483,7 +525,7 @@
   var longT = 0, longDone = false;
   on($('apps'), 'touchstart', function (e) {
     longDone = false;
-    var b = closest(e.target, function (x) { return x.className && String(x.className).indexOf('app') === 0; });
+    var b = closest(e.target, function (x) { return x.className && String(x.className).indexOf('app') === 0 && !x.getAttribute('data-own'); });
     if (!b) return;
     longT = setTimeout(function () { longDone = true; appSheet(); }, 650);
   });
@@ -491,9 +533,10 @@
   on($('apps'), 'touchmove', function () { clearTimeout(longT); });
   on($('apps'), 'click', function (e) {
     if (longDone) { longDone = false; return; }
-    var b = closest(e.target, function (x) { return x.getAttribute && (x.getAttribute('data-i') || x.getAttribute('data-add')); });
+    var b = closest(e.target, function (x) { return x.getAttribute && (x.getAttribute('data-i') || x.getAttribute('data-add') || x.getAttribute('data-own')); });
     if (!b) return;
-    if (b.getAttribute('data-add')) appSheet(); else launch(favs[+b.getAttribute('data-i')]);
+    if (b.getAttribute('data-own')) openScreen(b.getAttribute('data-own'));
+    else if (b.getAttribute('data-add')) appSheet(); else launch(favs[+b.getAttribute('data-i')]);
   });
   on($('shBody'), 'click', function (e) {
     var b = closest(e.target, function (x) { return x.tagName === 'BUTTON' || / row/.test(' ' + x.className); });
@@ -510,10 +553,50 @@
   window.onBackKey = function () {
     if (!$('alert').hidden) { closeAlert(); return; }
     if (!$('sheet').hidden) { closeSheet(); return; }
+    if (scr) { if (scr === 'tv' && L.tv && L.tv.back()) return; closeScreen(); return; }
     N.call('home');
   };
+  // keys (a keyboard on the unit, and the tests): M map, T TV, P play the first channel, Esc back
+  on(document, 'keydown', function (e) {
+    var k = e.keyCode, t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'SELECT') return;
+    if (k === 77) openScreen('map');
+    else if (k === 84) openScreen('tv');
+    else if (k === 80 && scr === 'tv' && L.tv) L.tv.playFirst();
+    else if (k === 27) window.onBackKey();
+  });
+
+  // ---------- the desert map and the TV: full screens over the home screen ----------
+  var scr = '';
+  function openScreen(name) {
+    if (scr === name) return;
+    if (scr) closeScreen();
+    scr = name;
+    $(name + 'Scr').hidden = false;
+    if (name === 'tv') { L.tv.open(); return; }
+    if (L.map) { L.map.open(); return; }
+    $('mLoad').hidden = false;
+    L.script('js/ksamap.js', function (err) {
+      if (err) { toast('ما انفتحت الخريطة'); return; }
+      L.script('js/map.js', function () { if (L.map && scr === 'map') L.map.open(); });
+    });
+  }
+  function closeScreen() {
+    if (!scr) return;
+    if (scr === 'tv') L.tv.close(); else if (L.map) L.map.close();
+    $(scr + 'Scr').hidden = true;
+    scr = '';
+    lastMin = -1;
+  }
+  each(document.querySelectorAll('[data-close]'), function (b) { on(b, 'click', closeScreen); });
+  on($('where'), 'click', function (e) { if (e.target.id !== 'setBtn') openScreen('map'); });
   window.onAppResume = function () { if (N.has && S.full) N.call('full', '1'); lastMin = -1; };
   window.onerror = function (m, src, line) { if (/[?&]debug/.test(location.search)) toast(m + ' @' + line); };
+
+  // ---------- shared with map.js and tv.js ----------
+  L.G = G; L.dist = dist; L.bearing = bearing; L.dg = dg; L.toast = toast; L.openSheet = openSheet;
+  L.closeSheet = closeSheet; L.esc = esc; L.radioStop = function () { if (R.on) rStop(); }; L.onFix = [];
+  L.home = function () { return { lat: loc.lat, lon: loc.lon }; };
 
   // ---------- start ----------
   $('rNext').innerHTML = ICON.next;

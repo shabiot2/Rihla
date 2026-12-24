@@ -11,6 +11,7 @@
   <header id="top">
     <div id="dates"><b id="day"></b><span id="hijri"></span><span id="greg"></span></div>
     <div id="where"><span id="city">—</span><i id="gps" class="gps"></i></div>
+    <button id="setBtn" class="mini" aria-label="الإعدادات"></button>
   </header>
 
   <section id="clock"><span id="hm" dir="ltr"></span><span id="ampm"></span></section>
@@ -49,9 +50,43 @@
       <button id="rNext" class="round small" aria-label="التالية"></button>
     </div>
     <div id="apps"></div>
-    <button id="setBtn" class="round small" aria-label="الإعدادات"></button>
   </footer>
 </div>
+
+<section id="mapScr" class="screen" hidden>
+  <div class="sh-head"><b>خريطة البر</b><span id="mTarget" class="m-target"></span><button class="ghost" data-close="1">رجوع</button></div>
+  <div id="mapBox">
+    <canvas id="mapCv"></canvas>
+    <div id="mLoad" class="m-load">جاري تجهيز الخريطة…</div>
+    <div class="m-side">
+      <button class="round small" id="mIn" aria-label="تكبير">+</button>
+      <button class="round small" id="mOut" aria-label="تصغير">−</button>
+      <button class="round small" id="mNorth" aria-label="اتجاه الخريطة"><svg viewBox="0 0 24 24"><path class="nn" d="M12 2 16 12H8z"/><path d="M12 22 8 12h8z" opacity=".45"/></svg></button>
+      <button class="round small" id="mMe" aria-label="موقعي"><svg viewBox="0 0 24 24"><path d="M11 1h2v3.1A8 8 0 0 1 19.9 11H23v2h-3.1A8 8 0 0 1 13 19.9V23h-2v-3.1A8 8 0 0 1 4.1 13H1v-2h3.1A8 8 0 0 1 11 4.1zm1 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg></button>
+    </div>
+    <div id="mScale" class="m-scale"><span></span><i></i></div>
+  </div>
+  <div class="m-info"><span id="mPos" dir="ltr">—</span><span id="mAlt"></span><span id="mTrk"></span></div>
+  <div class="m-act">
+    <button class="pill" id="mMark">علّم هنا</button>
+    <button class="pill" id="mPts">النقاط</button>
+    <button class="pill" id="mBack">طريق الرجعة</button>
+    <button class="pill" id="mClear">مسح المسار</button>
+  </div>
+</section>
+
+<section id="tvScr" class="screen" hidden>
+  <div class="sh-head"><b>التلفزيون</b><button class="ghost" data-close="1">رجوع</button></div>
+  <div id="tvBox">
+    <video id="tvV" preload="none"></video>
+    <div id="tvMsg" class="tv-msg">اختر قناة من القائمة</div>
+    <div id="tvDrive" class="tv-msg">الصورة تتوقف أثناء القيادة، والصوت مستمر</div>
+    <div class="tv-bar"><b id="tvName"></b><button class="mini-b" id="tvFull">ملء الشاشة</button><button class="mini-b" id="tvExt">مشغّل آخر</button><button class="mini-b" id="tvStop">إيقاف</button></div>
+  </div>
+  <div class="tv-tabs"><button data-tab="free" class="on">المجانية</button><button data-tab="sub">اشتراكي</button><button data-tab="fav">المفضلة</button></div>
+  <div class="tv-tools"><select id="tvGrp"></select><input id="tvQ" type="text" placeholder="بحث عن قناة"></div>
+  <div id="tvList" class="sh-body"></div>
+</section>
 
 <div id="sheet" class="sheet" hidden>
   <div class="sh-head"><b id="shTitle"></b><button id="shClose" class="ghost">إغلاق</button></div>
@@ -63,5 +98,6 @@
 
 <script src="js/cities.js"></script>
 <script src="js/lite.js"></script>
+<script src="js/tv.js"></script>
 </body>
 </html>
