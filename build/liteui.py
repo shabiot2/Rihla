@@ -36,7 +36,7 @@ FIX = 'onNativeLoc(%f, %f, %f, true, %f, true, %f, Date.now(), 12)'
 failed = []
 
 
-def shot(pw, w, h, name, clock, steps=(), store=None):
+def shot(pw, w, h, name, clock, steps=(), store=None, expect=None):
     b = pw.chromium.launch()
     ctx = b.new_context(viewport={'width': w, 'height': h}, user_agent=UA, timezone_id='Asia/Riyadh', locale='ar-SA')
     page = ctx.new_page()
@@ -67,6 +67,8 @@ def shot(pw, w, h, name, clock, steps=(), store=None):
     })()''')
     os.makedirs(OUT, exist_ok=True)
     page.screenshot(path=os.path.join(OUT, name + '.png'))
+    if expect and not page.evaluate(expect):
+        over.append('expected: ' + expect)
     ok = not errors and not over
     print(('OK   ' if ok else 'FAIL ') + name, errors[:2], over)
     if not ok:
@@ -83,7 +85,8 @@ def main():
         shot(pw, 768, 844, 'portrait_short_over_limit', (2026, 12, 24, 19, 5),
              [FIX % (26.4467, 49.8902, 37.0, 120, 6)], {'set': {'limit': 120}})
         shot(pw, 600, 961, 'nexus7_night', (2026, 12, 25, 2, 40), [], {'set': {'ar': 1, 'h12': 0}})
-        shot(pw, 768, 1024, 'alert_asr', (2026, 12, 24, 14, 34, 40), [60000])
+        shot(pw, 768, 1024, 'alert_asr', (2026, 12, 24, 14, 33, 40), [90000], expect="!document.getElementById('alert').hidden")
+        shot(pw, 768, 1024, 'no_alert_on_start', (2026, 12, 24, 14, 40), [3000], expect="document.getElementById('alert').hidden")
         shot(pw, 768, 1024, 'settings', (2026, 12, 24, 9, 0), ['click:#setBtn'])
         shot(pw, 768, 1024, 'apps', (2026, 12, 24, 9, 0), ['click:.app.add'])
         shot(pw, 768, 1024, 'dock_apps', (2026, 12, 24, 9, 0), [],

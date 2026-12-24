@@ -68,6 +68,7 @@ def main():
     print(adb('shell', 'getprop', 'ro.build.version.release'), adb('shell', 'wm', 'size'), adb('shell', 'wm', 'density'))
     adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
     adb('shell', 'input', 'keyevent', '82')
+    adb('shell', 'setprop', 'persist.sys.timezone', 'Asia/Riyadh')
     adb('logcat', '-c')
     out = adb('install', '-r', apk, timeout=300)
     check('installs on Android ' + adb('shell', 'getprop', 'ro.build.version.release'), 'Success' in out, out[-300:])
@@ -93,6 +94,12 @@ def main():
     time.sleep(10)
     check('starts again after being stopped', running())
     shot('lite_restart')
+    # the screen in the car stands upright: turn the tablet to portrait
+    adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0')
+    adb('shell', 'settings', 'put', 'system', 'user_rotation', '1')
+    time.sleep(5)
+    check('still running upright', running())
+    shot('lite_portrait')
     log = adb('logcat', '-d', timeout=60)
     crash = [l for l in log.splitlines() if 'FATAL EXCEPTION' in l or ('AndroidRuntime' in l and ' E ' in l)]
     check('no crash in the log', not crash, crash[:6])
