@@ -36,19 +36,12 @@ def _ascii_js(t):
     return ''.join(c if ord(c) < 128 else '\\u%04x' % ord(c) for c in t)
 
 
-# run on every web page the app opens (YouTube…): black while the car moves (from 10 km/h, back under 5; the sound goes
-# on) and a button back to the app. Single quotes only: it sits in a const-string.
+# run on every web page the app opens (YouTube…): a button back to the app. Single quotes only: it sits in a const-string.
 WEB_GUARD = _ascii_js(
-    "(function(){if(window.__og)return;window.__og=1;var d=document,c=d.createElement('div'),b=d.createElement('div'),on=false;"
-    "c.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;background:#000;color:#eee;"
-    "font:22px sans-serif;text-align:center;padding-top:38%;display:none';"
-    "c.textContent='الصورة تتوقف أثناء القيادة، والصوت مستمر';"
+    "(function(){if(window.__og)return;window.__og=1;var d=document,b=d.createElement('div');"
     "b.style.cssText='position:fixed;left:10px;bottom:72px;z-index:2147483646;background:rgba(0,0,0,.78);color:#fff;"
     "font:bold 18px sans-serif;padding:12px 20px;border-radius:26px';"
-    "b.textContent='رجوع إلى رحلة';b.onclick=function(){prompt('web','app');};"
-    "d.documentElement.appendChild(c);d.documentElement.appendChild(b);"
-    "window.onNativeLoc=function(a,o,s,h){var k=h?s*3.6:0;if(!on&&k>10)on=true;else if(on&&k<5)on=false;"
-    "c.style.display=on?'block':'none';};})()")
+    "b.textContent='رجوع إلى رحلة';b.onclick=function(){prompt('web','app');};d.documentElement.appendChild(b);})()")
 assert '"' not in WEB_GUARD
 
 

@@ -1,5 +1,5 @@
 /* tv.js — التلفزيون of رحلة لايت: free Saudi channels, more free channels from the iptv-org list, and the owner's own
-   IPTV subscription (Xtream Codes or an M3U link). The picture stops while the car moves; the sound goes on. ES5. */
+   IPTV subscription (Xtream Codes or an M3U link). ES5. */
 (function () {
   'use strict';
   var L = window.L, $ = L.$, each = L.each, on = L.on;
@@ -228,15 +228,6 @@
     var u = cur.u[cur.u.length - 1], r = L.N.call('video', u);
     if (r === '1') { try { v.pause(); } catch (e) { /* */ } } else L.toast('ما فيه مشغل فيديو على الشاشة. ثبّت VLC أو MX Player');
   });
-  // the picture stops while driving (from 10 km/h, back under 5); the sound goes on
-  var driving = false;
-  L.onFix.push(function (f) {
-    var d = driving ? f.spd > 5 : f.spd > 10;
-    if (d === driving) return;
-    driving = d;
-    boxEl.className = boxEl.className.replace(/\s*drive/g, '') + (d ? ' drive' : '');
-  });
-
   // ---------- open / close / back ----------
   TV.open = function () {
     open = true;
