@@ -59,7 +59,7 @@ em { font-style: normal; font-size: 2.3rem; font-weight: 400; color: #8D9AAB; }
 .t b { font-size: 5rem; line-height: 1.15; white-space: nowrap; }
 #tReset { margin-top: 1.6rem; }
 
-.ghost { font-size: 2.5rem; color: #8D9AAB; border: 1px solid #263344; border-radius: 5rem; padding: .9rem 2.6rem; }
+.ghost { white-space: nowrap; font-size: 2.5rem; color: #8D9AAB; border: 1px solid #263344; border-radius: 5rem; padding: .9rem 2.6rem; }
 
 /* ---- prayer: the day as a road, the prayers as milestones ---- */
 #prayer { -webkit-flex: none; flex: none; border-top: 1px solid #18222E; padding-top: 2rem; }

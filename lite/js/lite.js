@@ -118,7 +118,7 @@
   }
 
   // ---------- the day ----------
-  var P = { key: '', t: [], prevIsha: 0, nextFajr: 0, alerted: load('alerted', '') };
+  var P = { key: '', t: [], prevIsha: 0, nextFajr: 0, alerted: load('alerted', ''), seen: Date.now() - 60000 };
   function times(day) {
     var h = hijri(day), base = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
     var hrs = prayerHours(day, loc.lat, loc.lon, h.m === 9), out = [];
@@ -167,12 +167,13 @@
     $('roadDone').style.width = pos.toFixed(2) + '%';
     var lis = $('miles').children;
     for (i = 0; i < lis.length; i++) lis[i].className = (next < 0 || i < next) ? 'past' : (i === next ? 'next' : '');
-    // the call to prayer (not for sunrise): once, within two minutes of its time
+    // the call to prayer (not for sunrise): once, when its time is crossed while the app runs
     for (i = 0; i < 6; i++) {
-      if (i === 1 || t < P.t[i] || t - P.t[i] > 120000) continue;
+      if (i === 1 || P.t[i] > t || P.t[i] <= P.seen) continue;
       var key = now.toDateString() + i;
       if (P.alerted !== key) { P.alerted = key; save('alerted', key); if (S.adhan) callAlert(i, now); }
     }
+    P.seen = t;
   }
 
   // ---------- sound: a soft chime and a short beep (Web Audio, else the files) ----------
@@ -258,7 +259,7 @@
     if (!trip.at || f.t - trip.at > 6 * 3600000) trip = { d: 0, s: 0, max: 0, at: f.t };     // parked for hours: a new trip
     if (p && dt > 0 && dt < 10 && f.acc <= 40 && f.spd > 3 && d < dt * 90) {
       trip.d += d; trip.s += dt;
-      if (f.acc <= 25 && f.spd > trip.max) trip.max = f.spd;
+      if (f.acc <= 25 && f.spd > trip.max && f.spd < 260 && Math.abs(f.spd - p.spd) < 40) trip.max = f.spd;   // not a GPS jump
     }
     trip.at = f.t;
     G.last = f;
@@ -268,6 +269,7 @@
     if (f.acc <= 500 && dist(loc.lat, loc.lon, f.lat, f.lon) > 3000) {
       loc = { lat: +f.lat.toFixed(4), lon: +f.lon.toFixed(4) };
       save('loc', loc);
+      P.seen = Date.now();          // the times of a new place do not ring for what already passed
       recalc(new Date());
       tickPrayer(new Date());
     }
