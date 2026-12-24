@@ -325,7 +325,7 @@ def build_classes():
             ('wifi', True), ('bt', True), ('tts', True), ('vol', True), ('key', True), ('full', True),
             ('home', True), ('temp', True), ('sys', True), ('net', True), ('cache', True),
             ('radios', False), ('start', True), ('ls', True), ('perm', True), ('probe', True),
-            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True), ('del', True)]
+            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True), ('del', True), ('video', True)]
     h = ['const-string v0, "ping"', S_EQ % ('v0', 'p1'), 'move-result v1', 'if-eqz v1, :c0',
          'const-string v0, "pong"', 'return-object v0']
     for k, (c, has_arg) in enumerate(cmds):
@@ -358,6 +358,22 @@ def build_classes():
     main.method('intent', [STR], STR, 4, '''
         new-instance v0, Landroid/content/Intent;
         invoke-direct {v0, p1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+        const/high16 v1, 0x10000000
+        invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+        invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+        const-string v1, "1"
+        return-object v1
+    ''')
+
+    # open a stream in another video player (VLC, MX Player…): VIEW with the type video/*
+    main.method('video', [STR], STR, 5, '''
+        invoke-static {p1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+        move-result-object v1
+        new-instance v0, Landroid/content/Intent;
+        const-string v2, "android.intent.action.VIEW"
+        invoke-direct {v0, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+        const-string v2, "video/*"
+        invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->setDataAndType(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;
         const/high16 v1, 0x10000000
         invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
         invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V

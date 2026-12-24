@@ -54,6 +54,11 @@ def shot(pw, w, h, name, clock, steps=(), store=None, expect=None):
             page.clock.run_for(int(s))
         elif s.startswith('click:'):
             page.click(s[6:])
+        elif s.startswith('key:'):
+            page.keyboard.press(s[4:])
+            page.wait_for_timeout(1500)
+        elif s.startswith('wait:'):
+            page.wait_for_timeout(int(s[5:]))
         else:
             page.evaluate(s)
         page.wait_for_timeout(150)
@@ -92,6 +97,24 @@ def main():
         shot(pw, 768, 1024, 'dock_apps', (2026, 12, 24, 9, 0), [],
              {'apps': [{'p': a['p'], 'l': a['l']} for a in APPS[:3]]})
         shot(pw, 1024, 600, 'landscape', (2026, 12, 24, 12, 0), drive[:2])
+        track = [[2644670 + 40 * i, 4989020 - 25 * i + (i % 7) * 6, 1798000000 + 5 * i] for i in range(400)]
+        desert = {'track': track, 'wp': [{'n': 'المخيم', 'lat': 26.448, 'lon': 49.889, 't': 1}],
+                  'tg': {'n': 'المخيم', 'lat': 26.448, 'lon': 49.889}}
+        shot(pw, 768, 1024, 'map_desert', (2026, 12, 24, 16, 0), drive + ['key:M', 'wait:1500'], desert,
+             expect="!document.getElementById('mapScr').hidden && document.getElementById('mLoad').hidden")
+        shot(pw, 768, 1024, 'map_country', (2026, 12, 24, 16, 0), ['key:M', 'wait:1500', 'click:#mOut', 'click:#mOut',
+             'click:#mOut', 'click:#mOut', 'click:#mOut', 'wait:500'], {'mapZ': 9})
+        city = [FIX % (26.4300, 50.1000, 0, 0, 6)]
+        shot(pw, 768, 1024, 'map_city', (2026, 12, 24, 16, 0), city + ['key:M', 'wait:2500'], {'mapZ': 13.5})
+        shot(pw, 768, 1024, 'map_region', (2026, 12, 24, 16, 0), city + ['key:M', 'wait:1500'], {'mapZ': 7})
+        shot(pw, 768, 1024, 'map_mark', (2026, 12, 24, 16, 0), drive + ['key:M', 'wait:1200', 'click:#mMark'])
+        shot(pw, 768, 1024, 'map_points', (2026, 12, 24, 16, 0), drive + ['key:M', 'wait:1200', 'click:#mPts'], desert)
+        shot(pw, 768, 1024, 'tv_free', (2026, 12, 24, 16, 0), ['key:T'],
+             expect="document.querySelectorAll('#tvList .row').length >= 8")
+        shot(pw, 768, 1024, 'tv_login', (2026, 12, 24, 16, 0), ['key:T', 'click:.tv-tabs [data-tab=sub]'],
+             expect="!!document.getElementById('xS')")
+        shot(pw, 768, 1024, 'tv_driving', (2026, 12, 24, 16, 0), ['key:T', 'key:P'] + drive,
+             expect="/drive/.test(document.getElementById('tvBox').className)")
     if failed:
         raise SystemExit('failed: ' + ', '.join(failed))
 

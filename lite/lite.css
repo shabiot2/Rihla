@@ -23,7 +23,10 @@ em { font-style: normal; font-size: 2.3rem; font-weight: 400; color: #8D9AAB; }
 #dates b { color: #EEF2F6; margin-left: 1.4rem; }
 #dates span { margin-left: 1.4rem; }
 #greg { color: #5D6979; }
-#where { white-space: nowrap; }
+#where { white-space: nowrap; margin-right: auto; }
+#city.tgt { color: #F4B23E; font-weight: 600; }
+.mini { width: 4.6rem; height: 4.6rem; margin-right: 2rem; color: #8D9AAB; vertical-align: middle; }
+.mini svg { width: 100%; height: 100%; fill: currentColor; display: block; }
 .gps { display: inline-block; width: 1.4rem; height: 1.4rem; border-radius: 50%; margin-right: 1rem; background: #4C5868;
   vertical-align: middle; }
 .gps.ok { background: #5CCB8A; }
@@ -114,6 +117,8 @@ em { font-style: normal; font-size: 2.3rem; font-weight: 400; color: #8D9AAB; }
 .app { width: 9rem; height: 9rem; border-radius: 2.4rem; background: #16202B; margin-left: 1.2rem; display: block; overflow: hidden;
   text-align: center; font-size: 4rem; line-height: 9rem; box-sizing: border-box; }
 .app img { display: block; width: 6.6rem; height: 6.6rem; margin: 1.2rem auto 0; }
+.app.own { background: #1B2633; color: #F4B23E; }
+.app.own svg { display: block; width: 5.4rem; height: 5.4rem; margin: 1.8rem auto 0; fill: currentColor; }
 .app.add { background: none; border: 2px dashed #263344; color: #5D6979; font-size: 5rem; line-height: 8.4rem; }
 
 /* ---- sheets ---- */
@@ -136,6 +141,60 @@ em { font-style: normal; font-size: 2.3rem; font-weight: 400; color: #8D9AAB; }
 .seg button.on { background: #F4B23E; border-color: #F4B23E; color: #0A0F16; font-weight: 600; }
 .note { font-size: 2.5rem; color: #8D9AAB; padding: 3rem 0; line-height: 1.6; }
 .brand { text-align: center; color: #4C5868; font-size: 2.4rem; letter-spacing: .3em; padding-top: 4rem; }
+
+/* ---- full screens: the desert map and the TV ---- */
+.screen { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9; background: #0A0F16; display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column; max-width: 100rem; margin: 0 auto; }
+#mapBox { -webkit-flex: 1; flex: 1; position: relative; overflow: hidden; background: #08131D; }
+#mapCv { position: absolute; left: 0; top: 0; }
+.m-load { position: absolute; top: 45%; left: 0; right: 0; text-align: center; color: #8D9AAB; }
+.m-side { position: absolute; left: 2.4rem; bottom: 3rem; }
+.m-side .round { margin-top: 1.6rem; font-size: 5rem; line-height: 7.6rem; text-align: center; background: rgba(22,32,43,.92); }
+.m-side svg { margin-top: 2.2rem; }
+#mNorth .nn { fill: #FF5B4F; }
+.m-side .on-me { color: #F4B23E; }
+.m-scale { position: absolute; right: 2.4rem; bottom: 2.4rem; font-size: 2.2rem; color: #8D9AAB; text-align: center; }
+.m-scale i { display: block; height: .8rem; border: 2px solid #8D9AAB; border-top: 0; margin-top: .4rem; }
+.m-target { -webkit-flex: 1; flex: 1; text-align: center; color: #F4B23E; font-size: 3rem; font-weight: 600; }
+.m-target i { display: inline-block; font-style: normal; margin-right: 1rem; }
+.m-info { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between;
+  padding: 1.6rem 3rem; font-size: 2.6rem; color: #8D9AAB; border-top: 1px solid #18222E; white-space: nowrap; }
+.m-act { display: -webkit-flex; display: flex; padding: 0 2rem 2.4rem; }
+.pill { -webkit-flex: 1; flex: 1; margin: 0 1rem; padding: 2.2rem 0; border-radius: 2rem; background: #16202B; font-size: 2.8rem; }
+.pill.on { background: #F4B23E; color: #0A0F16; font-weight: 600; }
+.quick { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; padding-top: 2.4rem; }
+.quick button, .acts button { font-size: 3rem; padding: 1.8rem 3rem; margin: 0 0 1.6rem 1.6rem; border-radius: 2rem; background: #16202B; }
+.acts { margin-right: auto; white-space: nowrap; }
+.acts button { font-size: 2.6rem; padding: 1.2rem 2.4rem; margin: 0 1.2rem 0 0; }
+.field { width: 100%; box-sizing: border-box; font: inherit; font-size: 3rem; background: #16202B; color: #EEF2F6;
+  border: 1px solid #263344; border-radius: 1.6rem; padding: 1.8rem 2.4rem; margin-top: 1rem; }
+
+#tvBox { position: relative; height: 53rem; background: #000; -webkit-flex: none; flex: none; }
+#tvV { width: 100%; height: 100%; background: #000; display: block; }
+.tv-msg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 18rem 6rem 0; text-align: center; color: #8D9AAB;
+  pointer-events: none; font-size: 3rem; }
+#tvDrive { display: none; background: #000; color: #EEF2F6; }
+#tvBox.drive #tvDrive { display: block; }
+#tvBox.drive #tvV { visibility: hidden; }
+.tv-bar { position: absolute; left: 0; right: 0; bottom: 0; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  padding: 1.6rem 2.4rem; background: rgba(0,0,0,.6); }
+.tv-bar b { -webkit-flex: 1; flex: 1; font-size: 3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-b { font-size: 2.4rem; padding: 1rem 2.2rem; border: 1px solid rgba(238,242,246,.35); border-radius: 3rem; margin-right: 1.4rem; white-space: nowrap; }
+#tvBox.fs { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; height: auto; }
+#tvBox.fs .tv-bar { display: none; }
+#tvBox.fs.bar .tv-bar { display: -webkit-flex; display: flex; }
+.tv-tabs { display: -webkit-flex; display: flex; border-bottom: 1px solid #18222E; -webkit-flex: none; flex: none; }
+.tv-tabs button { -webkit-flex: 1; flex: 1; padding: 2.2rem 0 1.8rem; font-size: 3rem; color: #8D9AAB; border-bottom: 3px solid transparent; }
+.tv-tabs button.on { color: #EEF2F6; border-bottom-color: #F4B23E; }
+.tv-tools { display: -webkit-flex; display: flex; padding: 1.6rem 3rem 0; -webkit-flex: none; flex: none; }
+.tv-tools select, .tv-tools input { font: inherit; font-size: 2.8rem; background: #16202B; color: #EEF2F6; border: 1px solid #263344;
+  border-radius: 1.6rem; padding: 1.4rem 2rem; min-width: 0; -webkit-flex: 1; flex: 1; }
+.tv-tools select { margin-left: 1.6rem; }
+.row .logo { width: 8rem; height: 6rem; margin-left: 2.4rem; -webkit-flex: none; flex: none; background: #16202B center/contain no-repeat;
+  border-radius: 1rem; }
+.row .star { color: #F4B23E; font-size: 3.6rem; padding: 0 2rem; }
+.row .star.off { color: #263344; }
+.row.playing { color: #F4B23E; }
 
 /* ---- prayer alert + toast ---- */
 #alert { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; background: rgba(10,15,22,.97); display: -webkit-flex; display: flex;
