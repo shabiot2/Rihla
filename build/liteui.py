@@ -37,7 +37,7 @@ failed = []
 
 
 def shot(pw, w, h, name, clock, steps=(), store=None, expect=None):
-    b = pw.chromium.launch()
+    b = pw.chromium.launch(args=['--allow-file-access-from-files'])      # the map tiles are read like on the unit
     ctx = b.new_context(viewport={'width': w, 'height': h}, user_agent=UA, timezone_id='Asia/Riyadh', locale='ar-SA')
     page = ctx.new_page()
     errors = []
@@ -109,8 +109,20 @@ def main():
         shot(pw, 768, 1024, 'map_region', (2026, 12, 24, 16, 0), city + ['key:M', 'wait:1500'], {'mapZ': 7})
         shot(pw, 768, 1024, 'map_mark', (2026, 12, 24, 16, 0), drive + ['key:M', 'wait:1200', 'click:#mMark'])
         shot(pw, 768, 1024, 'map_points', (2026, 12, 24, 16, 0), drive + ['key:M', 'wait:1200', 'click:#mPts'], desert)
-        for th in ('sand', 'sea', 'palm', 'day'):
-            shot(pw, 768, 1024, 'theme_' + th, (2026, 12, 24, 14, 20), drive, {'set': {'theme': th}})
+        wadi = [FIX % (24.6300, 46.6200, 0, 0, 6)]
+        shot(pw, 768, 1024, 'map_wadi', (2026, 12, 24, 16, 0), wadi + ['key:M', 'wait:4000'], {'mapZ': 12.5})
+        khuraim = [FIX % (25.3800, 47.2800, 0, 0, 6)]
+        shot(pw, 768, 1024, 'map_desert_tracks', (2026, 12, 24, 16, 0), khuraim + ['key:M', 'wait:4000'], {'mapZ': 11.5})
+        shot(pw, 768, 1024, 'map_find', (2026, 12, 24, 16, 0), wadi + ['key:M', 'wait:1500', 'click:#mFind', 'wait:2500',
+             "document.getElementById('mQ').value='حنيفة'; document.getElementById('mQ').dispatchEvent(new Event('input'))", 'wait:1500'],
+             expect="document.querySelectorAll('#mRes .row').length > 0")
+        shot(pw, 768, 1024, 'map_near', (2026, 12, 24, 16, 0), wadi + ['key:M', 'wait:1500', 'click:#mNear', 'wait:2500'],
+             expect="document.querySelectorAll('#shBody .row').length > 0")
+        shot(pw, 768, 1024, 'youtube_screen', (2026, 12, 24, 16, 0), ['key:Y'], {'ytq': ['سورة الملك']},
+             expect="!document.getElementById('ytScr').hidden")
+        for th in ('lc', 'desert', 'carbon', 'wood', 'sand', 'sea', 'palm', 'day'):
+            shot(pw, 768, 1024, 'theme_' + th, (2026, 12, 24, 14, 20), drive, {'set': {'theme': th, 'v13': 1}})
+        shot(pw, 768, 1024, 'sky', (2026, 12, 24, 14, 20), drive + ['click:#qibla'], {}, expect="!document.getElementById('sheet').hidden")
         wx = {'at': 1798106400000, 'lat': 26.442, 'lon': 50.109, 't': 17.6, 'code': 2, 'wind': 14,
               'days': [['2026-12-24', 21.4, 11.2, 2], ['2026-12-25', 22.0, 12.1, 0], ['2026-12-26', 20.3, 10.8, 61]]}
         shot(pw, 768, 1024, 'weather', (2026, 12, 24, 14, 20), ['click:#wx'], {'wx': wx})

@@ -46,7 +46,7 @@ LITE = '--lite' in sys.argv
 if LITE:
     APP_ID = app_code.APP_ID = 'com.othio.rihla.lite'
     WEB, APP_NAME, MIN_SDK, APK_NAME = os.path.join(ROOT, 'lite'), 'رحلة لايت', 19, 'RihlaLite.apk'
-    VERSION_CODE, VERSION_NAME = 4, '1.2.1'
+    VERSION_CODE, VERSION_NAME = 5, '1.3.0'
 ICON_DENSITIES = [('mdpi', 160), ('hdpi', 240), ('xhdpi', 320), ('xxhdpi', 480), ('xxxhdpi', 640)]
 ICON_KEYS = ['icon', 'icon_bg', 'icon_fg']      # ids 0x7F010000.. in this order
 ICON_REF, ICON_BG_REF, ICON_FG_REF = 0x7F010000, 0x7F010001, 0x7F010002

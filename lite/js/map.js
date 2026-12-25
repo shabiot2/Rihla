@@ -35,13 +35,10 @@
     return b;
   }
   function build(K) {
-    var d = { land: [], reg: [], roads: [] };
+    var d = { land: [], reg: [] };
     each(K.land, function (poly) { var r = poly.map(dec); d.land.push({ rings: r, b: bb(r) }); });
     d.ksa = K.ksa.map(dec);
-    d.rail = K.rail.map(dec);
     each(K.reg, function (r) { var rings = r[3].map(dec); d.reg.push({ n: r[0], rings: rings, b: bb(rings) }); });
-    each(K.roads, function (r) { var o = dec(r[2]); o.kind = r[0]; o.rank = r[1]; d.roads.push(o); });
-    d.roads.sort(function (a, b) { return b.kind - a.kind; });
     d.cit = K.cit.map(function (c) { return { n: c[0], x: c[1], y: c[2], r: c[3] }; });
     d.air = K.air.map(function (a) { return { n: a[0], x: a[1], y: a[2] }; });
     d.des = L.DESERTS.map(function (a) { return { n: a[0], x: wx(a[2]), y: wy(a[1]), big: a[3] }; });
@@ -100,35 +97,173 @@
       each(D.reg, function (g) { if (vis(g.b)) each(g.rings, function (r) { path(r.p, true); }); });
       cx.stroke(); dash([]);
     }
-    // railways and roads (the more important ones from further out)
-    var rmax = z < 5.5 ? 4 : z < 6.5 ? 5 : z < 7.5 ? 7 : 10, k = Math.max(0.7, Math.min(2.2, (z - 4) / 4));
-    if (V.fast) rmax = Math.min(rmax, 6);
-    if (z >= 6) {
-      cx.strokeStyle = '#8A7E6A'; cx.lineWidth = 1.2; dash([4, 4]);
-      cx.beginPath();
-      each(D.rail, function (r) { if (vis(r.b)) path(r.p); });
-      cx.stroke(); dash([]);
-    }
-    var STY = [['#F0C46A', 2.6], ['#B9AD97', 1.8], ['#7F7563', 1.3]];
-    for (var kind = 2; kind >= 0; kind--) {
-      cx.strokeStyle = STY[kind][0]; cx.lineWidth = STY[kind][1] * k;
-      cx.beginPath();
-      for (i = 0; i < D.roads.length; i++) {
-        f = D.roads[i];
-        if (f.kind === kind && f.rank <= rmax && vis(f.b)) path(f.p);
-      }
-      cx.stroke();
-    }
+    osm(z);
     cx.restore();
     cx.strokeStyle = '#7A6748'; cx.lineWidth = 1.6;      // the border of the Kingdom
     cx.beginPath();
     each(D.ksa, function (r) { if (vis(r.b)) path(r.p, true); });
     cx.stroke();
     drawTrack();
+    if (!V.fast) osmPoints(z);
     drawPlaces();
+    drawFlash();
     if (!V.fast) labels();
     drawMe();
     scale();
+  }
+
+  // ---------- the detailed map: OpenStreetMap tiles (map/6, map/8, map/10) loaded as needed ----------
+  var TC = {}, tcOrder = [], QL = { 6: 64, 8: 16, 10: 1 }, drawn = [];
+  function geomArr(a, start, q, ox, oy) {
+    var n = a.length - start, p = new Int32Array(n), x = 0, y = 0, x0 = 2e9, y0 = 2e9, x1 = -2e9, y1 = -2e9;
+    for (var i = 0; i < n; i += 2) {
+      x += a[start + i]; y += a[start + i + 1];
+      var X = ox + x * q, Y = oy + y * q;
+      p[i] = X; p[i + 1] = Y;
+      if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+    }
+    return { p: p, b: [x0, y0, x1, y1] };
+  }
+  function decodeTile(j, lv, tx, ty) {
+    var q = QL[lv], span = WORLD / Math.pow(2, lv), ox = tx * span, oy = ty * span, out = { l: [], a: [], p: [], ready: true };
+    each(j.l, function (f) { var g = geomArr(f, 2, q, ox, oy); g.c = f[0]; g.n = f[1] >= 0 ? j.n[f[1]] : ''; out.l.push(g); });
+    each(j.a, function (f) {
+      var rings = [];
+      for (var i = 2; i < f.length; i++) rings.push(geomArr(f[i], 0, q, ox, oy));
+      out.a.push({ c: f[0], n: f[1] >= 0 ? j.n[f[1]] : '', rings: rings, b: bb(rings) });
+    });
+    each(j.p, function (f) { out.p.push({ c: f[0], n: f[1] >= 0 ? j.n[f[1]] : '', x: ox + f[2] * q, y: oy + f[3] * q }); });
+    out.l.sort(function (a, b) { return b.c - a.c; });
+    return out;
+  }
+  function tile(lv, tx, ty) {
+    var key = lv + '/' + tx + '/' + ty, t = TC[key];
+    if (t) return t.ready ? t : null;
+    TC[key] = { ready: false };
+    L.get('map/' + key + '.json', 20000, function (text) {
+      var d = null;
+      try { d = decodeTile(JSON.parse(text), lv, tx, ty); } catch (e) { d = null; }
+      done(d);
+    }, function () { done(null); });
+    function done(d) {
+      TC[key] = d || { ready: true, l: [], a: [], p: [] };
+      tcOrder.push(key);
+      while (tcOrder.length > 40) { var old = tcOrder.shift(); if (drawn.indexOf(old) < 0) delete TC[old]; }
+      redraw();
+    }
+    return null;
+  }
+  // the tiles in view at the level for this zoom; a missing one is stood in for by the coarser level while it loads
+  function inView(z) {
+    var lv = z < 8 ? 6 : z < 10 ? 8 : 10, span = WORLD / Math.pow(2, lv), out = [], seen = {};
+    for (var tx = Math.floor(vb[0] / span); tx <= Math.floor(vb[2] / span); tx++) {
+      for (var ty = Math.floor(vb[1] / span); ty <= Math.floor(vb[3] / span); ty++) {
+        var t = tile(lv, tx, ty), l2 = lv, x2 = tx, y2 = ty;
+        while (!t && l2 > 6) { l2 -= 2; x2 = Math.floor(x2 / 4); y2 = Math.floor(y2 / 4); t = TC[l2 + '/' + x2 + '/' + y2]; if (t && !t.ready) t = null; }
+        var k = l2 + '/' + x2 + '/' + y2;
+        if (t && !seen[k]) { seen[k] = 1; out.push(t); }
+      }
+    }
+    drawn = Object.keys(seen);
+    return out;
+  }
+  // colours of the desert map
+  var AREA = [[52, '#3A2F1E'], [54, '#2D3A22'], [55, '#2B3B27'], [53, '#3A3125'], [56, '#34302C'], [58, '#35353B'], [51, '#44463C'],
+    [50, '#1F5F8B']];
+  // class, colour, width, from zoom, dash, casing
+  var LINE = [[32, '#7A6748', 1, 12, [1, 3]], [23, '#6E5A3A', 1.2, 11, [5, 4]], [22, '#3F86B5', 1, 12], [21, '#3F86B5', 1.1, 11.5],
+    [20, '#4FA3D9', 1.8, 0], [8, '#A59A87', 1, 14.5, [2, 3]], [6, '#8E877A', 1.1, 13.5], [7, '#D8A66A', 1.5, 10.5, [6, 4]],
+    [5, '#B5AE9C', 1.4, 11], [31, '#5A5A64', 4, 11], [30, '#8A7E6A', 1.3, 6, [5, 4]], [4, '#CFC8B4', 1.8, 9.5, 0, 1],
+    [3, '#DCD4BF', 2.1, 8, 0, 1], [2, '#E9D79A', 2.5, 0, 0, 1], [1, '#EBC676', 2.9, 0, 0, 1], [0, '#F2B95C', 3.3, 0, 0, 1]];
+  function osm(z) {
+    var tiles = inView(z), i, k, f, st, w = Math.max(0.65, Math.min(2.6, (z - 6) / 3.2));
+    for (k = 0; k < AREA.length; k++) {
+      var c = AREA[k][0], any = false;
+      cx.beginPath();
+      for (i = 0; i < tiles.length; i++) each(tiles[i].a, function (g) { if (g.c === c && vis(g.b)) { any = true; each(g.rings, function (r) { path(r.p, true); }); } });
+      if (any) { cx.fillStyle = AREA[k][1]; cx.fill('evenodd'); }
+    }
+    for (k = 0; k < LINE.length; k++) {
+      st = LINE[k];
+      if (z < st[3] || (V.fast && st[3] >= 11 && z < 14)) continue;
+      var ids = [], c2 = st[0];
+      for (i = 0; i < tiles.length; i++) {
+        var ls = tiles[i].l;
+        for (var j = 0; j < ls.length; j++) { f = ls[j]; if (f.c === c2 && vis(f.b)) ids.push(f); }
+      }
+      if (!ids.length) continue;
+      if (st[5] && z >= 9) {               // a dark casing under the main roads
+        cx.strokeStyle = 'rgba(20,14,8,.85)'; cx.lineWidth = st[2] * w + 2; dash([]);
+        cx.beginPath(); each(ids, function (g) { path(g.p); }); cx.stroke();
+      }
+      cx.strokeStyle = st[1]; cx.lineWidth = st[2] * (c2 >= 20 && c2 < 24 ? Math.min(w, 1.8) : w); dash(st[4] || []);
+      cx.beginPath(); each(ids, function (g) { path(g.p); }); cx.stroke();
+    }
+    dash([]);
+    M.tiles = tiles;
+  }
+  // small signs for what matters in the desert: fuel, wells, mosques, hospitals, camps, peaks
+  var PSIGN = { 76: [10.5, '#C9A46A'], 77: [11, '#5DB3E8'], 78: [11, '#5DB3E8'], 80: [11, '#F4B23E'], 81: [14, '#5CCB8A'], 82: [12, '#FF5B4F'],
+    83: [13, '#6EA8FF'], 84: [11, '#F0B65A'], 85: [10, '#E6C36A'] };
+  function osmPoints(z) {
+    var tiles = M.tiles || [];
+    each(tiles, function (t) {
+      each(t.p, function (p) {
+        var sg = PSIGN[p.c];
+        if (!sg || z < sg[0] || p.x < vb[0] || p.x > vb[2] || p.y < vb[1] || p.y > vb[3]) return;
+        sign(p.c, sx(p.x, p.y), sy(p.x, p.y), sg[1]);
+      });
+    });
+  }
+  function sign(c, X, Y, col) {
+    cx.fillStyle = col; cx.strokeStyle = 'rgba(8,10,14,.9)'; cx.lineWidth = 2;
+    cx.beginPath();
+    if (c === 76) { cx.moveTo(X, Y - 7); cx.lineTo(X + 6, Y + 4); cx.lineTo(X - 6, Y + 4); cx.closePath(); }
+    else if (c === 84) { cx.moveTo(X, Y - 7); cx.lineTo(X + 7, Y + 5); cx.lineTo(X - 7, Y + 5); cx.closePath(); }
+    else if (c === 82) { cx.rect(X - 6, Y - 6, 12, 12); }
+    else if (c === 80) { cx.rect(X - 5, Y - 7, 10, 13); }
+    else cx.arc(X, Y, c === 81 ? 4.5 : 5, 0, Math.PI * 2);
+    cx.stroke(); cx.fill();
+    cx.fillStyle = '#0A0F16';
+    if (c === 82) { cx.fillRect(X - 1.2, Y - 4, 2.4, 8); cx.fillRect(X - 4, Y - 1.2, 8, 2.4); }
+    else if (c === 80) { cx.fillRect(X - 3, Y - 5, 6, 3.5); }
+    else if (c === 78 || c === 77) { cx.beginPath(); cx.arc(X, Y, 1.8, 0, Math.PI * 2); cx.fill(); }
+  }
+  // the names from the map: hamlets and localities, mountains, sand seas, landmarks, and the wadis along their course
+  var PNAME = { 73: [11, 2.1, '#C5CED8'], 74: [10, 2.2, '#D9C9A8'], 76: [11, 2.1, '#C9A46A'], 84: [12, 2.1, '#F0B65A'], 85: [10, 2.2, '#E6C36A'],
+    86: [9, 2.4, '#E2C690'], 80: [13.5, 2, '#F4B23E'], 78: [13, 2, '#8CC8F0'] };
+  function osmNames(z, free) {
+    var tiles = M.tiles || [], done = {};
+    each(tiles, function (t) {
+      each(t.p, function (p) {
+        var st = PNAME[p.c];
+        if (!st || !p.n || z < st[0] || !/[\u0600-\u06FFA-Za-z]/.test(p.n) || p.x < vb[0] || p.x > vb[2] || p.y < vb[1] || p.y > vb[3]) return;
+        var X = sx(p.x, p.y), Y = sy(p.x, p.y) - (PSIGN[p.c] ? 10 : 0);
+        cx.font = '400 ' + Math.round(fs(st[1])) + 'px Plex, sans-serif';
+        if (X < 0 || Y < 0 || X > W || Y > H || !free(X, Y - 6, cx.measureText(p.n).width + 8)) return;
+        halo(p.n, X, Y, st[2]);
+      });
+    });
+    if (z < 11) return;
+    cx.font = '400 ' + Math.round(fs(2.1)) + 'px Plex, sans-serif';
+    each(tiles, function (t) {
+      each(t.l, function (g) {
+        if ((g.c !== 20 && g.c !== 21 && g.c !== 23) || !g.n || (g.c === 21 && z < 12.5) || done[g.n] || !vis(g.b) ||
+            !/[\u0600-\u06FFA-Za-z]/.test(g.n)) return;
+        var n = g.p.length / 2, m = Math.floor(n / 2) * 2, m2 = Math.min(g.p.length - 2, m + 2);
+        if (m2 === m) m = Math.max(0, m - 2);
+        var X = sx(g.p[m], g.p[m + 1]), Y = sy(g.p[m], g.p[m + 1]), X2 = sx(g.p[m2], g.p[m2 + 1]), Y2 = sy(g.p[m2], g.p[m2 + 1]);
+        if (X < 20 || Y < 20 || X > W - 20 || Y > H - 20) return;
+        var w = cx.measureText(g.n).width;
+        if (!free(X, Y, w * 0.7)) return;
+        var a = Math.atan2(Y2 - Y, X2 - X);
+        if (a > Math.PI / 2) a -= Math.PI; else if (a < -Math.PI / 2) a += Math.PI;
+        cx.save(); cx.translate(X, Y); cx.rotate(a);
+        halo(g.n, 0, -4, '#8CC8F0');
+        cx.restore();
+        done[g.n] = 1;
+      });
+    });
   }
 
   // the districts of the cities: lighter patches that show where a town is built up
@@ -236,6 +371,7 @@
         halo(f.n, X, Y - 8, pass === 2 ? '#8D9AAB' : pass ? '#C5CED8' : '#EEF2F6');
       }
     }
+    if (M.tiles) osmNames(z, free);
     if (z >= 12.5 && D.dis) {
       cx.font = '400 ' + Math.round(fs(2.1)) + 'px Plex, sans-serif';
       each(D.dis, function (g) {
@@ -471,6 +607,125 @@
         points(); redraw();
       }
     });
+  }
+
+  // ---------- search the map by name, without internet: villages, localities, wadis, ravines, mountains… ----------
+  var NAMEIX = null, CLS = { 20: 'وادي', 21: 'شعيب', 23: 'وادي', 70: 'مدينة', 71: 'مدينة', 72: 'قرية', 73: 'هجرة', 74: 'موقع', 76: 'جبل',
+    84: 'مخيم', 85: 'معلم', 86: 'معلم طبيعي' };
+  var WIND8 = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
+  function norm(t) {
+    return String(t).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
+  }
+  function here() {
+    var f = L.G.last;
+    return f ? { lat: f.lat, lon: f.lon } : { lat: ilat(V.y), lon: ilon(V.x) };
+  }
+  function away(lat, lon) {
+    var h = here(), m = L.dist(h.lat, h.lon, lat, lon), b = L.bearing(h.lat, h.lon, lat, lon);
+    return L.dg(m < 1000 ? Math.round(m) + ' م' : (m / 1000).toFixed(m < 20000 ? 1 : 0) + ' كم') + ' ' + WIND8[Math.round(b / 45) % 8];
+  }
+  function results(list, title) {
+    var html = '';
+    each(list, function (o, i) {
+      html += '<div class="row"><span class="lbl">' + L.esc(o.n) + '<small style="display:block">' + o.k + ' · ' + away(o.lat, o.lon) +
+        '</small></span><span class="acts"><button data-act="show" data-i="' + i + '">الخريطة</button><button data-act="go" data-i="' + i + '">ودّني</button></span></div>';
+    });
+    return html || '<p class="note">' + title + '</p>';
+  }
+  function resultTap(list) {
+    return function (b) {
+      var act = b.getAttribute('data-act'), o = list[+b.getAttribute('data-i')];
+      if (!act || !o) return;
+      L.closeSheet();
+      if (act === 'go') { L.setTarget({ n: o.n, lat: o.lat, lon: o.lon }); info(); }
+      V.follow = act === 'go' && !!L.G.last; meBtn();
+      if (act === 'show') { V.x = wx(o.lon); V.y = wy(o.lat); V.z = Math.max(V.z, o.z || 13); }
+      M.flash = { x: wx(o.lon), y: wy(o.lat) };
+      follow(); redraw();
+    };
+  }
+  function findSheet() {
+    var list = [];
+    L.openSheet('ابحث في الخريطة', '<input class="field" id="mQ" type="text" placeholder="قرية، وادي، شعيب، جبل…"><div id="mRes"><p class="note">جاري التجهيز…</p></div>',
+      function (b) { resultTap(list)(b); });
+    function run() {
+      var q = norm($('mQ').value.replace(/^\s+|\s+$/g, ''));
+      if (q.length < 2) { $('mRes').innerHTML = '<p class="note">اكتب حرفين أو أكثر. البحث بدون إنترنت.</p>'; return; }
+      var h = here(), hit = [];
+      for (var i = 0; i < NAMEIX.length && hit.length < 400; i++) {
+        var e = NAMEIX[i], at = e[4].indexOf(q);
+        if (at < 0) continue;
+        var lat = ilat(e[3] * 16), lon = ilon(e[2] * 16);
+        hit.push({ n: e[0], k: CLS[e[1]] || '', lat: lat, lon: lon, z: e[1] >= 20 && e[1] < 24 ? 12 : 13,
+          s: (at === 0 ? 0 : 1e7) + L.dist(h.lat, h.lon, lat, lon) });
+      }
+      hit.sort(function (a, b) { return a.s - b.s; });
+      list = [];                       // one line per name and place: a wadi has many points along its course
+      for (var j = 0; j < hit.length && list.length < 40; j++) {
+        var dup = false;
+        for (var k = 0; k < list.length && !dup; k++) dup = list[k].n === hit[j].n && L.dist(list[k].lat, list[k].lon, hit[j].lat, hit[j].lon) < 30000;
+        if (!dup) list.push(hit[j]);
+      }
+      $('mRes').innerHTML = results(list, 'ما لقيت «' + L.esc($('mQ').value) + '». جرّب جزء من الاسم.');
+    }
+    var t = 0;
+    function ready() {
+      $('mRes').innerHTML = '<p class="note">اكتب اسم المكان. البحث بدون إنترنت.</p>';
+      on($('mQ'), 'input', function () { clearTimeout(t); t = setTimeout(run, 350); });
+    }
+    if (NAMEIX) { ready(); return; }
+    L.get('map/search.json', 30000, function (text) {
+      try { NAMEIX = JSON.parse(text).filter(function (e) { return /[\u0600-\u06FFA-Za-z]/.test(e[0]); }); } catch (err) { NAMEIX = []; }
+      each(NAMEIX, function (e) { e.push(norm(e[0])); });
+      if ($('mQ')) ready();
+    }, function () { NAMEIX = null; $('mRes').innerHTML = '<p class="note">ما انفتح فهرس الأسماء</p>'; });
+  }
+  // ---------- what is near me: fuel, mosques, wells, hospitals, police, camps ----------
+  var POIS = null, CAT = [[80, 'بنزين'], [81, 'مسجد'], [78, 'بئر'], [82, 'مستشفى'], [83, 'شرطة'], [84, 'مخيم']];
+  function nearSheet(c) {
+    c = c || L.load('nearC', 80);
+    if (!POIS) {
+      L.openSheet('قريب مني', '<p class="note">جاري التجهيز…</p>', function () { /* loading */ });
+      L.get('map/pois.json', 30000, function (t) { try { POIS = JSON.parse(t); } catch (e) { POIS = []; } nearSheet(c); },
+        function () { L.toast('ما انفتحت بيانات الأماكن'); });
+      return;
+    }
+    L.save('nearC', c);
+    var h = here(), list = [], name = '';
+    each(CAT, function (x) { if (x[0] === c) name = x[1]; });
+    each(POIS, function (p) {
+      if (p[0] !== c) return;
+      var lat = ilat(p[2] * 16), lon = ilon(p[1] * 16);
+      list.push({ n: p[3] || name, k: name, lat: lat, lon: lon, z: 15, s: L.dist(h.lat, h.lon, lat, lon) });
+    });
+    list.sort(function (a, b) { return a.s - b.s; });
+    list = list.slice(0, 20);
+    var html = '<div class="seg">';
+    each(CAT, function (x) { html += '<button data-cat="' + x[0] + '"' + (x[0] === c ? ' class="on"' : '') + '>' + x[1] + '</button>'; });
+    html += '</div>' + results(list, 'ما فيه ' + name + ' في البيانات قريب منك.');
+    var tapR = resultTap(list);
+    L.openSheet('قريب مني', html, function (b) {
+      if (b.getAttribute('data-cat')) { nearSheet(+b.getAttribute('data-cat')); return; }
+      tapR(b);
+    });
+  }
+  // ---------- other map apps on the unit (OsmAnd, Google Maps, Waze, Petal…) ----------
+  function mapApps() {
+    if (!L.N.has) { L.toast('تفتح تطبيقات الخرائط من الشاشة نفسها'); return; }
+    var re = /map|waze|osmand|organic|navi|sygic|here\.|locus|igo|petal|gps|nav/i, list = L.appList().filter(function (a) { return re.test(a.p + ' ' + a.l); });
+    if (!list.length) list = L.appList();
+    L.pickApp('افتح تطبيق خرائط', list, function (a) { if (L.N.call('launch', a.p) !== '1') L.toast('ما انفتح ' + a.l); });
+  }
+  on($('mFind'), 'click', findSheet);
+  on($('mNear'), 'click', function () { nearSheet(); });
+  on($('mApps'), 'click', mapApps);
+  function drawFlash() {
+    var f = M.flash;
+    if (!f) return;
+    var X = sx(f.x, f.y), Y = sy(f.x, f.y);
+    cx.beginPath(); cx.arc(X, Y, 16, 0, Math.PI * 2);
+    cx.lineWidth = 3; cx.strokeStyle = '#FF5B4F'; cx.stroke();
+    cx.beginPath(); cx.arc(X, Y, 4, 0, Math.PI * 2); cx.fillStyle = '#FF5B4F'; cx.fill();
   }
 
   // ---------- open / close ----------

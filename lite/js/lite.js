@@ -3,16 +3,17 @@
    The desert map (map.js, loaded when first opened) and the TV (tv.js) hang on the shared object L. */
 (function () {
   'use strict';
-  var VERSION = '1.2.1';
+  var VERSION = '1.3.0';
   function $(id) { return document.getElementById(id); }
   function each(a, f) { for (var i = 0; i < a.length; i++) f(a[i], i); }
   function load(k, d) { try { var v = localStorage.getItem('lite.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem('lite.' + k, JSON.stringify(v)); } catch (e) { /* full */ } }
   function on(el, ev, f) { el.addEventListener(ev, f, false); }
 
-  var DEF = { limit: 120, beep: 1, adhan: 1, voice: 1, h12: 1, ar: 0, full: 0, gap: 0, hadj: 0, rec: 1, theme: 'night' };
+  var DEF = { limit: 120, beep: 1, adhan: 1, voice: 1, h12: 1, ar: 0, full: 0, gap: 0, hadj: 0, rec: 1, theme: 'lc' };
   var S = load('set', {}), k;
   for (k in DEF) if (!(k in S)) S[k] = DEF[k];
+  if (!S.v13) { S.theme = 'lc'; S.v13 = 1; save('set', S); }      // 1.3: the Land Cruiser look for everyone once
 
   // ---------- the Android shell (prompt() is answered by the app) ----------
   var N = { has: false, call: function (c, a) {
@@ -263,6 +264,7 @@
     var v = Math.round(kmh), f = Math.min(1, kmh / MAX);
     $('spd').textContent = dg(v);
     $('gArc').style.strokeDasharray = (f * ARC).toFixed(1) + ' 400';
+    $('gNeedle').setAttribute('transform', 'rotate(' + ((f - 0.5) * 270).toFixed(1) + ' 100 100)');
     var over = v > S.limit, cls = over ? 'over' : (v < 3 ? 'still' : '');
     $('drive').className = cls;
     if (over && S.beep && Date.now() - overBeep > 8000) { overBeep = Date.now(); sfx('beep'); }
@@ -275,7 +277,27 @@
     $('tMax').textContent = dg(Math.round(trip.max));
   }
   function limitShow() {
-    $('gLim').setAttribute('transform', 'rotate(' + ((Math.min(S.limit, MAX) / MAX - 0.5) * 270).toFixed(1) + ' 100 100)');
+    var lf = Math.min(S.limit, MAX) / MAX;
+    $('gLim').setAttribute('transform', 'rotate(' + ((lf - 0.5) * 270).toFixed(1) + ' 100 100)');
+    document.querySelector('.g-red').style.strokeDasharray = '0 ' + (lf * ARC).toFixed(1) + ' ' + ((1 - lf) * ARC).toFixed(1) + ' 400';
+  }
+  // the needle dial: a tick every 10 km/h, a long one and the number every 20
+  function ticks() {
+    var g = $('gTicks'), NS = 'http://www.w3.org/2000/svg';
+    while (g.firstChild) g.removeChild(g.firstChild);
+    for (var v = 0; v <= MAX; v += 10) {
+      var a = (-135 + v / MAX * 270) * RAD, mj = v % 20 === 0, r1 = mj ? 72 : 78, el = document.createElementNS(NS, 'line');
+      el.setAttribute('x1', (100 + r1 * Math.sin(a)).toFixed(1)); el.setAttribute('y1', (100 - r1 * Math.cos(a)).toFixed(1));
+      el.setAttribute('x2', (100 + 86 * Math.sin(a)).toFixed(1)); el.setAttribute('y2', (100 - 86 * Math.cos(a)).toFixed(1));
+      if (mj) el.setAttribute('class', 'mj');
+      g.appendChild(el);
+      if (mj) {
+        var tx = document.createElementNS(NS, 'text');
+        tx.setAttribute('x', (100 + 59 * Math.sin(a)).toFixed(1)); tx.setAttribute('y', (104 - 59 * Math.cos(a)).toFixed(1));
+        tx.textContent = dg(v);
+        g.appendChild(tx);
+      }
+    }
   }
   function onFix(f) {
     var p = G.last, dt = p ? (f.t - p.t) / 1000 : 0, d = p ? dist(p.lat, p.lon, f.lat, f.lon) : 0;
@@ -480,7 +502,8 @@
     openSheet('الإذاعات', html, function (b) { rPick(+b.getAttribute('data-i')); closeSheet(); });
   }
   var SETS = [
-    ['theme', 'الثيم', [['night', 'ليل'], ['sand', 'رمل'], ['sea', 'بحر'], ['palm', 'نخيل'], ['day', 'نهار']]],
+    ['theme', 'الثيم', [['lc', 'لاند كروزر'], ['night', 'ليل'], ['desert', 'ليل البر'], ['sand', 'رمل'], ['sea', 'بحر'], ['palm', 'نخيل'],
+      ['carbon', 'كربون'], ['wood', 'خشب'], ['day', 'نهار']]],
     ['limit', 'حد السرعة للتنبيه', [[80, '80'], [100, '100'], [120, '120'], [140, '140']]],
     ['beep', 'صوت عند تجاوز الحد', [[1, 'تشغيل'], [0, 'إيقاف']]],
     ['adhan', 'تنبيه دخول وقت الصلاة', [[1, 'تشغيل'], [0, 'إيقاف']]],
@@ -496,7 +519,10 @@
     var html = '';
     each(SETS, function (s) {
       html += '<div class="set"><span>' + s[1] + '</span><div class="seg">';
-      each(s[2], function (o) { html += '<button data-k="' + s[0] + '" data-v="' + o[0] + '"' + (S[s[0]] === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; });
+      each(s[2], function (o) {
+        var cls = (s[0] === 'theme' ? 'thm t-' + o[0] : '') + (S[s[0]] === o[0] ? ' on' : '');
+        html += '<button data-k="' + s[0] + '" data-v="' + o[0] + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + o[1] + '</button>';
+      });
       html += '</div></div>';
     });
     html += '<div class="row" data-reset="1"><span class="lbl">تصفير الرحلة</span></div>';
@@ -508,14 +534,16 @@
       var val = b.getAttribute('data-v');
       S[key] = isNaN(+val) ? val : +val;
       save('set', S);
-      each(b.parentNode.children, function (x) { x.className = x === b ? 'on' : ''; });
+      each(b.parentNode.children, function (x) { x.className = x.className.replace(/\s*\bon\b/g, '') + (x === b ? ' on' : ''); });
       applySettings();
     });
   }
   function applySettings() {
     lastMin = -1; P.key = '';
-    document.documentElement.className = S.theme && S.theme !== 'night' ? 'th-' + S.theme : '';
+    var th = S.theme || 'lc';
+    document.documentElement.className = (th !== 'night' ? 'th-' + th : '') + (/^(lc|carbon|wood)$/.test(th) ? ' gz-opti' : '');
     limitShow();
+    ticks();
     fit();
     if (N.has) N.call('full', S.full ? '1' : '0');
     if (G.last) { speedShow(G.last.spd); tripShow(); } else { speedShow(0); tripShow(); }
@@ -587,8 +615,10 @@
     if (k === 77) openScreen('map');
     else if (k === 84) openScreen('tv');
     else if (k === 80 && scr === 'tv' && L.tv) L.tv.playFirst();
-    else if (k === 89) ytSheet();
-    else if (k === 85) yt('https://m.youtube.com/');
+    else if (k === 89) openScreen('yt');
+    else if (k === 83 && scr === 'yt') L.yt.search('سورة الملك');
+    else if (k === 80 && scr === 'yt') L.yt.playFirst();
+    else if (k === 85 && N.has) N.call('web', 'https://m.youtube.com/');
     else if (k === 66) tripsSheet();
     else if (k === 27) window.onBackKey();
   });
@@ -601,6 +631,7 @@
     scr = name;
     $(name + 'Scr').hidden = false;
     if (name === 'tv') { L.tv.open(); return; }
+    if (name === 'yt') { L.yt.open(); return; }
     if (L.map) { L.map.open(); return; }
     $('mLoad').hidden = false;
     L.script('js/ksamap.js', function (err) {
@@ -610,7 +641,7 @@
   }
   function closeScreen() {
     if (!scr) return;
-    if (scr === 'tv') L.tv.close(); else if (L.map) L.map.close();
+    if (scr === 'tv') L.tv.close(); else if (scr === 'yt') L.yt.close(); else if (L.map) L.map.close();
     $(scr + 'Scr').hidden = true;
     scr = '';
     lastMin = -1;
@@ -720,41 +751,6 @@
     pickApp('اختر تطبيق الكفرات (TPMS)', apps, function (a) { save('tpms', a.p); if (N.call('launch', a.p) !== '1') toast('ما انفتح ' + a.l); });
   }
 
-  // ---------- YouTube, inside the app (the shell opens it and brings you back) ----------
-  var YTLIVE = 'https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&autoplay=1';
-  function yt(url) {
-    if (!N.has) { window.open(url, '_blank'); return; }
-    if (R.on) rStop();
-    N.call('web', url);
-  }
-  function ytSheet() {
-    var rec = load('ytq', []), html = '<input class="field" id="ytQ" type="text" placeholder="ابحث في يوتيوب أو الصق رابط">' +
-      '<div class="quick"><button class="pill on" data-yt="q">بحث</button><button class="pill" data-yt="home">يوتيوب</button>' +
-      '<button class="pill" data-yt="live">الحرم المكي مباشر</button></div>';
-    if (rec.length) {
-      html += '<p class="note">آخر بحث</p>';
-      each(rec, function (q, i) { html += '<div class="row" data-r="' + i + '"><span class="lbl">' + esc(q) + '</span></div>'; });
-    }
-    html += '<p class="note">يفتح يوتيوب داخل التطبيق، وترجع بزر الرجوع أو «رجوع إلى رحلة».</p>';
-    function go(q) {
-      q = String(q || '').replace(/^\s+|\s+$/g, '');
-      if (!q) { toast('اكتب كلمة البحث'); return; }
-      var id = /(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/.exec(q);
-      if (id) { yt('https://www.youtube.com/embed/' + id[1] + '?autoplay=1'); return; }
-      rec = [q].concat(rec.filter(function (x) { return x !== q; })).slice(0, 6);
-      save('ytq', rec);
-      yt('https://m.youtube.com/results?search_query=' + encodeURIComponent(q));
-    }
-    openSheet('يوتيوب', html, function (b) {
-      var a = b.getAttribute('data-yt'), r = b.getAttribute('data-r');
-      if (r !== null) go(rec[+r]);
-      else if (a === 'home') yt('https://m.youtube.com/');
-      else if (a === 'live') yt(YTLIVE);
-      else if (a === 'q') go($('ytQ').value);
-    });
-    on($('ytQ'), 'keydown', function (e) { if (e.keyCode === 13) go($('ytQ').value); });
-  }
-
   // ---------- desert suggestions: the sand seas and known spots, nearest first, with the weather's word ----------
   L.DESERTS = [['الربع الخالي', 20.2, 50.0, 1], ['النفود الكبير', 28.4, 41.3, 1], ['الدهناء', 25.6, 47.6, 0], ['الصمان', 26.5, 48.3, 0],
     ['الجافورة', 24.2, 50.1, 0], ['نفود الدحي', 22.4, 45.0, 0], ['عروق بني معارض', 19.6, 45.4, 0], ['حرة خيبر', 25.6, 39.9, 0],
@@ -796,6 +792,37 @@
     });
   }
 
+  // ---------- the sky: Qibla without a compass (by the sun, or the North Star at night) and the moon tonight ----------
+  function sunNow(d, lat, lon) {
+    var s = sun(d.getTime() / 864e5 + 2440587.5), ut = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+    var ha = (ut + lon / 15 + s.eqt - 12) * 15;
+    return { alt: Math.asin(sin(lat) * sin(s.decl) + cos(lat) * cos(s.decl) * cos(ha)) / RAD,
+      az: fix(Math.atan2(-sin(ha), tan(s.decl) * cos(lat) - sin(lat) * cos(ha)) / RAD, 360) };
+  }
+  function moonNow(d) {
+    var P0 = 29.530589, age = ((d.getTime() / 864e5 - 10962.76) % P0 + P0) % P0, ill = Math.round((1 - Math.cos(2 * Math.PI * age / P0)) * 50);
+    var n = age < 1.5 ? 'محاق' : age < 6.4 ? 'هلال' : age < 8.9 ? 'تربيع أول' : age < 13.8 ? 'أحدب متزايد' : age < 15.8 ? 'بدر' :
+      age < 20.8 ? 'أحدب متناقص' : age < 23.3 ? 'تربيع أخير' : age < 28 ? 'هلال آخر الشهر' : 'محاق';
+    return { n: n, ill: ill };
+  }
+  function turn(from, to) {
+    var d = Math.round(((to - from) % 360 + 540) % 360 - 180);
+    return Math.abs(d) < 4 ? 'القبلة أمامك تقريباً' : 'ثم لف ' + (d > 0 ? 'يمين ' : 'يسار ') + dg(Math.abs(d)) + '°';
+  }
+  function skySheet() {
+    var f = G.last, lat = f ? f.lat : loc.lat, lon = f ? f.lon : loc.lon, now = new Date(), q = bearing(lat, lon, KAABA[0], KAABA[1]);
+    var sn = sunNow(now, lat, lon), mn = moonNow(now), html = '<div class="wxnow"><b dir="ltr">' + dg(Math.round(q)) + '°</b><span>اتجاه القبلة<small>' +
+      WIND8[Math.round(q / 45) % 8] + ' من موقعك</small></span></div>';
+    if (sn.alt > 3) html += '<p class="verdict">واجه الشمس، ' + turn(sn.az, q) + '</p><p class="note">الشمس الآن باتجاه ' + dg(Math.round(sn.az)) + '°.</p>';
+    else html += '<p class="verdict">واجه النجم القطبي (الشمال)، ' + turn(0, q) + '</p><p class="note">النجم القطبي ثابت في الشمال، تلقاه بعد ذيل الدب الأكبر.</p>';
+    html += '<div class="row"><span class="lbl">القمر الليلة</span><b>' + mn.n + ' ' + dg(mn.ill) + '٪</b></div>' +
+      '<div class="row"><span class="lbl">الشروق</span><b dir="ltr">' + hm(new Date(P.t[1])) + ' ' + ap(new Date(P.t[1])) + '</b></div>' +
+      '<div class="row"><span class="lbl">الغروب</span><b dir="ltr">' + hm(new Date(P.t[4])) + ' ' + ap(new Date(P.t[4])) + '</b></div>' +
+      '<p class="note">بدون بوصلة: الاتجاه يحسب من موقعك والوقت.</p>';
+    openSheet('القبلة والسماء', html, function () { /* nothing to tap */ });
+  }
+  on($('qibla'), 'click', skySheet);
+
   // ---------- the feature row ----------
   var featLong = 0, featLongDone = false;
   on($('feat'), 'touchstart', function (e) {
@@ -809,8 +836,7 @@
     var b = closest(e.target, function (x) { return x.getAttribute && x.getAttribute('data-f'); });
     if (!b) return;
     var f = b.getAttribute('data-f');
-    if (f === 'map' || f === 'tv') openScreen(f);
-    else if (f === 'yt') ytSheet();
+    if (f === 'map' || f === 'tv' || f === 'yt') openScreen(f);
     else if (f === 'tpms') tires(false);
     else if (f === 'trips') tripsSheet();
   });
@@ -820,12 +846,18 @@
   L.G = G; L.dist = dist; L.bearing = bearing; L.dg = dg; L.toast = toast; L.openSheet = openSheet;
   L.closeSheet = closeSheet; L.esc = esc; L.radioStop = function () { if (R.on) rStop(); }; L.onFix = [];
   L.home = function () { return { lat: loc.lat, lon: loc.lon }; };
+  L.appList = appList; L.pickApp = pickApp; L.icon = icon;
 
   // ---------- start ----------
   $('rNext').innerHTML = ICON.next;
   each(document.querySelectorAll('#feat [data-ic]'), function (el) { el.innerHTML = ICON[el.getAttribute('data-ic')]; });
   wxShow();
   setTimeout(function () { weather(false); }, 4000);
+  var ytb = load('ytBack', null);           // back from a YouTube video: the list again
+  if (ytb && Date.now() - ytb.at < 30 * 60000) {
+    save('ytBack', null);
+    setTimeout(function () { openScreen('yt'); L.yt.restore(ytb); }, 200);
+  }
   setInterval(function () { weather(false); }, 10 * 60000);
   $('setBtn').innerHTML = ICON.gear;
   fit();

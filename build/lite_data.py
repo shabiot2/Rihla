@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """lite_data.py — the offline data of رحلة لايت, cut from web/data/ksa.js (see web/data/LICENSES.txt):
 
-  lite/js/ksamap.js  the desert map, the Kingdom only: its outline, regions, highways, railways, airports and every
-                     city/village (Arabic names); the land and borders around it for the coasts
+  lite/js/ksamap.js  the base of the desert map, the Kingdom only: its outline, regions, airports and every city and
+                     village (official Arabic names); the land around it for the coasts. Roads, wadis and the rest
+                     come from OpenStreetMap (build/osm_tiles.py → lite/map)
   lite/js/ksadis.js  the districts of the cities (outlines and Arabic names), for the map zoomed into a city
   lite/js/cities.js  cities and towns for the place name on the home screen
 
@@ -56,7 +57,7 @@ def main():
     roads = [r for r in d['roads'] if touches(r[2])]
     rail = [r for r in d['rail'] if touches(r)]
     air = [a for a in d['air'] if inside(a[1], a[2])]
-    m = {'Q': d['Q'], 'land': d['land'], 'ksa': d['ksa'], 'roads': roads, 'rail': rail,
+    m = {'Q': d['Q'], 'land': d['land'], 'ksa': d['ksa'],
          'air': air, 'reg': [[r[1], r[3], r[4], r[5]] for r in d['reg']],
          'cit': [[c[1], c[3], c[4], c[5]] for c in d['cit']]}
     print('roads %d of %d, railways %d of %d, airports %d of %d inside the Kingdom' %

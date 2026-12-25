@@ -1,0 +1,69 @@
+/* skins.css — what each theme adds beyond its colours (themes.css): surfaces, patterns, the night sky.
+   Light on the GPU of an old head unit: gradients and small SVG pictures, no blur, no animation. */
+
+/* لاند كروزر: graphite, brushed tiles with a chrome edge, ice-white light */
+html.th-lc #app { background: linear-gradient(180deg, #12161B 0%, #0B0D10 34%, #0B0D10 100%); }
+html.th-lc #feat button, html.th-lc .round, html.th-lc .app {
+  background-image: linear-gradient(180deg, #252B33 0%, #171B20 55%, #13161A 100%);
+  border: 1px solid #2E353E; box-shadow: inset 0 1px 0 rgba(255,255,255,.07); box-sizing: border-box; }
+html.th-lc #rPlay.on { background-image: none; border-color: #7FC8FF; }
+html.th-lc #top { border-bottom: 1px solid #22282F; padding-bottom: 1rem; }
+html.th-lc #hm { color: #F6F9FC; }
+html.th-lc #prayer, html.th-lc .t { border-top-color: #22282F; }
+
+/* ليل البر: the desert sky with its stars, and the dunes under the clock */
+html.th-desert #app {
+  background:
+    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='260'%3E%3Cg fill='%23F3EEE3'%3E%3Ccircle cx='22' cy='18' r='1'/%3E%3Ccircle cx='64' cy='52' r='.7'/%3E%3Ccircle cx='118' cy='14' r='1.2'/%3E%3Ccircle cx='160' cy='64' r='.6'/%3E%3Ccircle cx='205' cy='30' r='.9'/%3E%3Ccircle cx='248' cy='9' r='.6'/%3E%3Ccircle cx='286' cy='58' r='1.1'/%3E%3Ccircle cx='330' cy='24' r='.7'/%3E%3Ccircle cx='372' cy='46' r='1'/%3E%3Ccircle cx='44' cy='96' r='.6'/%3E%3Ccircle cx='96' cy='120' r='.9'/%3E%3Ccircle cx='182' cy='104' r='.7'/%3E%3Ccircle cx='232' cy='140' r='.6'/%3E%3Ccircle cx='310' cy='112' r='.9'/%3E%3Ccircle cx='356' cy='150' r='.6'/%3E%3Ccircle cx='140' cy='176' r='.5'/%3E%3Ccircle cx='268' cy='190' r='.7'/%3E%3Ccircle cx='18' cy='200' r='.6'/%3E%3C/g%3E%3C/svg%3E") top center / 100% auto no-repeat,
+    linear-gradient(180deg, #070A16 0%, #0E1428 45%, #0B0F1E 100%); }
+html.th-desert #clock {
+  background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 42 C60 20 110 22 170 38 S290 58 400 30 V60 H0z' fill='%23161D35'/%3E%3Cpath d='M0 52 C80 36 150 40 220 50 S340 60 400 46 V60 H0z' fill='%231B2340'/%3E%3C/svg%3E") bottom / 100% 40% no-repeat; }
+html.th-desert #hm { color: #F6F1E6; }
+
+/* كربون: woven carbon, red light */
+html.th-carbon body {
+  background-color: #0C0C0D;
+  background-image: linear-gradient(45deg, #131315 25%, transparent 25%, transparent 75%, #131315 75%),
+    linear-gradient(45deg, #131315 25%, transparent 25%, transparent 75%, #131315 75%);
+  background-size: 8px 8px; background-position: 0 0, 4px 4px; }
+html.th-carbon #app { background: rgba(12,12,13,.55); }
+html.th-carbon #feat button, html.th-carbon .round, html.th-carbon .app {
+  background-image: linear-gradient(180deg, #232326, #161618); border: 1px solid #333338; box-sizing: border-box; }
+html.th-carbon #feat i { color: #FF453A; }
+
+/* خشب: the walnut and beige leather of a luxury cabin, chrome edges */
+html.th-wood #app { background: linear-gradient(180deg, #1A130C 0%, #120D09 40%); }
+html.th-wood #feat button, html.th-wood .round, html.th-wood .app {
+  background-image: repeating-linear-gradient(97deg, rgba(255,235,200,.035) 0, rgba(255,235,200,.035) 2px, transparent 2px, transparent 7px),
+    linear-gradient(180deg, #3B2918 0%, #24180E 100%);
+  border: 1px solid #6E5A43; box-sizing: border-box; }
+html.th-wood #top { border-bottom: 1px solid #3C2C1E; padding-bottom: 1rem; }
+
+/* رمل: soft dune lines behind the trip */
+html.th-sand #app { background: linear-gradient(180deg, #1C150D 0%, #15100A 50%); }
+html.th-sand #drive {
+  background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C80 40 160 44 240 66 S360 86 400 60' fill='none' stroke='%23E8B460' stroke-opacity='.08' stroke-width='2'/%3E%3Cpath d='M0 86 C90 62 170 66 250 82 S360 96 400 80' fill='none' stroke='%23E8B460' stroke-opacity='.06' stroke-width='2'/%3E%3C/svg%3E") bottom / 100% 60% no-repeat; }
+
+/* بحر: the Gulf at night */
+html.th-sea #app { background: linear-gradient(180deg, #08202C 0%, #061219 45%); }
+
+/* نخيل: palm shade */
+html.th-palm #app { background: linear-gradient(180deg, #0C1D14 0%, #08130E 45%); }
+
+/* نهار: light, for a bright day */
+html.th-day .suv { fill: #101820; opacity: .06; }
+html.th-day .g-face { fill: #F7F9FB; }
+html.th-day .g-ticks line, html.th-day .g-ticks text { stroke: #101820; fill: #101820; }
+
+/* the theme previews in the settings */
+.seg button.thm { min-width: 15rem; padding-top: 6.6rem; position: relative; }
+.seg button.thm:before { content: ''; position: absolute; top: 1.2rem; left: 1.4rem; right: 1.4rem; height: 4.2rem; border-radius: 1rem; }
+.thm.t-lc:before { background: linear-gradient(90deg, #0B0D10 40%, #7FC8FF 40%, #7FC8FF 55%, #C7CFD8 55%); }
+.thm.t-night:before { background: linear-gradient(90deg, #0A0F16 50%, #F4B23E 50%); }
+.thm.t-desert:before { background: linear-gradient(90deg, #0E1428 50%, #F0B65A 50%); }
+.thm.t-sand:before { background: linear-gradient(90deg, #271E14 50%, #E8B460 50%); }
+.thm.t-sea:before { background: linear-gradient(90deg, #0F2331 50%, #3FD0C9 50%); }
+.thm.t-palm:before { background: linear-gradient(90deg, #11261A 50%, #D9B44A 50%); }
+.thm.t-carbon:before { background: linear-gradient(90deg, #18181A 50%, #FF453A 50%); }
+.thm.t-wood:before { background: linear-gradient(90deg, #3B2918 50%, #D8B27A 50%); }
+.thm.t-day:before { background: linear-gradient(90deg, #EEF1F4 50%, #B86E00 50%); border: 1px solid #C3CCD6; }
