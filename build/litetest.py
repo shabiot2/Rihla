@@ -138,6 +138,14 @@ def main():
     time.sleep(10)
     check('the back key comes back from YouTube to the app', running())
     shot('lite_yt_back')
+    # Google Maps on this old WebView: G its embedded map (satellite), K the full site
+    for key, name in (('35', 'lite_gmaps_embed'), ('39', 'lite_gmaps_web')):
+        adb('shell', 'input', 'keyevent', key)
+        time.sleep(30)
+        check('Google Maps (' + name + ') opens inside the app', running())
+        shot(name)
+        adb('shell', 'input', 'keyevent', '4')
+        time.sleep(8)
     log = adb('logcat', '-d', timeout=60)
     crash = [l for l in log.splitlines() if 'FATAL EXCEPTION' in l or ('AndroidRuntime' in l and ' E ' in l)]
     check('no crash in the log', not crash, crash[:6])
