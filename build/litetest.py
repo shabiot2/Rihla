@@ -45,8 +45,11 @@ def shot(name):
     if os.environ.get('SHOTS'):
         small = im.resize((im.width * 480 // im.height, 480))
         buf = io.BytesIO()
-        small.save(buf, 'JPEG', quality=72)
-        print('SHOT %s %s' % (name, base64.b64encode(buf.getvalue()).decode()), flush=True)
+        small.save(buf, 'JPEG', quality=70)
+        data = base64.b64encode(buf.getvalue()).decode()
+        parts = [data[i:i + 16000] for i in range(0, len(data), 16000)]     # long log lines get cut: in pieces
+        for i, part in enumerate(parts):
+            print('SHOT %s %d/%d %s' % (name, i + 1, len(parts), part), flush=True)
     return stat.stddev[0]
 
 
