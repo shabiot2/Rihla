@@ -619,8 +619,7 @@
     else if (k === 83 && scr === 'yt') L.yt.search('سورة الملك');
     else if (k === 80 && scr === 'yt') L.yt.playFirst();
     else if (k === 85 && N.has) N.call('web', 'https://m.youtube.com/');
-    else if (k === 71 && N.has) N.call('web', 'https://maps.google.com/maps?q=' + loc.lat + ',' + loc.lon + '&z=14&t=k&output=embed');
-    else if (k === 75 && N.has) N.call('web', 'https://www.google.com/maps/@' + loc.lat + ',' + loc.lon + ',14z');
+    else if (k === 76 && scr === 'map' && L.map) L.map.layer();
     else if (k === 66) tripsSheet();
     else if (k === 27) window.onBackKey();
   });

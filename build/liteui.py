@@ -113,6 +113,8 @@ def main():
         shot(pw, 768, 1024, 'map_wadi', (2026, 12, 24, 16, 0), wadi + ['key:M', 'wait:4000'], {'mapZ': 12.5})
         khuraim = [FIX % (25.3800, 47.2800, 0, 0, 6)]
         shot(pw, 768, 1024, 'map_desert_tracks', (2026, 12, 24, 16, 0), khuraim + ['key:M', 'wait:4000'], {'mapZ': 11.5})
+        shot(pw, 768, 1024, 'map_sat_offline', (2026, 12, 24, 16, 0), wadi + ['key:M', 'wait:1500', 'click:#mLayer', 'wait:2500'],
+             expect="/on-layer/.test(document.getElementById('mLayer').className)")
         shot(pw, 768, 1024, 'map_find', (2026, 12, 24, 16, 0), wadi + ['key:M', 'wait:1500', 'click:#mFind', 'wait:2500',
              "document.getElementById('mQ').value='حنيفة'; document.getElementById('mQ').dispatchEvent(new Event('input'))", 'wait:1500'],
              expect="document.querySelectorAll('#mRes .row').length > 0")
