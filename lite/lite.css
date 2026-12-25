@@ -191,7 +191,7 @@ html.gz-opti #speed small { font-size: 2.1rem; margin-top: 0; }
 .m-side .round { margin-top: 1.6rem; font-size: 5rem; line-height: 7.6rem; text-align: center; background: rgba(22,32,43,.92); }
 .m-side svg { margin-top: 2.2rem; }
 #mNorth .nn { fill: #FF5B4F; }
-.m-side .on-me { color: #F4B23E; }
+.m-side .on-me, .m-side .on-layer { color: #F4B23E; }
 .m-right { left: auto; right: 2.4rem; bottom: auto; top: 0.8rem; }
 .m-osm { position: absolute; right: 2.4rem; bottom: .4rem; font-size: 1.7rem; color: #8D9AAB; opacity: .8; direction: ltr; }
 .yt-bar { display: -webkit-flex; display: flex; padding: 1.6rem 3rem 0; -webkit-flex: none; flex: none; }

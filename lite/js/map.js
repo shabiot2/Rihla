@@ -9,7 +9,7 @@
   var M = L.map = {};
   var cv = $('mapCv'), cx = cv.getContext('2d'), box = $('mapBox');
   var W = 0, H = 0, PR = 1, D = null, isOpen = false, queued = false, disState = 0;
-  var V = { x: 0, y: 0, z: 12, follow: true, rot: 0, up: L.load('mapUp', 0), fast: false };
+  var V = { x: 0, y: 0, z: 12, follow: true, rot: 0, up: L.load('mapUp', 0), fast: false, layer: L.load('mapLayer', 'map') };
   var wp = L.load('wp', []);
 
   function wx(lon) { return (lon + 180) / 360 * WORLD; }
@@ -79,18 +79,21 @@
     cx.fillRect(0, 0, W, H);
     cx.lineJoin = 'round'; cx.lineCap = 'round';
     var z = V.z, i, f;
-    // the neighbours only as dark land for the coasts; the Kingdom in the colour of its sand
-    cx.fillStyle = '#121820';
-    cx.beginPath();
-    each(D.land, function (l) { if (vis(l.b)) each(l.rings, function (r) { path(r.p, true); }); });
-    cx.fill('evenodd');
+    var sat = V.layer === 'sat';
+    if (sat) satellite(z);
+    else {
+      // the neighbours only as dark land for the coasts; the Kingdom in the colour of its sand
+      cx.fillStyle = '#121820';
+      cx.beginPath();
+      each(D.land, function (l) { if (vis(l.b)) each(l.rings, function (r) { path(r.p, true); }); });
+      cx.fill('evenodd');
+    }
     cx.beginPath();
     each(D.ksa, function (r) { if (vis(r.b)) path(r.p, true); });
-    cx.fillStyle = '#2A2419';
-    cx.fill('evenodd');
+    if (!sat) { cx.fillStyle = '#2A2419'; cx.fill('evenodd'); }
     cx.save();
     cx.clip();                                   // everything below stays inside the Kingdom
-    if (z >= 10) districts(z);
+    if (z >= 10 && !sat) districts(z);
     if (z >= 5.5) {
       cx.strokeStyle = '#5C4F39'; cx.lineWidth = 1; dash([5, 5]);
       cx.beginPath();
@@ -177,7 +180,7 @@
     [3, '#DCD4BF', 2.1, 8, 0, 1], [2, '#E9D79A', 2.5, 0, 0, 1], [1, '#EBC676', 2.9, 0, 0, 1], [0, '#F2B95C', 3.3, 0, 0, 1]];
   function osm(z) {
     var tiles = inView(z), i, k, f, st, w = Math.max(0.65, Math.min(2.6, (z - 6) / 3.2));
-    for (k = 0; k < AREA.length; k++) {
+    for (k = 0; k < AREA.length && V.layer !== 'sat'; k++) {
       var c = AREA[k][0], any = false;
       cx.beginPath();
       for (i = 0; i < tiles.length; i++) each(tiles[i].a, function (g) { if (g.c === c && vis(g.b)) { any = true; each(g.rings, function (r) { path(r.p, true); }); } });
@@ -202,6 +205,56 @@
     dash([]);
     M.tiles = tiles;
   }
+  // ---------- satellite pictures (Esri World Imagery, needs internet; what was seen stays in the WebView cache) ----------
+  var SAT = {}, satOrder = [], SATURL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
+  function satImg(z, x, y) {
+    var key = z + '/' + y + '/' + x, im = SAT[key];
+    if (im) return im.ok ? im : null;
+    im = SAT[key] = new Image();
+    im.ok = false;
+    im.onload = function () { im.ok = true; redraw(); };
+    im.onerror = function () { if (!im.http) { im.http = true; im.src = SATURL.replace(/^https:/, 'http:') + key; } };
+    im.src = SATURL + key;
+    satOrder.push(key);
+    while (satOrder.length > 160) { var old = satOrder.shift(); if (SAT[old]) { SAT[old].onload = SAT[old].onerror = null; delete SAT[old]; } }
+    return null;
+  }
+  function satellite(z) {
+    var tz = Math.max(3, Math.min(18, Math.round(z + 0.3))), n = Math.pow(2, tz), span = WORLD / n, k = span / 256;
+    cx.fillStyle = '#10141A';
+    cx.fillRect(0, 0, W, H);
+    for (var tx = Math.floor(vb[0] / span); tx <= Math.floor(vb[2] / span); tx++) {
+      for (var ty = Math.max(0, Math.floor(vb[1] / span)); ty <= Math.min(n - 1, Math.floor(vb[3] / span)); ty++) {
+        var x = ((tx % n) + n) % n, im = satImg(tz, x, ty), pz = tz, px = x, py = ty, sub = 0;
+        while (!im && sub < 4 && pz > 3) {            // while it loads: the coarser picture, enlarged
+          pz--; px = px >> 1; py = py >> 1; sub++;
+          var pk = SAT[pz + '/' + py + '/' + px];
+          im = pk && pk.ok ? pk : null;
+        }
+        if (!im) continue;
+        var wx0 = tx * span, wy0 = ty * span;
+        cx.setTransform(PR * s * cs * k, PR * s * sn * k, -PR * s * sn * k, PR * s * cs * k,
+          PR * (ox + s * cs * (wx0 - V.x) - s * sn * (wy0 - V.y)), PR * (oy + s * sn * (wx0 - V.x) + s * cs * (wy0 - V.y)));
+        if (sub) {
+          var cw = 256 / (1 << sub);
+          cx.drawImage(im, (x - (px << sub)) * cw, (ty - (py << sub)) * cw, cw, cw, 0, 0, 256.8, 256.8);
+        } else cx.drawImage(im, 0, 0, 256.8, 256.8);
+      }
+    }
+    cx.setTransform(PR, 0, 0, PR, 0, 0);
+  }
+  M.layer = function () {
+    V.layer = V.layer === 'sat' ? 'map' : 'sat';
+    L.save('mapLayer', V.layer);
+    layerBtn();
+    L.toast(V.layer === 'sat' ? 'قمر صناعي: يحتاج إنترنت، والطرق والأودية فوقه' : 'خريطة البر: تشتغل بدون نت');
+    redraw();
+  };
+  function layerBtn() {
+    $('mLayer').className = 'round small' + (V.layer === 'sat' ? ' on-layer' : '');
+    $('mCredit').textContent = V.layer === 'sat' ? '© Esri, Maxar, OpenStreetMap' : '© OpenStreetMap';
+  }
+
   // small signs for what matters in the desert: fuel, wells, mosques, hospitals, camps, peaks
   var PSIGN = { 76: [10.5, '#C9A46A'], 77: [11, '#5DB3E8'], 78: [11, '#5DB3E8'], 80: [11, '#F4B23E'], 81: [14, '#5CCB8A'], 82: [12, '#FF5B4F'],
     83: [13, '#6EA8FF'], 84: [11, '#F0B65A'], 85: [10, '#E6C36A'] };
@@ -719,6 +772,7 @@
   on($('mFind'), 'click', findSheet);
   on($('mNear'), 'click', function () { nearSheet(); });
   on($('mApps'), 'click', mapApps);
+  on($('mLayer'), 'click', function () { M.layer(); });
   function drawFlash() {
     var f = M.flash;
     if (!f) return;
@@ -737,7 +791,7 @@
     V.z = L.load('mapZ', f ? 11 : 9);
     if (f) { V.follow = true; } else { V.follow = false; V.x = wx(h.lon); V.y = wy(h.lat); }
     if (at) { V.follow = false; V.x = wx(at.lon); V.y = wy(at.lat); V.z = at.z; L.mapAt = null; }   // «على الخريطة» from the suggestions
-    follow(); meBtn(); northBtn(); size(); info();
+    follow(); meBtn(); northBtn(); layerBtn(); size(); info();
   };
   M.close = function () { isOpen = false; L.trackSave(); };
 })();

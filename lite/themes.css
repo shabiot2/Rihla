@@ -59,7 +59,7 @@ html.th-lc .brand { color: #56606B; }
 html.th-lc .screen { background: #0B0D10; }
 html.th-lc .m-load { color: #9BA6B2; }
 html.th-lc .m-side .round { background: rgba(23,27,32,.92); }
-html.th-lc .m-side .on-me { color: #7FC8FF; }
+html.th-lc .m-side .on-me, html.th-lc .m-side .on-layer { color: #7FC8FF; }
 html.th-lc .m-osm { color: #9BA6B2; }
 html.th-lc .yt-chips button { background: #171B20; }
 html.th-lc .vid { border-bottom: 1px solid #1C2026; }
@@ -146,7 +146,7 @@ html.th-desert .brand { color: #5F5E7A; }
 html.th-desert .screen { background: #0B0F1E; }
 html.th-desert .m-load { color: #A9A6B8; }
 html.th-desert .m-side .round { background: rgba(22,28,48,.92); }
-html.th-desert .m-side .on-me { color: #F0B65A; }
+html.th-desert .m-side .on-me, html.th-desert .m-side .on-layer { color: #F0B65A; }
 html.th-desert .m-osm { color: #A9A6B8; }
 html.th-desert .yt-chips button { background: #161C30; }
 html.th-desert .vid { border-bottom: 1px solid #1B2238; }
@@ -233,7 +233,7 @@ html.th-carbon .brand { color: #5C5C62; }
 html.th-carbon .screen { background: #0C0C0D; }
 html.th-carbon .m-load { color: #A2A2A8; }
 html.th-carbon .m-side .round { background: rgba(24,24,26,.92); }
-html.th-carbon .m-side .on-me { color: #FF453A; }
+html.th-carbon .m-side .on-me, html.th-carbon .m-side .on-layer { color: #FF453A; }
 html.th-carbon .m-osm { color: #A2A2A8; }
 html.th-carbon .yt-chips button { background: #18181A; }
 html.th-carbon .vid { border-bottom: 1px solid #1D1D20; }
@@ -320,7 +320,7 @@ html.th-wood .brand { color: #74644F; }
 html.th-wood .screen { background: #120D09; }
 html.th-wood .m-load { color: #BFA98C; }
 html.th-wood .m-side .round { background: rgba(34,24,15,.92); }
-html.th-wood .m-side .on-me { color: #D8B27A; }
+html.th-wood .m-side .on-me, html.th-wood .m-side .on-layer { color: #D8B27A; }
 html.th-wood .m-osm { color: #BFA98C; }
 html.th-wood .yt-chips button { background: #22180F; }
 html.th-wood .vid { border-bottom: 1px solid #281C12; }
@@ -407,7 +407,7 @@ html.th-sand .brand { color: #6E604B; }
 html.th-sand .screen { background: #15100A; }
 html.th-sand .m-load { color: #B6A68C; }
 html.th-sand .m-side .round { background: rgba(39,30,20,.92); }
-html.th-sand .m-side .on-me { color: #E8B460; }
+html.th-sand .m-side .on-me, html.th-sand .m-side .on-layer { color: #E8B460; }
 html.th-sand .m-osm { color: #B6A68C; }
 html.th-sand .yt-chips button { background: #271E14; }
 html.th-sand .vid { border-bottom: 1px solid #2B2117; }
@@ -494,7 +494,7 @@ html.th-sea .brand { color: #4B6A78; }
 html.th-sea .screen { background: #061219; }
 html.th-sea .m-load { color: #8EB2C2; }
 html.th-sea .m-side .round { background: rgba(15,35,49,.92); }
-html.th-sea .m-side .on-me { color: #3FD0C9; }
+html.th-sea .m-side .on-me, html.th-sea .m-side .on-layer { color: #3FD0C9; }
 html.th-sea .m-osm { color: #8EB2C2; }
 html.th-sea .yt-chips button { background: #0F2331; }
 html.th-sea .vid { border-bottom: 1px solid #132A3B; }
@@ -581,7 +581,7 @@ html.th-palm .brand { color: #516A57; }
 html.th-palm .screen { background: #08130E; }
 html.th-palm .m-load { color: #97B19F; }
 html.th-palm .m-side .round { background: rgba(17,38,26,.92); }
-html.th-palm .m-side .on-me { color: #D9B44A; }
+html.th-palm .m-side .on-me, html.th-palm .m-side .on-layer { color: #D9B44A; }
 html.th-palm .m-osm { color: #97B19F; }
 html.th-palm .yt-chips button { background: #11261A; }
 html.th-palm .vid { border-bottom: 1px solid #152D20; }
@@ -668,7 +668,7 @@ html.th-day .brand { color: #8E9AA8; }
 html.th-day .screen { background: #EEF1F4; }
 html.th-day .m-load { color: #4F5D6E; }
 html.th-day .m-side .round { background: rgba(255,255,255,.92); }
-html.th-day .m-side .on-me { color: #B86E00; }
+html.th-day .m-side .on-me, html.th-day .m-side .on-layer { color: #B86E00; }
 html.th-day .m-osm { color: #4F5D6E; }
 html.th-day .yt-chips button { background: #FFFFFF; }
 html.th-day .vid { border-bottom: 1px solid #DCE2E9; }
