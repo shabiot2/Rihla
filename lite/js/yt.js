@@ -6,15 +6,15 @@
   var Y = L.yt = {};
   var LIVE = 'https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&autoplay=1';
   var TOPICS = ['تلاوات خاشعة', 'أخبار السعودية', 'رحلات برية', 'تطعيس', 'طبخ كبسة'];
-  var items = [], q = '';
+  var items = [], q = '', lastId = '';
 
-  function open(url) {
-    L.save('ytBack', { at: Date.now(), q: q, items: items });      // the list comes back when you return
+  function open(url, id) {
+    L.save('ytBack', { at: Date.now(), q: q, items: items, id: id || '' });      // the list comes back when you return
     if (!L.N.has) { window.open(url, '_blank'); return; }
     L.radioStop();
     L.N.call('web', url);
   }
-  function play(id) { open('https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3'); }
+  function play(id) { open('https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3', id); }
 
   // ---------- reading the results page ----------
   function unescape(s) {           // the mobile page keeps its data in a JavaScript string: \x22, \u0627, \\ …
@@ -79,7 +79,7 @@
     $('ytChips').innerHTML = html;
   }
   function render() {
-    var html = '';
+    var html = lastId ? '<div class="row" data-watch="' + lastId + '"><span class="lbl">ما اشتغل الفيديو؟ افتحه من موقع يوتيوب</span><span class="mark">افتح</span></div>' : '';
     each(items, function (v, i) {
       html += '<div class="vid" data-i="' + i + '"><img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" alt=""><span class="lbl">' + L.esc(v.t) +
         '<small><span class="dur' + (v.d ? '' : ' lv') + '">' + (v.d ? L.dg(v.d) : 'مباشر') + '</span>' + L.esc(v.c) + '</small></span></div>';
@@ -92,7 +92,7 @@
     if (!text) { L.toast('اكتب كلمة البحث'); return; }
     var id = /(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/.exec(text);
     if (id) { play(id[1]); return; }
-    q = text;
+    q = text; lastId = '';
     $('ytQ').value = text;
     var rec = L.load('ytq', []);
     rec = [text].concat(rec.filter(function (x) { return x !== text; })).slice(0, 6);
@@ -108,9 +108,11 @@
   on($('ytQ'), 'keydown', function (e) { if (e.keyCode === 13) search($('ytQ').value); });
   function tap(e) {
     var el = e.target;
-    while (el && el.getAttribute && !(el.getAttribute('data-i') || el.getAttribute('data-q') || el.getAttribute('data-live') || el.getAttribute('data-site'))) el = el.parentNode;
+    while (el && el.getAttribute && !(el.getAttribute('data-i') || el.getAttribute('data-q') || el.getAttribute('data-live') || el.getAttribute('data-site') ||
+      el.getAttribute('data-watch'))) el = el.parentNode;
     if (!el || !el.getAttribute) return;
-    if (el.getAttribute('data-live')) open(LIVE);
+    if (el.getAttribute('data-watch')) open('https://m.youtube.com/watch?v=' + el.getAttribute('data-watch'));
+    else if (el.getAttribute('data-live')) open(LIVE);
     else if (el.getAttribute('data-q')) search(el.getAttribute('data-q'));
     else if (el.getAttribute('data-site')) open(q && el.getAttribute('data-site') === '1' ? 'https://m.youtube.com/results?search_query=' + encodeURIComponent(q) : 'https://m.youtube.com/');
     else { var v = items[+el.getAttribute('data-i')]; if (v) play(v.id); }
@@ -123,7 +125,7 @@
     if (items.length) render(); else msg('ابحث عن أي فيديو، أو اختر من فوق.');
   };
   Y.close = function () { /* nothing running */ };
-  Y.restore = function (b) { q = b.q || ''; items = b.items || []; $('ytQ').value = q; Y.open(); };
+  Y.restore = function (b) { q = b.q || ''; items = b.items || []; lastId = b.id || ''; $('ytQ').value = q; Y.open(); };
   Y.search = search;
   Y.playFirst = function () { if (items[0]) play(items[0].id); };
 })();
