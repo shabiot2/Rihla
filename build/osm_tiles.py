@@ -1,0 +1,463 @@
+#!/usr/bin/env python3
+"""osm_tiles.py — the detailed desert map of رحلة لايت, from OpenStreetMap (© OpenStreetMap contributors, ODbL).
+
+    python3 build/osm_tiles.py --border ksa.geojson          # the Kingdom's border (from web/data/ksa.js) for osmium
+    python3 build/osm_tiles.py saudi.osm.pbf lite/map        # the tiles (needs: pip install osmium)
+
+Everything a desert trip needs, in three levels of detail so a weak head unit draws only what it shows:
+  6/x/y.json   whole country (z5.5–8): main roads, the long wadis, big sand, water, cities and towns
+  8/x/y.json   a region (z8–10): + secondary roads, every named wadi and شعيب, villages, localities, peaks
+  10/x/y.json  close (z10+): everything — tracks, every wadi and stream, farms, wells, fuel, mosques…
+  search.json  names to search for (places, wadis, mountains…); pois.json  fuel, mosques, wells, hospitals, camps
+A tile: {"n": names, "l": lines [class, name, x0, y0, dx, dy…], "a": areas [class, name, ring, ring…],
+"p": points [class, name, x, y]}; coordinates in the tile, in steps of Q units (world = 256·2^17 units).
+"""
+import json
+import math
+import os
+import sys
+
+WORLD = 256 * (1 << 17)
+LEVELS = {6: 64, 8: 16, 10: 1}            # tile zoom → coordinate step (units ≈ 1.1 m)
+TOL = {6: 300, 8: 70, 10: 3}               # simplification, in units
+
+# ---- classes (the same numbers in lite/js/map.js) ----
+HW = {'motorway': 0, 'motorway_link': 0, 'trunk': 1, 'trunk_link': 1, 'primary': 2, 'primary_link': 2, 'secondary': 3,
+      'secondary_link': 3, 'tertiary': 4, 'tertiary_link': 4, 'unclassified': 5, 'road': 5, 'residential': 6,
+      'living_street': 6, 'service': 6, 'track': 7, 'path': 8, 'bridleway': 8}
+WW = {'river': 20, 'wadi': 20, 'stream': 21, 'canal': 22, 'drain': 22, 'ditch': 22}
+PLACE = {'city': 70, 'town': 71, 'village': 72, 'hamlet': 73, 'isolated_dwelling': 73, 'farm': 73, 'locality': 74,
+         'suburb': 75, 'neighbourhood': 75, 'quarter': 75}
+NAMED_NATURAL = {'sand', 'dune', 'desert', 'plateau', 'plain', 'valley', 'cape', 'bay', 'cave_entrance', 'rock', 'saddle',
+                 'ridge', 'oasis', 'wetland', 'beach'}
+
+
+def mx(lon):
+    return (lon + 180.0) / 360.0 * WORLD
+
+
+def my(lat):
+    s = math.sin(math.radians(max(-85.0, min(85.0, lat))))
+    return (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * WORLD
+
+
+def nm(t):
+    return (t.get('name:ar') or t.get('name') or t.get('name:en') or '').strip()
+
+
+def line_class(t):
+    h = t.get('highway')
+    if h in HW and t.get('area') != 'yes':
+        if h == 'service' and t.get('service') in ('parking_aisle', 'driveway', 'drive-through'):
+            return None
+        return HW[h]
+    w = t.get('waterway')
+    if w in WW:
+        return WW[w]
+    n = t.get('natural')
+    if n == 'valley':
+        return 23
+    if n in ('ridge', 'cliff', 'arete'):
+        return 32
+    if t.get('railway') in ('rail', 'light_rail', 'narrow_gauge'):
+        return 30
+    if t.get('aeroway') == 'runway':
+        return 31
+    return None
+
+
+def area_class(t):
+    n, lu = t.get('natural'), t.get('landuse')
+    if n == 'water' or lu in ('reservoir', 'basin') or t.get('water'):
+        return 50
+    if n == 'wetland':
+        return 51
+    if n in ('sand', 'dune', 'desert'):
+        return 52
+    if lu == 'residential':
+        return 53
+    if lu in ('farmland', 'farmyard', 'orchard', 'meadow', 'plant_nursery', 'greenhouse_horticulture', 'allotments'):
+        return 54
+    if t.get('leisure') in ('park', 'garden') or lu in ('grass', 'recreation_ground', 'village_green'):
+        return 55
+    if lu in ('industrial', 'commercial', 'retail'):
+        return 56
+    if t.get('aeroway') == 'aerodrome':
+        return 58
+    return None
+
+
+def point_class(t):
+    name = nm(t)
+    p = t.get('place')
+    if p in PLACE:
+        return PLACE[p] if name else None
+    n, a, tour = t.get('natural'), t.get('amenity'), t.get('tourism')
+    if n in ('peak', 'hill', 'volcano'):
+        return 76 if name else None
+    if n == 'spring':
+        return 77
+    if t.get('man_made') == 'water_well':
+        return 78
+    if a == 'fuel':
+        return 80
+    if a == 'place_of_worship':
+        return 81
+    if a in ('hospital', 'clinic', 'doctors'):
+        return 82
+    if a == 'police':
+        return 83
+    if tour in ('camp_site', 'caravan_site'):
+        return 84
+    if (tour in ('viewpoint', 'attraction', 'museum') or t.get('historic')) and name:
+        return 85
+    if n in NAMED_NATURAL and name:
+        return 86
+    return None
+
+
+def line_level(c, name, length):
+    if c <= 2 or c == 30:
+        return 6
+    if c in (3, 4, 31):
+        return 8
+    if c == 20:
+        return 6 if name and length > 15000 else 8 if name else 10
+    if c == 21:
+        return 8 if name and length > 5000 else 10
+    if c == 23:
+        return 8 if name else 10
+    return 10
+
+
+def area_level(c, size):
+    km2 = size / 1e6
+    if c in (50, 51):
+        return 6 if km2 >= 5 else 8 if km2 >= 0.05 else 10
+    if c == 52:
+        return 6 if km2 >= 50 else 8 if km2 >= 1 else 10
+    if c in (53, 58):
+        return 8 if km2 >= 1 else 10
+    if c == 54:
+        return 8 if km2 >= 2 else 10
+    return 10
+
+
+def point_level(c):
+    if c in (70, 71):
+        return 6
+    if c in (72, 74, 76, 85, 86):
+        return 8
+    return 10
+
+
+# ---- geometry ----
+def simplify(pts, tol):
+    """Douglas–Peucker, iterative."""
+    if len(pts) < 3 or tol <= 0:
+        return pts
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    t2 = tol * tol
+    while stack:
+        a, b = stack.pop()
+        ax, ay = pts[a]
+        bx, by = pts[b]
+        dx, dy = bx - ax, by - ay
+        d2 = dx * dx + dy * dy
+        best, bi = -1.0, -1
+        for i in range(a + 1, b):
+            px, py = pts[i]
+            if d2 == 0:
+                e = (px - ax) ** 2 + (py - ay) ** 2
+            else:
+                u = ((px - ax) * dx + (py - ay) * dy) / d2
+                u = 0 if u < 0 else 1 if u > 1 else u
+                e = (px - ax - u * dx) ** 2 + (py - ay - u * dy) ** 2
+            if e > best:
+                best, bi = e, i
+        if best > t2:
+            keep[bi] = True
+            stack.append((a, bi))
+            stack.append((bi, b))
+    return [p for p, k in zip(pts, keep) if k]
+
+
+def length(pts):
+    return sum(math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) for i in range(1, len(pts)))
+
+
+def ring_area(r):
+    a = 0.0
+    for i in range(len(r)):
+        x1, y1 = r[i - 1]
+        x2, y2 = r[i]
+        a += x1 * y2 - x2 * y1
+    return abs(a) / 2
+
+
+def clip_ring(r, x0, y0, x1, y1):
+    """Sutherland–Hodgman against a rectangle."""
+    def cut(pts, inside, inter):
+        out = []
+        for i in range(len(pts)):
+            cur, prev = pts[i], pts[i - 1]
+            ci, pi = inside(cur), inside(prev)
+            if ci:
+                if not pi:
+                    out.append(inter(prev, cur))
+                out.append(cur)
+            elif pi:
+                out.append(inter(prev, cur))
+        return out
+
+    def ix(p, q, x):
+        t = (x - p[0]) / (q[0] - p[0]) if q[0] != p[0] else 0
+        return (x, p[1] + t * (q[1] - p[1]))
+
+    def iy(p, q, y):
+        t = (y - p[1]) / (q[1] - p[1]) if q[1] != p[1] else 0
+        return (p[0] + t * (q[0] - p[0]), y)
+
+    pts = r
+    for inside, inter in ((lambda p: p[0] >= x0, lambda p, q: ix(p, q, x0)),
+                          (lambda p: p[0] <= x1, lambda p, q: ix(p, q, x1)),
+                          (lambda p: p[1] >= y0, lambda p, q: iy(p, q, y0)),
+                          (lambda p: p[1] <= y1, lambda p, q: iy(p, q, y1))):
+        if not pts:
+            break
+        pts = cut(pts, inside, inter)
+    return pts
+
+
+def bbox(pts):
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+# ---- tiles ----
+class Tiles:
+    def __init__(self):
+        self.t = {lv: {} for lv in LEVELS}
+
+    def tile(self, lv, tx, ty):
+        k = (tx, ty)
+        d = self.t[lv].get(k)
+        if d is None:
+            d = self.t[lv][k] = {'n': [], 'ni': {}, 'l': [], 'a': [], 'p': []}
+        return d
+
+    @staticmethod
+    def span(lv):
+        return WORLD / (1 << lv)
+
+    def name(self, d, name):
+        if not name:
+            return -1
+        i = d['ni'].get(name)
+        if i is None:
+            i = d['ni'][name] = len(d['n'])
+            d['n'].append(name)
+        return i
+
+    def enc(self, lv, tx, ty, pts):
+        s, q = self.span(lv), LEVELS[lv]
+        ox, oy = tx * s, ty * s
+        out, lx, ly = [], 0, 0
+        for i, (x, y) in enumerate(pts):
+            qx, qy = int(round((x - ox) / q)), int(round((y - oy) / q))
+            if i and qx == lx and qy == ly:
+                continue
+            out += [qx - lx, qy - ly] if out else [qx, qy]
+            lx, ly = qx, qy
+        return out
+
+    def add_line(self, lv, c, name, pts):
+        pts = simplify(pts, TOL[lv])
+        if len(pts) < 2:
+            return
+        s = self.span(lv)
+        for k in range(0, len(pts) - 1, 48):                     # pieces of ~48 points, each to the tiles it touches
+            piece = pts[k:k + 49]
+            x0, y0, x1, y1 = bbox(piece)
+            for tx in range(int(x0 // s), int(x1 // s) + 1):
+                for ty in range(int(y0 // s), int(y1 // s) + 1):
+                    d = self.tile(lv, tx, ty)
+                    e = self.enc(lv, tx, ty, piece)
+                    if len(e) >= 4:
+                        d['l'].append([c, self.name(d, name)] + e)
+
+    def add_area(self, lv, c, name, rings):
+        rings = [simplify(r, TOL[lv]) for r in rings]
+        rings = [r for r in rings if len(r) >= 3]
+        if not rings:
+            return
+        s = self.span(lv)
+        x0, y0, x1, y1 = bbox([p for r in rings for p in r])
+        m = s * 0.01
+        for tx in range(int(x0 // s), int(x1 // s) + 1):
+            for ty in range(int(y0 // s), int(y1 // s) + 1):
+                bx0, by0 = tx * s - m, ty * s - m
+                cut = []
+                for r in rings:
+                    rx0, ry0, rx1, ry1 = bbox(r)
+                    if rx1 < bx0 or ry1 < by0 or rx0 > bx0 + s + 2 * m or ry0 > by0 + s + 2 * m:
+                        continue
+                    if rx0 >= bx0 and ry0 >= by0 and rx1 <= bx0 + s + 2 * m and ry1 <= by0 + s + 2 * m:
+                        cr = r
+                    else:
+                        cr = clip_ring(r, bx0, by0, bx0 + s + 2 * m, by0 + s + 2 * m)
+                    if len(cr) >= 3:
+                        e = self.enc(lv, tx, ty, cr)
+                        if len(e) >= 6:
+                            cut.append(e)
+                if cut:
+                    d = self.tile(lv, tx, ty)
+                    d['a'].append([c, self.name(d, name)] + cut)
+
+    def add_point(self, lv, c, name, x, y):
+        s = self.span(lv)
+        tx, ty = int(x // s), int(y // s)
+        d = self.tile(lv, tx, ty)
+        e = self.enc(lv, tx, ty, [(x, y)])
+        d['p'].append([c, self.name(d, name)] + e)
+
+    def write(self, out):
+        total, files = 0, 0
+        for lv, tiles in self.t.items():
+            size = 0
+            for (tx, ty), d in tiles.items():
+                if not (d['l'] or d['a'] or d['p']):
+                    continue
+                path = os.path.join(out, str(lv), str(tx))
+                os.makedirs(path, exist_ok=True)
+                body = json.dumps({'n': d['n'], 'l': d['l'], 'a': d['a'], 'p': d['p']}, ensure_ascii=False,
+                                  separators=(',', ':'))
+                with open(os.path.join(path, '%d.json' % ty), 'w', encoding='utf-8') as f:
+                    f.write(body)
+                size += len(body.encode('utf-8'))
+                files += 1
+            print('level %d: %d tiles, %.1f MB' % (lv, len(tiles), size / 1e6), flush=True)
+            total += size
+        print('all tiles: %d files, %.1f MB' % (files, total / 1e6), flush=True)
+
+
+def run(src, out):
+    import osmium
+
+    tiles = Tiles()
+    search, pois = {}, []
+    stats = {}
+
+    def keep_name(name, c, x, y):
+        k = (name, c, int(x // 4000), int(y // 4000))      # one entry per name, class and ~4 km
+        if name and k not in search:
+            search[k] = [name, c, int(x // 16), int(y // 16)]
+
+    class H(osmium.SimpleHandler):
+        def node(self, n):
+            c = point_class(n.tags)
+            if c is None or not n.location.valid():
+                return
+            x, y, name = mx(n.location.lon), my(n.location.lat), nm(n.tags)
+            self.point(c, name, x, y)
+
+        def point(self, c, name, x, y):
+            stats[c] = stats.get(c, 0) + 1
+            lv = point_level(c)
+            for L in LEVELS:
+                if L >= lv:
+                    tiles.add_point(L, c, name, x, y)
+            if c >= 77 and c <= 84:
+                pois.append([c, int(x // 16), int(y // 16), name])
+            if c in (70, 71, 72, 73, 74, 76, 85, 86) or (c == 84 and name):
+                keep_name(name, c, x, y)
+
+        def way(self, w):
+            c = line_class(w.tags)
+            if c is None:
+                return
+            try:
+                pts = [(mx(nd.lon), my(nd.lat)) for nd in w.nodes]
+            except osmium.InvalidLocationError:
+                return
+            if len(pts) < 2:
+                return
+            name, ln = nm(w.tags), length(pts)
+            stats[c] = stats.get(c, 0) + 1
+            lv = line_level(c, name, ln)
+            for L in LEVELS:
+                if L >= lv:
+                    tiles.add_line(L, c, name, pts)
+            if name and c in (20, 21, 23):
+                mid = pts[len(pts) // 2]
+                keep_name(name, c, mid[0], mid[1])
+
+        def area(self, a):
+            c = area_class(a.tags)
+            pc = point_class(a.tags) if not a.tags.get('place') else None
+            if c is None and pc is None:
+                return
+            rings = []
+            try:
+                for outer in a.outer_rings():
+                    rings.append([(mx(n.lon), my(n.lat)) for n in outer])
+                    for inner in a.inner_rings(outer):
+                        rings.append([(mx(n.lon), my(n.lat)) for n in inner])
+            except osmium.InvalidLocationError:
+                return
+            if not rings or len(rings[0]) < 3:
+                return
+            if pc is not None:                    # a fuel station or a mosque drawn as a building: a point in its middle
+                r = rings[0]
+                self.point(pc, nm(a.tags), sum(p[0] for p in r) / len(r), sum(p[1] for p in r) / len(r))
+            if c is not None:
+                size = ring_area(rings[0]) * 1.1 ** 2
+                stats[c] = stats.get(c, 0) + 1
+                lv = area_level(c, size)
+                for L in LEVELS:
+                    if L >= lv:
+                        tiles.add_area(L, c, nm(a.tags), rings)
+
+    H().apply_file(src, locations=True, idx='flex_mem')
+    print('features by class:', json.dumps(dict(sorted(stats.items()))), flush=True)
+    tiles.write(out)
+    names = sorted(search.values(), key=lambda e: (e[1], e[0]))
+    with open(os.path.join(out, 'search.json'), 'w', encoding='utf-8') as f:
+        json.dump(names, f, ensure_ascii=False, separators=(',', ':'))
+    with open(os.path.join(out, 'pois.json'), 'w', encoding='utf-8') as f:
+        json.dump(pois, f, ensure_ascii=False, separators=(',', ':'))
+    print('search: %d names, pois: %d' % (len(names), len(pois)), flush=True)
+
+
+def border(dest):
+    """The Kingdom's outline from web/data/ksa.js as GeoJSON, a little wider, for osmium extract."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    raw = open(os.path.join(root, 'web', 'data', 'ksa.js'), encoding='utf-8').read()
+    d = json.loads(raw[raw.index('{'):raw.rindex('}') + 1])
+    q = 1 << d['Q']
+    polys = []
+    for delta in d['ksa']:
+        x = y = 0
+        ring = []
+        for i in range(0, len(delta), 2):
+            x += delta[i]
+            y += delta[i + 1]
+            n = math.pi - 2 * math.pi * (y / q) / 256
+            ring.append([round((x / q) / 256 * 360 - 180, 5), round(math.degrees(math.atan(math.sinh(n))), 5)])
+        if ring[0] != ring[-1]:
+            ring.append(ring[0])
+        if len(ring) >= 4:
+            polys.append([ring])
+    with open(dest, 'w') as f:
+        json.dump({'type': 'Feature', 'properties': {}, 'geometry': {'type': 'MultiPolygon', 'coordinates': polys}}, f)
+    print('border: %d rings' % len(polys))
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == '--border':
+        border(sys.argv[2])
+    else:
+        run(sys.argv[1], sys.argv[2])

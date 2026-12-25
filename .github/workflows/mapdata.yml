@@ -1,0 +1,51 @@
+# خريطة البر التفصيلية لرحلة لايت من OpenStreetMap: الطرق والدروب والأودية والشعبان والقرى والآبار والمحطات…
+# تنزّل بيانات المملكة، تقصّها على حدودها، وتصنع البلاطات في lite/map وترفعها (build/osm_tiles.py)
+name: Lite map data
+on:
+  push:
+    branches: [main]
+    paths: ['build/osm_tiles.py', '.github/workflows/mapdata.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  osm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+          pip install -q osmium
+          python3 build/osm_tiles.py --border ksa.geojson
+      - name: Saudi Arabia from OpenStreetMap
+        run: |
+          if curl -fsSL --retry 3 -o ksa.osm.pbf https://download.openstreetmap.fr/extracts/asia/saudi_arabia-latest.osm.pbf; then
+            echo "from openstreetmap.fr"
+          else
+            curl -fsSL --retry 3 -o gcc.osm.pbf https://download.geofabrik.de/asia/gcc-states-latest.osm.pbf
+            osmium extract -p ksa.geojson -s smart gcc.osm.pbf -o ksa.osm.pbf
+            rm gcc.osm.pbf
+          fi
+          ls -la *.pbf
+          osmium extract -p ksa.geojson -s smart ksa.osm.pbf -o inside.osm.pbf --overwrite
+          osmium tags-filter inside.osm.pbf nw/highway nw/waterway nwr/natural w/railway nw/aeroway wr/landuse wr/leisure \
+            wr/water n/place nw/amenity=fuel,place_of_worship,hospital,clinic,doctors,police nw/man_made=water_well \
+            nw/tourism=camp_site,caravan_site,viewpoint,attraction,museum nw/historic -o map.osm.pbf --overwrite
+          ls -la map.osm.pbf
+      - name: Tiles
+        run: |
+          rm -rf lite/map
+          python3 build/osm_tiles.py map.osm.pbf lite/map
+          du -sh lite/map; find lite/map -type f | wc -l
+      - name: Commit the tiles
+        run: |
+          size=$(du -sm lite/map | cut -f1)
+          if [ "$size" -gt 260 ]; then echo "the tiles are ${size} MB: too big to commit, tune osm_tiles.py"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A lite/map
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "خريطة البر: بيانات OpenStreetMap (${size} MB)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
