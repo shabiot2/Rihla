@@ -6,6 +6,7 @@
 <title>رحلة لايت</title>
 <link rel="stylesheet" href="lite.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="skins.css">
 </head>
 <body>
 <div id="app">
@@ -21,9 +22,20 @@
   <section id="drive">
     <div id="gauge">
       <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="gChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F7FA"/><stop offset=".42" stop-color="#8B96A3"/>
+            <stop offset=".58" stop-color="#3B434D"/><stop offset="1" stop-color="#C7CFD8"/></linearGradient>
+          <radialGradient id="gFace" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#1B2027"/><stop offset="1" stop-color="#060708"/></radialGradient>
+        </defs>
+        <circle class="g-bezel" cx="100" cy="100" r="97"/>
+        <circle class="g-face" cx="100" cy="100" r="92"/>
+        <path class="g-red" d="M 43.4 156.6 A 80 80 0 1 1 156.6 156.6"/>
+        <g id="gTicks" class="g-ticks"></g>
         <path class="g-bg" d="M 43.4 156.6 A 80 80 0 1 1 156.6 156.6"/>
         <path id="gArc" class="g-arc" style="stroke-dasharray:0 400" d="M 43.4 156.6 A 80 80 0 1 1 156.6 156.6"/>
         <line id="gLim" class="g-lim" x1="100" y1="12" x2="100" y2="30"/>
+        <g id="gNeedle" class="g-needle"><line class="g-glow" x1="100" y1="112" x2="100" y2="24"/><line x1="100" y1="112" x2="100" y2="24"/></g>
+        <circle class="g-hub" cx="100" cy="100" r="7"/>
       </svg>
       <div id="speed"><b id="spd" dir="ltr">0</b><small>كم/س</small></div>
     </div>
@@ -33,6 +45,7 @@
       <div class="t"><small>المعدّل</small><b><span id="tAvg" dir="ltr">0</span> <em>كم/س</em></b></div>
       <div class="t"><small>أعلى سرعة</small><b><span id="tMax" dir="ltr">0</span> <em>كم/س</em></b></div>
       <button id="tReset" class="ghost">رحلة جديدة</button>
+      <svg class="suv" viewBox="0 0 220 70" aria-hidden="true"><path d="M8 50V36l14-3 22-17c3-2 6-3 10-3h80c5 0 9 1 12 4l16 16 30 3c8 1 12 5 12 12v2h-8a17 17 0 0 0-34 0H68a17 17 0 0 0-34 0zM60 18l-14 14h42V18zm36 0v14h46l-14-14zM51 51a11 11 0 1 1 0 .1zm113 0a11 11 0 1 1 0 .1zM58 9h96v3H58z"/></svg>
     </div>
   </section>
 
@@ -74,6 +87,11 @@
       <button class="round small" id="mNorth" aria-label="اتجاه الخريطة"><svg viewBox="0 0 24 24"><path class="nn" d="M12 2 16 12H8z"/><path d="M12 22 8 12h8z" opacity=".45"/></svg></button>
       <button class="round small" id="mMe" aria-label="موقعي"><svg viewBox="0 0 24 24"><path d="M11 1h2v3.1A8 8 0 0 1 19.9 11H23v2h-3.1A8 8 0 0 1 13 19.9V23h-2v-3.1A8 8 0 0 1 4.1 13H1v-2h3.1A8 8 0 0 1 11 4.1zm1 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg></button>
     </div>
+    <div class="m-side m-right">
+      <button class="round small" id="mFind" aria-label="بحث"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></button>
+      <button class="round small" id="mNear" aria-label="قريب مني"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>
+      <button class="round small" id="mApps" aria-label="تطبيقات الخرائط"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></button>
+    </div>
     <div id="mScale" class="m-scale"><span></span><i></i></div>
   </div>
   <div class="m-info"><span id="mPos" dir="ltr">—</span><span id="mAlt"></span><span id="mTrk"></span></div>
@@ -83,6 +101,13 @@
     <button class="pill" id="mBack">طريق الرجعة</button>
     <button class="pill" id="mClear">مسح المسار</button>
   </div>
+</section>
+
+<section id="ytScr" class="screen" hidden>
+  <div class="sh-head"><b>يوتيوب</b><button class="ghost" data-close="1">رجوع</button></div>
+  <div class="yt-bar"><input class="field" id="ytQ" type="text" placeholder="ابحث في يوتيوب أو الصق رابط"><button class="pill on" id="ytGo">بحث</button></div>
+  <div class="yt-chips" id="ytChips"></div>
+  <div id="ytList" class="sh-body"></div>
 </section>
 
 <section id="tvScr" class="screen" hidden>
@@ -108,5 +133,6 @@
 <script src="js/cities.js"></script>
 <script src="js/lite.js"></script>
 <script src="js/tv.js"></script>
+<script src="js/yt.js"></script>
 </body>
 </html>

@@ -119,15 +119,22 @@ def main():
     shot('lite_tv')
     adb('shell', 'input', 'keyevent', '4')
     time.sleep(2)
-    # YouTube inside the app (U opens its mobile site), then the back key must bring the app back
-    adb('shell', 'input', 'keyevent', '49')
+    # YouTube: Y opens the light screen, S searches, P plays the first result in YouTube's player inside the app,
+    # and the back key brings the list back
+    adb('shell', 'input', 'keyevent', '53')
+    time.sleep(3)
+    adb('shell', 'input', 'keyevent', '47')
+    time.sleep(20)
+    check('YouTube search runs', running())
+    shot('lite_yt_results')
+    adb('shell', 'input', 'keyevent', '44')
     time.sleep(30)
-    check('YouTube opens inside the app', running())
-    shot('lite_youtube')
+    check('a YouTube video opens inside the app', running())
+    shot('lite_yt_video')
     adb('shell', 'input', 'keyevent', '4')
-    time.sleep(8)
+    time.sleep(10)
     check('the back key comes back from YouTube to the app', running())
-    shot('lite_after_youtube')
+    shot('lite_yt_back')
     log = adb('logcat', '-d', timeout=60)
     crash = [l for l in log.splitlines() if 'FATAL EXCEPTION' in l or ('AndroidRuntime' in l and ' E ' in l)]
     check('no crash in the log', not crash, crash[:6])
