@@ -3,7 +3,7 @@
    The desert map (map.js, loaded when first opened) and the TV (tv.js) hang on the shared object L. */
 (function () {
   'use strict';
-  var VERSION = '1.4.0';
+  var VERSION = '1.4.1';
   function $(id) { return document.getElementById(id); }
   function each(a, f) { for (var i = 0; i < a.length; i++) f(a[i], i); }
   function load(k, d) { try { var v = localStorage.getItem('lite.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -803,9 +803,7 @@
   }
 
   // ---------- desert suggestions: the sand seas and known spots, nearest first, with the weather's word ----------
-  L.DESERTS = [['الربع الخالي', 20.2, 50.0, 1], ['النفود الكبير', 28.4, 41.3, 1], ['الدهناء', 25.6, 47.6, 0], ['الصمان', 26.5, 48.3, 0],
-    ['الجافورة', 24.2, 50.1, 0], ['نفود الدحي', 22.4, 45.0, 0], ['عروق بني معارض', 19.6, 45.4, 0], ['حرة خيبر', 25.6, 39.9, 0],
-    ['حرة رهط', 23.0, 39.8, 0], ['حسمى', 28.9, 35.9, 0]];
+  L.DESERTS = window.DESERTS || [];          // js/deserts.js: the same list in رحلة 5's map
   var SPOTS = [['روضة خريم', 25.38, 47.28], ['حافة العالم', 24.95, 45.99], ['شاطئ العقير', 25.64, 50.22], ['جبل القارة', 25.42, 49.67],
     ['واحة يبرين', 23.31, 48.95]];
   var WIND8 = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];

@@ -174,7 +174,7 @@ def main():
     priv, out_apk = os.path.abspath(args[0]), os.path.abspath(args[1])
     if os.path.commonpath([priv, b.ROOT]) == b.ROOT:
         sys.exit('the private folder must be outside the repository')
-    if '--sealed' in sys.argv and (not os.path.exists(b.KEYSTORE) or b.cert_sha256() != b.PUBLISHED_CERT):
+    if '--sealed' in sys.argv and (not os.path.exists(b.KEYSTORE) or not b.cert_sha256().startswith(b.PUBLISHED_CERT)):
         sys.exit('build/release.p12 is not the key the published app is signed with (certificate %s…): the unit would refuse\n'
                  'the update. Put the right release.p12 there, the owner keeps a copy.' % b.PUBLISHED_CERT[:8])
     tmp = tempfile.mkdtemp(prefix='rihla_private_')

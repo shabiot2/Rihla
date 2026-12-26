@@ -235,3 +235,14 @@ body.has-map:is([data-layout="orbit"], [data-layout="live"], [data-layout="othio
 .dl-run small { color: var(--muted); font-size: .9rem; min-width: 7rem; }
 .mp:not(.mini) .mp-b { width: 48px; height: 48px; }
 .mp:not(.mini) .mp-ctl { gap: 6px; }
+
+/* a picture with many logos (a sheet of car brands): tap yours and it is cut out (theme.js pickPiece) */
+.logo-pick { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 400; display: flex; flex-direction: column; padding: 1.8vmin 2.4vmin;
+  background: var(--sheet, #0d1220); color: var(--text, #fff); }
+.logo-pick .lp-head b { display: block; font-size: 3vmin; }
+.logo-pick .lp-head small { display: block; font-size: 2vmin; color: var(--muted); margin-top: .3vmin; }
+.logo-pick .lp-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 1.4vmin 0; background: #fff;
+  border-radius: 1.6vmin; overflow: hidden; }
+.logo-pick canvas { display: block; touch-action: manipulation; }
+.logo-pick .btn-row { display: flex; gap: 1.2vmin; }
+.logo-pick .btn[disabled] { opacity: .45; }

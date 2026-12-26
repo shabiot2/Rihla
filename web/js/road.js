@@ -90,8 +90,17 @@
     }
     return best;
   }
-  R.limit = function () { return App.settings.roadLimit !== false && cur.limit || 0; };
-  R.name = function () { return cur.name; };
+  R.limit = function () { return App.settings.roadLimit !== false && (cur.limit || (off && off.limit)) || 0; };
+  R.name = function () { return cur.name || (off && off.name) || ''; };
+  // خريطة البر (omap.js) knows the road too, from the map kept on the unit: what it says fills in where the live
+  // data has nothing yet (no internet, or a square not fetched)
+  var off = null;
+  R.offline = function (r) {
+    var o = r && (r.n || r.max) ? { name: r.n || '', limit: r.max || 0 } : null;
+    if ((o && off && o.name === off.name && o.limit === off.limit) || (!o && !off)) return;
+    off = o;
+    if (!cur.name || !cur.limit) App.emit('road', { name: R.name(), limit: R.limit() });
+  };
 
   // ---------- speed cameras ----------
   function box() {

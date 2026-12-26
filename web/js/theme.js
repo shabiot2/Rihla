@@ -125,13 +125,19 @@
   };
 
   // read the picked image, clear a plain (e.g. white) background, trim the margins, store a 256 px PNG
-  function processLogo(file, done) {
+  function readImage(file, done) {
     var fr = new FileReader();
     fr.onerror = function () { done(null); };
     fr.onload = function () {
       var img = new Image();
       img.onerror = function () { done(null); };
-      img.onload = function () {
+      img.onload = function () { done(img); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  function processLogo(file, done) { readImage(file, function (img) { if (img) processImage(img, done); else done(null); }); }
+  function processImage(img, done) {
         try {
           var S = 320, c = document.createElement('canvas');
           c.width = c.height = S;
@@ -183,12 +189,114 @@
           out.getContext('2d').drawImage(c, minx, miny, bw, bh, (F - w2) / 2, (F - h2) / 2, w2, h2);
           done({ d: out.toDataURL('image/png'), a: tp / (w * h) > 0.08 });
         } catch (e) { done(null); }
-      };
-      img.src = fr.result;
-    };
-    fr.readAsDataURL(file);
   }
   C.processLogo = processLogo;
+
+  // ---------- a picture with many logos (a sheet of car brands, a screenshot): tap yours and it is cut out ----------
+  // The picture is read at a small size: what differs from its background is marked, marks a few pixels apart are
+  // joined, and each separate shape becomes one piece. A tap picks the piece under the finger (or the nearest one).
+  function pieces(img) {
+    var M = 640, k = Math.min(1, M / Math.max(img.width, img.height)), W = Math.max(1, Math.round(img.width * k)), H = Math.max(1, Math.round(img.height * k));
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
+    var p = x.getImageData(0, 0, W, H).data, bg = [p[0], p[1], p[2]], on = new Uint8Array(W * H), i, j, n;
+    for (n = 0; n < W * H; n++) on[n] = Math.abs(p[n * 4] - bg[0]) + Math.abs(p[n * 4 + 1] - bg[1]) + Math.abs(p[n * 4 + 2] - bg[2]) > 60 ? 1 : 0;
+    var grow = new Uint8Array(W * H), R = 1;                // join marks a pixel apart (not the logo next to it)
+    for (j = 0; j < H; j++) for (i = 0; i < W; i++) {
+      if (!on[j * W + i]) continue;
+      for (var dj = -R; dj <= R; dj++) for (var di = -R; di <= R; di++) {
+        var y2 = j + dj, x2 = i + di;
+        if (x2 >= 0 && y2 >= 0 && x2 < W && y2 < H) grow[y2 * W + x2] = 1;
+      }
+    }
+    var lab = new Int32Array(W * H), boxes = [], st = [];
+    for (n = 0; n < W * H; n++) {
+      if (!grow[n] || lab[n]) continue;
+      var id = boxes.length + 1, b = [W, H, -1, -1, 0];
+      st.push(n); lab[n] = id;
+      while (st.length) {
+        var q = st.pop(), qx = q % W, qy = (q - qx) / W;
+        if (qx < b[0]) b[0] = qx; if (qy < b[1]) b[1] = qy; if (qx > b[2]) b[2] = qx; if (qy > b[3]) b[3] = qy; b[4]++;
+        if (qx > 0 && grow[q - 1] && !lab[q - 1]) { lab[q - 1] = id; st.push(q - 1); }
+        if (qx < W - 1 && grow[q + 1] && !lab[q + 1]) { lab[q + 1] = id; st.push(q + 1); }
+        if (qy > 0 && grow[q - W] && !lab[q - W]) { lab[q - W] = id; st.push(q - W); }
+        if (qy < H - 1 && grow[q + W] && !lab[q + W]) { lab[q + W] = id; st.push(q + W); }
+      }
+      boxes.push(b);
+    }
+    // a shape inside another one is part of it (the L inside Lexus's oval, the H inside Honda's frame)
+    var top = boxes.map(function (b, i) { return i; });
+    boxes.forEach(function (b, i) {
+      var best = -1, area = 1e12;
+      boxes.forEach(function (o, j) {
+        var a = (o[2] - o[0] + 1) * (o[3] - o[1] + 1);
+        if (j !== i && o[0] <= b[0] + 1 && o[1] <= b[1] + 1 && o[2] >= b[2] - 1 && o[3] >= b[3] - 1 && a < area && a > (b[2] - b[0] + 1) * (b[3] - b[1] + 1)) { area = a; best = j; }
+      });
+      if (best >= 0) top[i] = best;
+    });
+    function root(i) { var n = 0; while (top[i] !== i && n++ < 50) i = top[i]; return i; }
+    var big = boxes.filter(function (b, i) { return root(i) === i && b[4] > 40 && b[2] - b[0] < W * .9; }).length;
+    return { k: k, W: W, H: H, lab: lab, boxes: boxes, root: root, many: big >= 3 };
+  }
+  function pickPiece(img, P, done) {
+    var ov = document.createElement('div'), sel = null, selRoot = -1;
+    ov.className = 'logo-pick';
+    ov.innerHTML = '<div class="lp-head"><b>اضغط على شعار سيارتك</b><small>يتقصّ لحاله وتنظف خلفيته</small></div><div class="lp-stage"><canvas></canvas></div>' +
+      '<div class="btn-row"><button class="btn primary" data-k="use" disabled>' + App.icon('check') + 'استخدم هذا الشعار</button>' +
+      '<button class="btn" data-k="all">الصورة كاملة</button><button class="btn" data-k="no">إلغاء</button></div>';
+    document.body.appendChild(ov);
+    var stage = ov.querySelector('.lp-stage'), cv = ov.querySelector('canvas'), r = stage.getBoundingClientRect();
+    var s = Math.min(r.width / img.width, r.height / img.height), cw = Math.round(img.width * s), ch = Math.round(img.height * s);
+    cv.width = cw; cv.height = ch; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+    var g = cv.getContext('2d');
+    function paint() {
+      g.clearRect(0, 0, cw, ch); g.drawImage(img, 0, 0, cw, ch);
+      if (!sel) return;
+      var f = s / P.k, x0 = sel[0] * f - 6, y0 = sel[1] * f - 6, x1 = (sel[2] + 1) * f + 6, y1 = (sel[3] + 1) * f + 6;
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, cw, ch);            // the rest of the picture dims, the logo stays bright
+      g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); g.drawImage(img, 0, 0, cw, ch); g.restore();
+      g.lineWidth = 3; g.strokeStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#56c8f5'; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    }
+    paint();
+    cv.onclick = function (e) {
+      var b = cv.getBoundingClientRect(), mx = Math.floor((e.clientX - b.left) / s * P.k), my = Math.floor((e.clientY - b.top) / s * P.k), best = 0, bd = 1e9;
+      for (var d = 0; d <= 14 && !best; d++) {                // the piece under the finger, else the nearest within reach
+        for (var j = my - d; j <= my + d; j++) for (var i = mx - d; i <= mx + d; i++) {
+          if (i < 0 || j < 0 || i >= P.W || j >= P.H) continue;
+          var l = P.lab[j * P.W + i], dd = (i - mx) * (i - mx) + (j - my) * (j - my);
+          if (l && dd < bd) { bd = dd; best = l; }
+        }
+      }
+      if (!best) return;
+      selRoot = P.root(best - 1);
+      sel = P.boxes[selRoot];
+      ov.querySelector('[data-k="use"]').disabled = false;
+      paint();
+    };
+    ov.onclick = function (e) {
+      var k = e.target.closest && e.target.closest('[data-k]');
+      if (!k) return;
+      k = k.dataset.k;
+      if (k === 'use' && !sel) return;
+      ov.remove();
+      if (k === 'no') return;
+      if (k === 'all') { done(img); return; }
+      var f = 1 / P.k, pad = 4, x0 = Math.max(0, Math.floor(sel[0] * f) - pad), y0 = Math.max(0, Math.floor(sel[1] * f) - pad);
+      var x1 = Math.min(img.width, Math.ceil((sel[2] + 1) * f) + pad), y1 = Math.min(img.height, Math.ceil((sel[3] + 1) * f) + pad);
+      var out = document.createElement('canvas'); out.width = x1 - x0; out.height = y1 - y0;
+      var o = out.getContext('2d'); o.fillStyle = '#fff'; o.fillRect(0, 0, out.width, out.height);
+      o.drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, x1 - x0, y1 - y0);
+      // bits of a neighbouring logo inside the frame go back to the background
+      var id = o.getImageData(0, 0, out.width, out.height), px = id.data, X, Y;
+      for (Y = 0; Y < out.height; Y++) for (X = 0; X < out.width; X++) {
+        var mx = Math.min(P.W - 1, Math.floor((x0 + X) * P.k)), my = Math.min(P.H - 1, Math.floor((y0 + Y) * P.k)), l = P.lab[my * P.W + mx];
+        if (l && P.root(l - 1) !== selRoot) { var q = (Y * out.width + X) * 4; px[q] = px[q + 1] = px[q + 2] = 255; }
+      }
+      o.putImageData(id, 0, 0);
+      done(out);
+    };
+  }
+  C.readImage = readImage; C.processImage = processImage; C.pieces = pieces; C.pickPiece = pickPiece;
 
   C.renderChip = function () {
     App.$('carSil').innerHTML = C.badge('bl-chip');
@@ -323,7 +431,7 @@
   C.editor = function () {
     var c = C.get(), l = C.logo(), m = C.logoMode();
     return '<div class="logo-stage"><span id="cStage">' + C.badge('bl-stage') + '</span><div class="ls-side"><b>شعار السيارة</b>' +
-      '<small>اختر صورة الشعار من جهازك — الأفضل PNG بخلفية شفافة، والخلفية البيضاء أنظّفها تلقائياً.</small>' +
+      '<small>اختر صورة الشعار من جهازك، أو صورة فيها شعارات كثيرة واضغط على شعار سيارتك — الخلفية البيضاء أنظّفها تلقائياً</small>' +
       '<div class="btn-row"><button class="btn primary" id="cPick">' + App.icon('plus') + (l ? 'تغيير الصورة' : 'اختيار صورة الشعار') + '</button>' +
       (l ? '<button class="btn" id="cDel">' + App.icon('trash') + 'إزالة</button>' : '') + '</div>' +
       '<input type="file" accept="image/*" id="cFile" class="hidden"></div></div>' +
@@ -367,19 +475,27 @@
     file.onchange = function () {
       var f = file.files && file.files[0];
       if (!f) return;
+      readImage(f, function (img) {
+        if (!img) { App.toast('تعذّرت قراءة الصورة — جرّب صورة PNG أو JPG'); return; }
+        var P = null;
+        try { P = pieces(img); } catch (e) { P = null; }
+        if (P && P.many) pickPiece(img, P, function (src) { use(src, src !== img); }); else use(img);    // many logos in one picture: tap yours
+      });
+    };
+    function use(src, cut) {
       App.toast('جارٍ تجهيز الشعار…');
-      processLogo(f, function (r) {
+      processImage(src, function (r) {
         if (!r) { App.toast('تعذّرت قراءة الصورة — جرّب صورة PNG أو JPG'); return; }
         App.store.set('carLogo', r);
         if (!C.logo()) { App.toast('الصورة كبيرة جداً — جرّب صورة أصغر'); return; }
-        App.settings.logoMode = r.a ? 'chrome' : 'orig';
+        App.settings.logoMode = r.a && !cut ? 'chrome' : 'orig';       // a logo cut from a sheet keeps its own colours
         App.saveSettings();
         C.applyLogo();
         C.renderChip();
         redraw();
         App.toast('تم وضع الشعار ✓');
       });
-    };
+    }
     if (root.querySelector('#cDel')) root.querySelector('#cDel').onclick = function () {
       App.store.set('carLogo', null);
       App.settings.logoMode = null;

@@ -711,7 +711,7 @@
     App.panels.push('اختصاراتك', function (body) {
       var sel = H.shortcuts(), apps = installed();
       var items = Object.keys(BUILTIN).filter(function (k) { return k !== 'rihla:apps'; }).map(function (k) { return { p: k, l: BUILTIN[k].l, b: 1 }; })
-        .concat(apps.filter(function (a) { return a.p !== App.ID && a.p !== App.OLD_ID; }));
+        .concat(apps.filter(function (a) { return a.p !== App.ID && !App.isOld(a.p); }));
       body.innerHTML = '<div class="note" style="margin-bottom:1rem">اختر حتى ' + App.d(8) + ' اختصارات تظهر في الصفحة الرئيسية — بالترتيب اللي تختاره.</div>' +
         '<div class="apps-grid" id="scGrid">' + items.map(function (a) {
           var i = sel.indexOf(a.p);
