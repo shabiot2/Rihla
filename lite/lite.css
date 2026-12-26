@@ -257,12 +257,89 @@ html.gz-opti #speed small { font-size: 2.1rem; margin-top: 0; }
   background: #16202B; border-radius: 2rem; padding: 2rem 3rem; }
 
 /* a tall screen (no climate bar under the app): bigger clock and gauge */
+/* ---- the live map on the home screen: the car low in the frame looking ahead, the heading tape (with the Qibla) on top,
+   the speed pod and the Saudi limit sign, the road's name, and the way along the roads ---- */
+#homeMap { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 30rem; position: relative; margin-top: 1.4rem; }
+#hmBox { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; border-radius: 2.4rem; background: #08131D;
+  border: 1px solid #263344; }
+#hmClock { position: absolute; top: 7.4rem; right: 3rem; line-height: 1; pointer-events: none; white-space: nowrap;
+  text-shadow: 0 .2rem 1.4rem #0A0F16, 0 0 .5rem #0A0F16; }
+#hmHm { font-size: 12.4rem; font-weight: 300; letter-spacing: -.02em; color: #EEF2F6; }
+#hmAp { font-size: 3.4rem; margin-right: 1rem; color: #EEF2F6; }
+#hmPod { position: absolute; right: 2.4rem; bottom: 2.4rem; width: 21rem; height: 21rem; border-radius: 50%; text-align: center;
+  background: rgba(10,15,22,.88); border: 1px solid #263344; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+#hmPod svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.p-bg, .p-arc { fill: none; stroke-width: 5.5; stroke-linecap: round; }
+.p-bg { stroke: #18222E; }
+.p-arc { stroke: #F4B23E; }
+#hmSpd { display: block; position: relative; font-size: 8.6rem; line-height: 1; padding-top: 5.2rem; }
+#hmPod small { display: block; position: relative; font-size: 2.2rem; margin-top: .3rem; }
+#hmPod.over .p-arc { stroke: #FF5B4F; }
+#hmPod.over #hmSpd { color: #FF5B4F; }
+#hmPod.still .p-arc { stroke: #4C5868; }
+#hmLim { position: absolute; right: 19.4rem; bottom: 17.6rem; width: 9.8rem; height: 9.8rem; box-sizing: border-box; border-radius: 50%;
+  background: #FFFFFF; border: 1.05rem solid #D7261E; text-align: center; box-shadow: 0 .6rem 1.6rem rgba(0,0,0,.45); }
+#hmLimA { display: block; font-size: 3rem; line-height: 1; padding-top: 1.15rem; color: #141414; }
+#hmLim small { display: block; font-size: 2.1rem; line-height: 1.1; color: #141414; font-weight: 600; }
+#hmLim.over { -webkit-animation: limPulse 1s infinite; animation: limPulse 1s infinite; }
+@-webkit-keyframes limPulse { 50% { -webkit-transform: scale(1.14); } }
+@keyframes limPulse { 50% { transform: scale(1.14); } }
+#hmRoad { position: absolute; bottom: 3.6rem; left: 50%; max-width: 46rem; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; padding: 1rem 2.8rem; border-radius: 5rem;
+  background: rgba(10,15,22,.88); border: 1px solid #263344; font-size: 3rem; font-weight: 600; color: #EEF2F6; }
+#hmTrip { position: absolute; right: 2.4rem; bottom: 25.4rem; width: 42rem; box-sizing: border-box; padding: 1.2rem 2.2rem; border-radius: 2.4rem;
+  background: rgba(10,15,22,.95); border: 1px solid #263344; }
+#hmTrip span { display: inline-block; width: 50%; padding: .9rem 0; vertical-align: top; white-space: nowrap; }
+#hmTrip small { display: block; font-size: 2.1rem; }
+#hmTrip b { font-size: 4.6rem; line-height: 1.1; }
+#hmTrip em { margin-right: .6rem; }
+.hm-ctl { position: absolute; left: 2.4rem; bottom: 2.4rem; }
+.hm-ctl .round { margin-top: 1.4rem; font-size: 5rem; line-height: 7.6rem; text-align: center; background-color: rgba(22,32,43,.92); }
+.hm-ctl svg { margin-top: 2.2rem; }
+#hmMe.lost { color: #F4B23E; }
+#hmBox .m-osm { right: auto; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+/* the way along the roads, and the card of a place tapped on the map (both maps) */
+.m-nav { position: absolute; top: 1.6rem; left: 2.4rem; right: 2.4rem; z-index: 3; padding: 1.7rem 2.2rem; border-radius: 2.6rem;
+  background: rgba(10,15,22,.95); border: 1px solid #263344; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); display: none; min-height: 8rem; }
+#hmBox .m-nav { top: 7.4rem; }
+#hmBox.nav #hmClock { top: 24rem; }
+#hmBox.day #hmHm, #hmBox.day #hmAp { color: #1C232C; text-shadow: 0 0 1.2rem rgba(255,252,245,.95), 0 0 .4rem rgba(255,252,245,.95); }
+.m-nav span, .m-nav small { display: block; margin-left: 13rem; }
+.m-nav span { font-size: 3.6rem; font-weight: 600; line-height: 1.2; padding-top: .3rem; }
+.m-nav small { margin-top: .5rem; font-size: 2.3rem; }
+.m-nav .turn { float: right; width: 8rem; height: 8rem; margin-left: 2rem; border-radius: 2rem; background-color: #F4B23E;
+  background-repeat: no-repeat; background-position: center; background-size: 70% 70%; }
+.m-nav .t-r { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M6 21V11a4 4 0 0 1 4-4h6.2l-2.6-2.6L15 3l5 5-5 5-1.4-1.4L16.2 9H10a2 2 0 0 0-2 2v10z'/%3E%3C/svg%3E"); }
+.m-nav .t-l { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M18 21V11a4 4 0 0 0-4-4H7.8l2.6-2.6L9 3 4 8l5 5 1.4-1.4L7.8 9H14a2 2 0 0 1 2 2v10z'/%3E%3C/svg%3E"); }
+.m-nav .t-u { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M7 21V9a5 5 0 0 1 10 0v6.2l2.6-2.6L21 14l-5 5-5-5 1.4-1.4L15 15.2V9a3 3 0 0 0-6 0v12z'/%3E%3C/svg%3E"); }
+.m-nav .t-s { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M11 21V6.8L8.4 9.4 7 8l5-5 5 5-1.4 1.4L13 6.8V21z'/%3E%3C/svg%3E"); }
+.m-nav button { position: absolute; left: 1.8rem; top: 50%; margin-top: -3.1rem; height: 6.2rem; padding: 0 2.4rem; border-radius: 3.1rem;
+  background: #1B2633; font-size: 2.5rem; color: #8D9AAB; }
+.m-card { position: absolute; left: 12.6rem; right: 12.6rem; bottom: 2.4rem; z-index: 4; padding: 2rem 2.4rem; border-radius: 2.6rem;
+  background: rgba(10,15,22,.96); border: 1px solid #263344; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); display: none; }
+#hmBox .m-card { left: 12.6rem; right: 2.4rem; bottom: 25.4rem; }
+.m-card b { display: block; font-size: 3.6rem; line-height: 1.25; }
+.m-card small { display: block; margin-top: .3rem; }
+.m-card .acts { display: -webkit-flex; display: flex; margin-top: 1.6rem; }
+.m-card .acts button { -webkit-flex: 1; flex: 1; margin-left: 1.2rem; padding: 1.5rem 0; border-radius: 1.8rem; background: #1B2633; font-size: 2.8rem; }
+.m-card .acts button:first-child { background: #F4B23E; color: #0A0F16; font-weight: 600; }
+.m-card .acts button:last-child { -webkit-flex: none; flex: none; width: 8rem; margin-left: 0; color: #8D9AAB; }
+
 @media (max-aspect-ratio: 4/5) {
   #hm { font-size: 24rem; }
   #gauge { width: 48rem; height: 48rem; }
   #trip { margin-right: 3rem; }
   #road { height: 16rem; }
 }
+/* a wide screen with the live map: the map on the left half, everything else on the right */
+#app.land { max-width: none; position: relative; padding-left: 52%; }
+#app.land #homeMap { position: absolute; left: 2rem; top: 2rem; bottom: 2rem; width: 49%; margin: 0; min-height: 0; }
+#app.land #prayer { margin-top: 1.4rem; }
+#app.land #road { height: 14rem; }
+#app.land #hmClock { display: none; }
+#app.land #clock[hidden] { display: block !important; margin: 1.6rem 0 .6rem; }
+#app.land #hm { font-size: 19rem; }
+
 @media (orientation: landscape) {
   #app { padding-top: 1rem; padding-bottom: 1rem; }
 }

@@ -86,6 +86,25 @@ html.th-lc .row.playing { color: #7FC8FF; }
 html.th-lc #alert { background: rgba(11,13,16,.97); }
 html.th-lc #aName { color: #7FC8FF; }
 html.th-lc #toast { background: #171B20; }
+html.th-lc #hmBox { background: #08131D; border: 1px solid #2C333C; }
+html.th-lc #hmClock { text-shadow: 0 .2rem 1.4rem #0B0D10, 0 0 .5rem #0B0D10; }
+html.th-lc #hmHm { color: #F2F5F8; }
+html.th-lc #hmAp { color: #F2F5F8; }
+html.th-lc #hmPod { background: rgba(11,13,16,.88); border: 1px solid #2C333C; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-lc .p-bg { stroke: #1C2026; }
+html.th-lc .p-arc { stroke: #7FC8FF; }
+html.th-lc #hmPod.still .p-arc { stroke: #56606B; }
+html.th-lc #hmRoad { background: rgba(11,13,16,.88); border: 1px solid #2C333C; color: #F2F5F8; }
+html.th-lc #hmTrip { background: rgba(11,13,16,.95); border: 1px solid #2C333C; }
+html.th-lc .hm-ctl .round { background-color: rgba(23,27,32,.92); }
+html.th-lc #hmMe.lost { color: #7FC8FF; }
+html.th-lc .m-nav { background: rgba(11,13,16,.95); border: 1px solid #2C333C; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-lc .m-nav .turn { background-color: #7FC8FF; }
+html.th-lc .m-nav button { background: #1F242B; color: #9BA6B2; }
+html.th-lc .m-card { background: rgba(11,13,16,.96); border: 1px solid #2C333C; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-lc .m-card .acts button { background: #1F242B; }
+html.th-lc .m-card .acts button:first-child { background: #7FC8FF; color: #0B0D10; }
+html.th-lc .m-card .acts button:last-child { color: #9BA6B2; }
 html.th-desert { background: #0B0F1E; }
 html.th-desert body { color: #F3EEE3; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-desert small { color: #A9A6B8; }
@@ -173,6 +192,25 @@ html.th-desert .row.playing { color: #F0B65A; }
 html.th-desert #alert { background: rgba(11,15,30,.97); }
 html.th-desert #aName { color: #F0B65A; }
 html.th-desert #toast { background: #161C30; }
+html.th-desert #hmBox { background: #08131D; border: 1px solid #2A3352; }
+html.th-desert #hmClock { text-shadow: 0 .2rem 1.4rem #0B0F1E, 0 0 .5rem #0B0F1E; }
+html.th-desert #hmHm { color: #F3EEE3; }
+html.th-desert #hmAp { color: #F3EEE3; }
+html.th-desert #hmPod { background: rgba(11,15,30,.88); border: 1px solid #2A3352; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-desert .p-bg { stroke: #1B2238; }
+html.th-desert .p-arc { stroke: #F0B65A; }
+html.th-desert #hmPod.still .p-arc { stroke: #5F5E7A; }
+html.th-desert #hmRoad { background: rgba(11,15,30,.88); border: 1px solid #2A3352; color: #F3EEE3; }
+html.th-desert #hmTrip { background: rgba(11,15,30,.95); border: 1px solid #2A3352; }
+html.th-desert .hm-ctl .round { background-color: rgba(22,28,48,.92); }
+html.th-desert #hmMe.lost { color: #F0B65A; }
+html.th-desert .m-nav { background: rgba(11,15,30,.95); border: 1px solid #2A3352; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-desert .m-nav .turn { background-color: #F0B65A; }
+html.th-desert .m-nav button { background: #1E2640; color: #A9A6B8; }
+html.th-desert .m-card { background: rgba(11,15,30,.96); border: 1px solid #2A3352; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-desert .m-card .acts button { background: #1E2640; }
+html.th-desert .m-card .acts button:first-child { background: #F0B65A; color: #0B0F1E; }
+html.th-desert .m-card .acts button:last-child { color: #A9A6B8; }
 html.th-carbon { background: #0C0C0D; }
 html.th-carbon body { color: #F4F4F5; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-carbon small { color: #A2A2A8; }
@@ -260,6 +298,25 @@ html.th-carbon .row.playing { color: #FF453A; }
 html.th-carbon #alert { background: rgba(12,12,13,.97); }
 html.th-carbon #aName { color: #FF453A; }
 html.th-carbon #toast { background: #18181A; }
+html.th-carbon #hmBox { background: #08131D; border: 1px solid #2F2F33; }
+html.th-carbon #hmClock { text-shadow: 0 .2rem 1.4rem #0C0C0D, 0 0 .5rem #0C0C0D; }
+html.th-carbon #hmHm { color: #F4F4F5; }
+html.th-carbon #hmAp { color: #F4F4F5; }
+html.th-carbon #hmPod { background: rgba(12,12,13,.88); border: 1px solid #2F2F33; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-carbon .p-bg { stroke: #1D1D20; }
+html.th-carbon .p-arc { stroke: #FF453A; }
+html.th-carbon #hmPod.still .p-arc { stroke: #5C5C62; }
+html.th-carbon #hmRoad { background: rgba(12,12,13,.88); border: 1px solid #2F2F33; color: #F4F4F5; }
+html.th-carbon #hmTrip { background: rgba(12,12,13,.95); border: 1px solid #2F2F33; }
+html.th-carbon .hm-ctl .round { background-color: rgba(24,24,26,.92); }
+html.th-carbon #hmMe.lost { color: #FF453A; }
+html.th-carbon .m-nav { background: rgba(12,12,13,.95); border: 1px solid #2F2F33; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-carbon .m-nav .turn { background-color: #FF453A; }
+html.th-carbon .m-nav button { background: #222225; color: #A2A2A8; }
+html.th-carbon .m-card { background: rgba(12,12,13,.96); border: 1px solid #2F2F33; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-carbon .m-card .acts button { background: #222225; }
+html.th-carbon .m-card .acts button:first-child { background: #FF453A; color: #0C0C0D; }
+html.th-carbon .m-card .acts button:last-child { color: #A2A2A8; }
 html.th-wood { background: #120D09; }
 html.th-wood body { color: #F3E9DA; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-wood small { color: #BFA98C; }
@@ -347,6 +404,25 @@ html.th-wood .row.playing { color: #D8B27A; }
 html.th-wood #alert { background: rgba(18,13,9,.97); }
 html.th-wood #aName { color: #D8B27A; }
 html.th-wood #toast { background: #22180F; }
+html.th-wood #hmBox { background: #08131D; border: 1px solid #3C2C1E; }
+html.th-wood #hmClock { text-shadow: 0 .2rem 1.4rem #120D09, 0 0 .5rem #120D09; }
+html.th-wood #hmHm { color: #F3E9DA; }
+html.th-wood #hmAp { color: #F3E9DA; }
+html.th-wood #hmPod { background: rgba(18,13,9,.88); border: 1px solid #3C2C1E; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-wood .p-bg { stroke: #281C12; }
+html.th-wood .p-arc { stroke: #D8B27A; }
+html.th-wood #hmPod.still .p-arc { stroke: #74644F; }
+html.th-wood #hmRoad { background: rgba(18,13,9,.88); border: 1px solid #3C2C1E; color: #F3E9DA; }
+html.th-wood #hmTrip { background: rgba(18,13,9,.95); border: 1px solid #3C2C1E; }
+html.th-wood .hm-ctl .round { background-color: rgba(34,24,15,.92); }
+html.th-wood #hmMe.lost { color: #D8B27A; }
+html.th-wood .m-nav { background: rgba(18,13,9,.95); border: 1px solid #3C2C1E; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-wood .m-nav .turn { background-color: #D8B27A; }
+html.th-wood .m-nav button { background: #2D2015; color: #BFA98C; }
+html.th-wood .m-card { background: rgba(18,13,9,.96); border: 1px solid #3C2C1E; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-wood .m-card .acts button { background: #2D2015; }
+html.th-wood .m-card .acts button:first-child { background: #D8B27A; color: #120D09; }
+html.th-wood .m-card .acts button:last-child { color: #BFA98C; }
 html.th-sand { background: #15100A; }
 html.th-sand body { color: #F4ECDF; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-sand small { color: #B6A68C; }
@@ -434,6 +510,25 @@ html.th-sand .row.playing { color: #E8B460; }
 html.th-sand #alert { background: rgba(21,16,10,.97); }
 html.th-sand #aName { color: #E8B460; }
 html.th-sand #toast { background: #271E14; }
+html.th-sand #hmBox { background: #08131D; border: 1px solid #3D3022; }
+html.th-sand #hmClock { text-shadow: 0 .2rem 1.4rem #15100A, 0 0 .5rem #15100A; }
+html.th-sand #hmHm { color: #F4ECDF; }
+html.th-sand #hmAp { color: #F4ECDF; }
+html.th-sand #hmPod { background: rgba(21,16,10,.88); border: 1px solid #3D3022; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-sand .p-bg { stroke: #2B2117; }
+html.th-sand .p-arc { stroke: #E8B460; }
+html.th-sand #hmPod.still .p-arc { stroke: #6E604B; }
+html.th-sand #hmRoad { background: rgba(21,16,10,.88); border: 1px solid #3D3022; color: #F4ECDF; }
+html.th-sand #hmTrip { background: rgba(21,16,10,.95); border: 1px solid #3D3022; }
+html.th-sand .hm-ctl .round { background-color: rgba(39,30,20,.92); }
+html.th-sand #hmMe.lost { color: #E8B460; }
+html.th-sand .m-nav { background: rgba(21,16,10,.95); border: 1px solid #3D3022; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-sand .m-nav .turn { background-color: #E8B460; }
+html.th-sand .m-nav button { background: #30251A; color: #B6A68C; }
+html.th-sand .m-card { background: rgba(21,16,10,.96); border: 1px solid #3D3022; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-sand .m-card .acts button { background: #30251A; }
+html.th-sand .m-card .acts button:first-child { background: #E8B460; color: #15100A; }
+html.th-sand .m-card .acts button:last-child { color: #B6A68C; }
 html.th-sea { background: #061219; }
 html.th-sea body { color: #E6F3F7; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-sea small { color: #8EB2C2; }
@@ -521,6 +616,25 @@ html.th-sea .row.playing { color: #3FD0C9; }
 html.th-sea #alert { background: rgba(6,18,25,.97); }
 html.th-sea #aName { color: #3FD0C9; }
 html.th-sea #toast { background: #0F2331; }
+html.th-sea #hmBox { background: #08131D; border: 1px solid #1E3D52; }
+html.th-sea #hmClock { text-shadow: 0 .2rem 1.4rem #061219, 0 0 .5rem #061219; }
+html.th-sea #hmHm { color: #E6F3F7; }
+html.th-sea #hmAp { color: #E6F3F7; }
+html.th-sea #hmPod { background: rgba(6,18,25,.88); border: 1px solid #1E3D52; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-sea .p-bg { stroke: #132A3B; }
+html.th-sea .p-arc { stroke: #3FD0C9; }
+html.th-sea #hmPod.still .p-arc { stroke: #4B6A78; }
+html.th-sea #hmRoad { background: rgba(6,18,25,.88); border: 1px solid #1E3D52; color: #E6F3F7; }
+html.th-sea #hmTrip { background: rgba(6,18,25,.95); border: 1px solid #1E3D52; }
+html.th-sea .hm-ctl .round { background-color: rgba(15,35,49,.92); }
+html.th-sea #hmMe.lost { color: #3FD0C9; }
+html.th-sea .m-nav { background: rgba(6,18,25,.95); border: 1px solid #1E3D52; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-sea .m-nav .turn { background-color: #3FD0C9; }
+html.th-sea .m-nav button { background: #143246; color: #8EB2C2; }
+html.th-sea .m-card { background: rgba(6,18,25,.96); border: 1px solid #1E3D52; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-sea .m-card .acts button { background: #143246; }
+html.th-sea .m-card .acts button:first-child { background: #3FD0C9; color: #061219; }
+html.th-sea .m-card .acts button:last-child { color: #8EB2C2; }
 html.th-palm { background: #08130E; }
 html.th-palm body { color: #EAF3EC; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-palm small { color: #97B19F; }
@@ -608,6 +722,25 @@ html.th-palm .row.playing { color: #D9B44A; }
 html.th-palm #alert { background: rgba(8,19,14,.97); }
 html.th-palm #aName { color: #D9B44A; }
 html.th-palm #toast { background: #11261A; }
+html.th-palm #hmBox { background: #08131D; border: 1px solid #214030; }
+html.th-palm #hmClock { text-shadow: 0 .2rem 1.4rem #08130E, 0 0 .5rem #08130E; }
+html.th-palm #hmHm { color: #EAF3EC; }
+html.th-palm #hmAp { color: #EAF3EC; }
+html.th-palm #hmPod { background: rgba(8,19,14,.88); border: 1px solid #214030; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-palm .p-bg { stroke: #152D20; }
+html.th-palm .p-arc { stroke: #D9B44A; }
+html.th-palm #hmPod.still .p-arc { stroke: #516A57; }
+html.th-palm #hmRoad { background: rgba(8,19,14,.88); border: 1px solid #214030; color: #EAF3EC; }
+html.th-palm #hmTrip { background: rgba(8,19,14,.95); border: 1px solid #214030; }
+html.th-palm .hm-ctl .round { background-color: rgba(17,38,26,.92); }
+html.th-palm #hmMe.lost { color: #D9B44A; }
+html.th-palm .m-nav { background: rgba(8,19,14,.95); border: 1px solid #214030; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-palm .m-nav .turn { background-color: #D9B44A; }
+html.th-palm .m-nav button { background: #193524; color: #97B19F; }
+html.th-palm .m-card { background: rgba(8,19,14,.96); border: 1px solid #214030; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-palm .m-card .acts button { background: #193524; }
+html.th-palm .m-card .acts button:first-child { background: #D9B44A; color: #08130E; }
+html.th-palm .m-card .acts button:last-child { color: #97B19F; }
 html.th-day { background: #EEF1F4; }
 html.th-day body { color: #101820; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-day small { color: #4F5D6E; }
@@ -695,3 +828,22 @@ html.th-day .row.playing { color: #B86E00; }
 html.th-day #alert { background: rgba(238,241,244,.97); }
 html.th-day #aName { color: #B86E00; }
 html.th-day #toast { background: #FFFFFF; }
+html.th-day #hmBox { background: #08131D; border: 1px solid #C3CCD6; }
+html.th-day #hmClock { text-shadow: 0 .2rem 1.4rem #EEF1F4, 0 0 .5rem #EEF1F4; }
+html.th-day #hmHm { color: #101820; }
+html.th-day #hmAp { color: #101820; }
+html.th-day #hmPod { background: rgba(238,241,244,.88); border: 1px solid #C3CCD6; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-day .p-bg { stroke: #DCE2E9; }
+html.th-day .p-arc { stroke: #B86E00; }
+html.th-day #hmPod.still .p-arc { stroke: #8E9AA8; }
+html.th-day #hmRoad { background: rgba(238,241,244,.88); border: 1px solid #C3CCD6; color: #101820; }
+html.th-day #hmTrip { background: rgba(238,241,244,.95); border: 1px solid #C3CCD6; }
+html.th-day .hm-ctl .round { background-color: rgba(255,255,255,.92); }
+html.th-day #hmMe.lost { color: #B86E00; }
+html.th-day .m-nav { background: rgba(238,241,244,.95); border: 1px solid #C3CCD6; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-day .m-nav .turn { background-color: #B86E00; }
+html.th-day .m-nav button { background: #E8ECF1; color: #4F5D6E; }
+html.th-day .m-card { background: rgba(238,241,244,.96); border: 1px solid #C3CCD6; box-shadow: 0 1rem 3rem rgba(0,0,0,.45); }
+html.th-day .m-card .acts button { background: #E8ECF1; }
+html.th-day .m-card .acts button:first-child { background: #B86E00; color: #EEF1F4; }
+html.th-day .m-card .acts button:last-child { color: #4F5D6E; }

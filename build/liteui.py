@@ -64,7 +64,7 @@ def shot(pw, w, h, name, clock, steps=(), store=None, expect=None):
         page.wait_for_timeout(150)
     over = page.evaluate('''(function () {
       var bad = [], H = innerHeight, W = innerWidth;
-      ['top', 'clock', 'drive', 'prayer', 'feat', 'dock'].forEach(function (id) {
+      ['top', 'clock', 'drive', 'homeMap', 'prayer', 'feat', 'dock'].forEach(function (id) {
         var r = document.getElementById(id).getBoundingClientRect();
         if (r.bottom > H + 1 || r.right > W + 1 || r.left < -1) bad.push(id + ' ' + Math.round(r.bottom) + '/' + H);
       });
@@ -85,8 +85,27 @@ def main():
     # a fix in Dammam at 87 km/h heading north-west
     drive = [FIX % (26.4467, 49.8902, 24.2, 300, 8)] + [FIX % (26.4467 + 0.0002 * i, 49.8902 - 0.0002 * i, 24.2, 300, 8)
                                                         for i in range(1, 6)]
+    # King Fahd Road, Dammam towards al-Khobar: 80 km/h on the map, driven at 95, heading close to the Qibla
+    kfr = [FIX % (26.41495 - 0.000773 * i, 50.07729 - 0.001563 * i, 26.4, 241, 6) for i in range(7)]
     with sync_playwright() as pw:
-        shot(pw, 768, 1024, 'portrait_afternoon', (2026, 12, 24, 14, 20), drive)
+        shot(pw, 768, 1024, 'home_map_drive', (2026, 12, 24, 14, 20), drive + ['wait:2500'],
+             expect="!document.getElementById('homeMap').hidden && document.getElementById('hmWait').hidden")
+        shot(pw, 768, 1024, 'home_map_kfr_limit', (2026, 12, 24, 16, 10), kfr + ['wait:3000'] + kfr[-2:] + ['wait:1500'],
+             expect="!document.getElementById('hmLim').hidden && !document.getElementById('hmRoad').hidden")
+        shot(pw, 768, 1024, 'home_map_route', (2026, 12, 24, 16, 10), [FIX % (26.4300, 50.1000, 0, 0, 6), 'wait:2500',
+             "L.setTarget({n: 'طريق الملك فهد', lat: 26.4100, lon: 50.0680})", 'wait:6000', FIX % (26.4301, 50.1000, 3, 200, 6), 'wait:1500'],
+             expect="/بعد|كمّل/.test(document.querySelector('.m-nav') && document.querySelector('.m-nav').textContent)")
+        shot(pw, 768, 1024, 'home_map_route_night', (2026, 12, 24, 20, 30), [FIX % (26.4300, 50.1000, 0, 0, 6), 'wait:2500',
+             "L.setTarget({n: 'مطار الملك فهد الدولي', lat: 26.4712, lon: 49.7979})", 'wait:9000', FIX % (26.4301, 50.1000, 3, 300, 6),
+             'wait:1500'], expect="/بعد|كمّل|اتبع/.test(document.querySelector('.m-nav') && document.querySelector('.m-nav').textContent)")
+        shot(pw, 768, 1024, 'home_map_card', (2026, 12, 24, 16, 10), [FIX % (26.4300, 50.1000, 0, 0, 6), 'wait:2500',
+             'click:#hmBox canvas', 'wait:900'], expect="document.querySelector('.m-card') && document.querySelector('.m-card').style.display === 'block'")
+        shot(pw, 768, 844, 'home_map_short', (2026, 12, 24, 19, 5), kfr + ['wait:2500', 'click:#hmPod'])
+        shot(pw, 1024, 600, 'home_map_landscape', (2026, 12, 24, 12, 0), drive + ['wait:2500'])
+        shot(pw, 768, 1024, 'home_map_day', (2026, 12, 24, 12, 0), kfr + ['wait:2500'], {'set': {'theme': 'day', 'v13': 1}})
+        shot(pw, 768, 1024, 'home_gauge', (2026, 12, 24, 14, 20), drive, {'set': {'home': 'gauge'}},
+             expect="document.getElementById('homeMap').hidden")
+        shot(pw, 768, 1024, 'portrait_afternoon', (2026, 12, 24, 14, 20), drive, {'set': {'home': 'gauge'}})
         shot(pw, 768, 844, 'portrait_short_over_limit', (2026, 12, 24, 19, 5),
              [FIX % (26.4467, 49.8902, 37.0, 120, 6)], {'set': {'limit': 120}})
         shot(pw, 600, 961, 'nexus7_night', (2026, 12, 25, 2, 40), [], {'set': {'ar': 1, 'h12': 0}})

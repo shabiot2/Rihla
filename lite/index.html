@@ -19,6 +19,27 @@
 
   <section id="clock"><span id="hm" dir="ltr"></span><span id="ampm"></span></section>
 
+  <section id="homeMap" hidden>
+    <div id="hmBox">
+      <div id="hmWait" class="m-load">جاري تجهيز الخريطة…</div>
+      <div id="hmClock"><b id="hmHm" dir="ltr"></b><small id="hmAp"></small></div>
+      <div id="hmRoad" hidden></div>
+      <button id="hmPod" aria-label="السرعة والرحلة">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path class="p-bg" d="M 18.9 81.1 A 44 44 0 1 1 81.1 81.1"/><path id="hmRing" class="p-arc" style="stroke-dasharray:0 400" d="M 18.9 81.1 A 44 44 0 1 1 81.1 81.1"/></svg>
+        <b id="hmSpd" dir="ltr">0</b><small>كم/س</small>
+      </button>
+      <div id="hmLim" hidden><b id="hmLimA"></b><small id="hmLimB" dir="ltr"></small></div>
+      <div id="hmTrip" hidden></div>
+      <div class="hm-ctl">
+        <button class="round small" id="hmIn" aria-label="تكبير">+</button>
+        <button class="round small" id="hmOut" aria-label="تصغير">−</button>
+        <button class="round small" id="hmMe" aria-label="رجوع لموقعي"><svg viewBox="0 0 24 24"><path d="M12 2 20 21 12 16.5 4 21z"/></svg></button>
+        <button class="round small" id="hmFull" aria-label="الخريطة كاملة"><svg viewBox="0 0 24 24"><path d="M3 3h7v2H6.4l4.3 4.3-1.4 1.4L5 6.4V10H3zm11 0h7v7h-2V6.4l-4.3 4.3-1.4-1.4L17.6 5H14zM3 14h2v3.6l4.3-4.3 1.4 1.4L6.4 19H10v2H3zm15.6 5-4.3-4.3 1.4-1.4 4.3 4.3V14h2v7h-7v-2z"/></svg></button>
+      </div>
+      <div class="m-osm">© OpenStreetMap</div>
+    </div>
+  </section>
+
   <section id="drive">
     <div id="gauge">
       <svg viewBox="0 0 200 200" aria-hidden="true">
