@@ -21,7 +21,7 @@ import urllib.request
 import websocket
 from PIL import Image
 
-APP, OLD, MAIN = 'com.othio.rihla', 'com.carnav.camry', 'com.carnav.camry.Main'
+APP, OLD, MAIN = 'com.othio.rihla5', 'com.othio.rihla', 'com.carnav.camry.Main'     # 5.0 installs next to رحلة 4
 failed = []
 
 

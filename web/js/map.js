@@ -390,7 +390,9 @@
       App.$('mpIn').onclick = function () { zoom(1); };
       App.$('mpOut').onclick = function () { zoom(-1); };
       App.$('mpFollow').onclick = App.$('mpRe').onclick = recenter;
-      App.$('mpSrc').onclick = function () { gShow(!gl.on); App.saveSettings(); if (!gl.on && App.settings.mapSrc === 'google') App.toast('قوقل يحتاج نت — هذي الخريطة المحفوظة'); };
+      App.$('mpSrc').onclick = function () {
+        if (gl.on || !online()) { App.settings.mapSrc = 'osm'; App.saveSettings(); App.panels.refresh(); return; }    // back to خريطة البر
+        gShow(!gl.on); App.saveSettings(); if (!gl.on && App.settings.mapSrc === 'google') App.toast('قوقل يحتاج نت — هذي الخريطة المحفوظة'); };
       App.$('mpSat').onclick = function () { gl.sat = !gl.sat; this.classList.toggle('on', gl.sat); gRefresh(true); };
       App.$('mpTrf').onclick = function () {
         var on = App.settings.mapTraffic === false; App.settings.mapTraffic = on; App.saveSettings();
@@ -518,17 +520,25 @@
   M.placeCard = function () {                   // the dashboard card takes the prayer card's place
     var on = App.settings.mapCard !== false;
     document.body.classList.toggle('has-map', on);
-    if (on && App.$('wMap') && !App.panels.current) { mount(App.$('wMap'), true); setTimeout(size, 400); }
+    if (on && App.$('wMap') && !App.panels.current) { show(App.$('wMap'), true); setTimeout(size, 400); }
     if (!on && App.$('wMap')) App.$('wMap').innerHTML = '';
   };
-  App.panelDefs.map = { title: 'الخريطة', render: function (body) { if (card()) card().innerHTML = ''; mount(body, false); } };
+  App.panelDefs.map = { title: 'الخريطة', render: function (body) { if (card() && !(App.omap && App.omap.use())) card().innerHTML = ''; show(body, false); } };
+  // خريطة البر (omap.js, the map of رحلة لايت) unless the driver chose Google's live map and there is internet for it
+  function show(el, small) {
+    if (App.omap && App.omap.use()) { cv = null; App.omap.mount(el, small); return; }
+    if (App.omap) App.omap.sleep();
+    el.classList.remove('om-card', 'light');
+    mount(el, small);
+  }
   M.init = function () {
     dest = App.store.get('mapDest', null);
     App.on('loc', onLoc);
     App.on('route', function () { if (gl.js) { gmWay(); gmSync(true); } ask(); });
-    App.on('panel', function (name) { if (!name && card()) setTimeout(function () { mount(card(), true); }, 60); });
+    App.on('panel', function (name) { if (!name && card()) setTimeout(function () { show(card(), true); }, 60); });
     window.addEventListener('resize', size);
     window.addEventListener('online', function () { if (cv && cv.isConnected && !gl.on && App.settings.mapSrc !== 'saved') gShow(true); });
+    if (App.omap) App.omap.init();
     M.placeCard();
     setTimeout(refreshAreas, 90000);
   };

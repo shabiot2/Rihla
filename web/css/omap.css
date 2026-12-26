@@ -1,0 +1,93 @@
+/* omap.css — خريطة البر in رحلة 5 (the engine of رحلة لايت, js/omap.js): its page in the map panel, the dashboard
+   card, the way banner and the place card. The colours come from the skin (its variables), the map draws itself. */
+.om-park { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.sheet[data-page="map"] .sheet-body { position: relative; }
+#omap { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; color: var(--text, #eef2f6); }
+#omap [hidden] { display: none !important; }
+#omap .om-box { flex: 1; position: relative; overflow: hidden; background: #0a1520; touch-action: none; }
+#mapCv { position: absolute; left: 0; top: 0; }
+
+/* the round buttons over the map */
+#omap .round { width: 7.4vmin; height: 7.4vmin; border-radius: 2.2vmin; display: block; padding: 0; margin: 1.1vmin 0 0;
+  background: rgba(14, 20, 30, .9); color: #fff; border: 1px solid rgba(255, 255, 255, .14); font: 600 4.4vmin/1 sans-serif; text-align: center; }
+#omap .round svg { display: block; width: 46%; height: 46%; margin: 0 auto; fill: currentColor; }
+#omap .round:active { transform: scale(.94); }
+#omap .on-me, #omap .on-layer { background: var(--accent, #56c8f5); color: var(--on-accent, #06231f); border-color: transparent; }
+#omap .om-g { font: 700 3.6vmin/1 sans-serif; }
+#omap.light .round:not(.on-me):not(.on-layer) { background: #fff; color: #0a1619; border-color: rgba(12, 40, 44, .14); }
+#omap .m-side { position: absolute; left: 1.6vmin; bottom: 2.2vmin; z-index: 2; }
+#omap .m-right { left: auto; right: 1.6vmin; bottom: auto; top: .6vmin; }
+#omap .m-load { position: absolute; top: 45%; left: 0; right: 0; text-align: center; color: var(--muted, #8d9aab); font-size: 2.6vmin; }
+#omap .m-scale { position: absolute; right: 11vmin; bottom: 2.2vmin; font-size: 1.8vmin; color: #8d9aab; text-align: center; }
+#omap .m-scale i { display: block; height: .7vmin; border: 2px solid #8d9aab; border-top: 0; margin-top: .3vmin; }
+#omap.light .m-scale { color: #4f5d6e; } #omap.light .m-scale i { border-color: #4f5d6e; }
+#omap .m-osm { position: absolute; right: 11vmin; bottom: .3vmin; font-size: 1.4vmin; color: #8d9aab; opacity: .85; direction: ltr; }
+
+/* the line under the map: where the car is, the track, and what to do with it */
+#omap .om-bar { display: flex; align-items: center; flex-wrap: wrap; padding: .9vmin 1.6vmin; font-size: 2vmin; color: var(--muted, #8d9aab);
+  border-top: 1px solid var(--line, rgba(255, 255, 255, .1)); }
+#omap .om-bar > span { margin-left: 2.2vmin; white-space: nowrap; }
+#omap .m-target { color: var(--accent, #56c8f5); font-weight: 600; font-size: 2.3vmin; }
+#omap .m-target i { display: inline-block; font-style: normal; margin-right: .8vmin; }
+#omap .om-acts { margin-right: auto; margin-left: 0 !important; }
+#omap .om-p { font-size: 2.1vmin; padding: 1vmin 1.9vmin; margin-right: .9vmin; border-radius: 1.5vmin; background: var(--card, #16202b);
+  color: var(--text, #eef2f6); border: 1px solid var(--line, rgba(255, 255, 255, .1)); }
+
+/* the map's own sheet: search, marks, points, nearby, map apps */
+#omap .om-sheet { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 6; display: flex; flex-direction: column;
+  background: var(--sheet, #0d1220); }
+#omap .om-sheet.hidden { display: none; }
+#omap .om-sh-head { display: flex; align-items: center; justify-content: space-between; padding: 1.4vmin 2.4vmin; font-size: 2.8vmin;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, .1)); }
+#omap .om-sh-body { flex: 1; overflow-y: auto; padding: 0 2.4vmin 3vmin; font-size: 2.5vmin; }
+#omap .row { display: flex; align-items: center; min-height: 7.4vmin; padding: 1vmin 0; margin: 0; border: 0; border-radius: 0; background: none;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, .1)); cursor: pointer; }
+#omap .row img, #omap .row .ph { width: 5.4vmin; height: 5.4vmin; margin-left: 2vmin; border-radius: 1.2vmin; background: var(--card, #16202b); flex: none; }
+#omap .row .lbl { flex: 1; min-width: 0; }
+#omap .row .lbl small { color: var(--muted, #8d9aab); font-size: 2vmin; }
+#omap .row .mark { color: var(--accent, #56c8f5); font-size: 2.1vmin; }
+#omap .row.on { color: var(--accent, #56c8f5); }
+#omap .note { font-size: 2.2vmin; color: var(--muted, #8d9aab); padding: 2.2vmin 0; line-height: 1.6; background: none; border: 0; }
+#omap .quick { display: flex; flex-wrap: wrap; padding-top: 1.8vmin; }
+#omap .quick button, #omap .acts button { font-size: 2.3vmin; padding: 1.2vmin 2.2vmin; margin: 0 0 1.2vmin 1.2vmin; border-radius: 1.6vmin;
+  background: var(--card, #16202b); color: var(--text, #eef2f6); border: 1px solid var(--line, rgba(255, 255, 255, .1)); }
+#omap .acts { margin-right: auto; white-space: nowrap; }
+#omap .acts button { font-size: 2vmin; padding: .9vmin 1.8vmin; margin: 0 1vmin 0 0; }
+#omap .quick .pill.on { background: var(--accent, #56c8f5); color: var(--on-accent, #06231f); font-weight: 600; border-color: transparent; }
+#omap .field { width: 100%; box-sizing: border-box; font: inherit; font-size: 2.6vmin; padding: 1.4vmin 1.8vmin; margin-top: 1.8vmin; border-radius: 1.6vmin;
+  background: var(--card, #16202b); color: var(--text, #eef2f6); border: 1px solid var(--line, rgba(255, 255, 255, .14)); outline: 0; }
+
+/* the dashboard card: the map alone, the car low looking ahead; a tap opens the panel */
+.om-card { position: relative; overflow: hidden; }
+.om-card .om-tap { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; background: none; border: 0; padding: 0; }
+.om-wait { position: absolute; top: 46%; left: 0; right: 0; text-align: center; color: var(--muted, #8d9aab); font-size: 1rem; }
+
+/* the way along the roads (both places) and the card of a place tapped on the map */
+.m-nav { position: absolute; top: 1.4vmin; left: 10.5vmin; right: 10.5vmin; z-index: 3; padding: 1.3vmin 1.7vmin; border-radius: 2.2vmin;
+  background: rgba(10, 15, 22, .95); color: #eef2f6; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 1vmin 3vmin rgba(0, 0, 0, .45);
+  display: none; min-height: 6.4vmin; text-align: right; }
+.om-card .m-nav { top: 6.2vmin; left: 1.6vmin; right: 1.6vmin; padding: 1vmin 1.3vmin; }
+.m-nav span, .m-nav small { display: block; margin-left: 11vmin; }
+.m-nav span { font-size: 3vmin; font-weight: 600; line-height: 1.25; }
+.m-nav small { margin-top: .4vmin; font-size: 1.9vmin; color: #9ba6b2; }
+.om-card .m-nav span, .om-card .m-nav small { margin-left: 0; }
+.om-card .m-nav span { font-size: 2.6vmin; }
+.om-card .m-nav button { display: none; }
+.m-nav .turn { float: right; width: 6.4vmin; height: 6.4vmin; margin-left: 1.6vmin; border-radius: 1.6vmin; background-color: var(--accent, #56c8f5);
+  background-repeat: no-repeat; background-position: center; background-size: 70% 70%; }
+.m-nav .t-r { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M6 21V11a4 4 0 0 1 4-4h6.2l-2.6-2.6L15 3l5 5-5 5-1.4-1.4L16.2 9H10a2 2 0 0 0-2 2v10z'/%3E%3C/svg%3E"); }
+.m-nav .t-l { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M18 21V11a4 4 0 0 0-4-4H7.8l2.6-2.6L9 3 4 8l5 5 1.4-1.4L7.8 9H14a2 2 0 0 1 2 2v10z'/%3E%3C/svg%3E"); }
+.m-nav .t-u { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M7 21V9a5 5 0 0 1 10 0v6.2l2.6-2.6L21 14l-5 5-5-5 1.4-1.4L15 15.2V9a3 3 0 0 0-6 0v12z'/%3E%3C/svg%3E"); }
+.m-nav .t-s { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M11 21V6.8L8.4 9.4 7 8l5-5 5 5-1.4 1.4L13 6.8V21z'/%3E%3C/svg%3E"); }
+.m-nav button { position: absolute; left: 1.4vmin; top: 50%; margin-top: -2.6vmin; height: 5.2vmin; padding: 0 2vmin; border-radius: 2.6vmin;
+  background: rgba(255, 255, 255, .1); color: #c9d1da; font-size: 2vmin; border: 0; }
+.m-card { position: absolute; left: 11vmin; right: 11vmin; bottom: 2vmin; z-index: 4; padding: 1.6vmin 2vmin; border-radius: 2.2vmin;
+  background: rgba(10, 15, 22, .96); color: #eef2f6; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 1vmin 3vmin rgba(0, 0, 0, .45); display: none; }
+.m-card b { display: block; font-size: 2.9vmin; line-height: 1.25; }
+.m-card small { display: block; margin-top: .3vmin; font-size: 2vmin; color: #9ba6b2; }
+.m-card .acts { display: flex; margin-top: 1.3vmin; }
+.m-card .acts button { flex: 1; margin-left: 1vmin; padding: 1.2vmin 0; border-radius: 1.5vmin; background: rgba(255, 255, 255, .1); color: #eef2f6;
+  font-size: 2.3vmin; border: 0; }
+.m-card .acts button:first-child { background: var(--accent, #56c8f5); color: var(--on-accent, #06231f); font-weight: 600; }
+.m-card .acts button:last-child { flex: none; width: 6.4vmin; margin-left: 0; color: #9ba6b2; }
+.sheet[data-page="map"] #omap .m-right { top: 9vmin; }          /* under the panel's close button */

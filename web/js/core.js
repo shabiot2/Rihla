@@ -23,9 +23,13 @@ var App = window.App = {};
   };
 
   // ---------- native bridge (prompt() is intercepted by the Android shell) ----------
-  App.VERSION = '4.0.0';
-  App.ID = 'com.othio.rihla';
-  App.OLD_ID = 'com.carnav.camry';     // what Android knew رحلة as before 4.0: it stays on the unit until it is removed
+  App.VERSION = '5.0.0';
+  App.ID = 'com.othio.rihla5';
+  // what Android knew رحلة as before: رحلة 4 (com.othio.rihla, signed with another key) and before 4.0 com.carnav.camry.
+  // They stay on the unit next to رحلة 5 until removed
+  App.OLD_IDS = ['com.othio.rihla', 'com.carnav.camry'];
+  App.OLD_ID = App.OLD_IDS[0];
+  App.isOld = function (p) { return App.OLD_IDS.indexOf(p) >= 0; };
   var Native = App.Native = {
     has: false,
     call: function (cmd, arg) {

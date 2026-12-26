@@ -1089,8 +1089,12 @@
     each([box, L.homeMap], function (b) {
       if (!b) return;
       var on = b === cv.parentNode;
-      b.className = (on && nav ? 'nav' : '') + (on && DAY ? ' day' : '');
+      cls(b, 'mnav', on && nav); cls(b, 'mday', on && DAY);
     });
+  }
+  function cls(el, c, want) {          // only this class: the host's own classes on the box stay
+    var s = (' ' + el.className + ' ').replace(' ' + c + ' ', ' ');
+    el.className = (s + (want ? c : '')).replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' ');
   }
   // the home screen keeps a live map too: the same canvas moves between there and the full map
   M.home = function (el) {
@@ -1118,7 +1122,9 @@
 
   // ---------- the heading tape over the home map, with the Qibla on it ----------
   var ACC = null, KB = [21.422487, 39.826206], CARD = { 0: 'ش', 90: 'ق', 180: 'ج', 270: 'غ' };
-  function accent() { try { return getComputedStyle($('pName')).color || '#F4B23E'; } catch (e) { return '#F4B23E'; } }
+  function accent() {
+    try { return (L.accent && L.accent()) || getComputedStyle($('pName')).color || '#F4B23E'; } catch (e) { return '#F4B23E'; }
+  }
   M.retheme = function () { ACC = null; redraw(); };
   M.tickDay = function () { if (dayNow() !== DAY) redraw(); };
   function tape() {

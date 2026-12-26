@@ -32,11 +32,18 @@ TMP = os.path.join(ROOT, 'tmp')
 KEYSTORE = os.path.join(HERE, 'release.p12')
 STOREPASS = 'camrynav2026'
 ALIAS = 'camry'
-APP_NAME = 'رحلة 4'         # not just «رحلة»: until the old app is removed the two icons sit side by side
-# the certificate of every published build of APP_ID. Android updates an app only with the same one, so a build made
-# with another key must not be published (build_private.py --sealed stops)
-PUBLISHED_CERT = 'F5B98877E80810D44D3521AD341FE7955F16C806A1022707FF48C7C10097D4CE'
-VERSION_CODE, VERSION_NAME = 41, '4.0.0'
+# 5.0: «رحلة 5», its own package next to رحلة 4 (that one was signed with a key that is not here); it offers to remove it
+APP_ID = app_code.APP_ID = 'com.othio.rihla5'
+APP_NAME = 'رحلة 5'         # not just «رحلة»: until the old app is removed the two icons sit side by side
+# the certificate of every published build of each package. Android updates an app only with the same one, so a build
+# made with another key must not be published (build_private.py --sealed stops)
+CERTS = {'com.othio.rihla': 'F5B98877E80810D44D3521AD341FE7955F16C806A1022707FF48C7C10097D4CE',
+         'com.othio.rihla5': '7EBE4110C51D5674',
+         'com.othio.rihla.lite': '7EBE4110C51D5674'}
+VERSION_CODE, VERSION_NAME = 50, '5.0.0'
+# خريطة البر of رحلة لايت inside رحلة 5: the same engine and tiles, copied in from lite/ (asset path <- lite path)
+LITE_MAP = [('js/omapcore.js', 'js/map.js'), ('js/ksamap.js', 'js/ksamap.js'), ('js/ksadis.js', 'js/ksadis.js'),
+            ('js/deserts.js', 'js/deserts.js'), ('map', 'map')]
 # launcher icon (OTHIO family): a classic icon for every density, plus an adaptive icon
 # (background + foreground layers) that Android 8+ masks to the launcher's own shape
 MIN_SDK, APK_NAME = 21, 'Rihla.apk'
@@ -46,7 +53,9 @@ LITE = '--lite' in sys.argv
 if LITE:
     APP_ID = app_code.APP_ID = 'com.othio.rihla.lite'
     WEB, APP_NAME, MIN_SDK, APK_NAME = os.path.join(ROOT, 'lite'), 'رحلة لايت', 19, 'RihlaLite.apk'
-    VERSION_CODE, VERSION_NAME = 6, '1.4.0'
+    VERSION_CODE, VERSION_NAME = 7, '1.4.1'
+    LITE_MAP = []
+PUBLISHED_CERT = CERTS[APP_ID]
 ICON_DENSITIES = [('mdpi', 160), ('hdpi', 240), ('xhdpi', 320), ('xxhdpi', 480), ('xxxhdpi', 640)]
 ICON_KEYS = ['icon', 'icon_bg', 'icon_fg']      # ids 0x7F010000.. in this order
 ICON_REF, ICON_BG_REF, ICON_FG_REF = 0x7F010000, 0x7F010001, 0x7F010002
@@ -309,6 +318,15 @@ def main():
             rel = os.path.relpath(full, WEB).replace(os.sep, '/')
             with open(full, 'rb') as f:
                 entries.append(('assets/' + rel, f.read(), True))
+    for dst, src in LITE_MAP:
+        full = os.path.join(ROOT, 'lite', src)
+        walk = [(full, None, [None])] if os.path.isfile(full) else sorted(os.walk(full))
+        for d, _, files in walk:
+            for fn in sorted(files):
+                path = d if fn is None else os.path.join(d, fn)
+                rel = dst if fn is None else dst + '/' + os.path.relpath(path, full).replace(os.sep, '/')
+                with open(path, 'rb') as f:
+                    entries.append(('assets/' + rel, f.read(), True))
     log('  %d asset files' % (len(entries) - fixed))
     log('[4/5] sign (v1) + align')
     sig = v1_signature_files(entries)

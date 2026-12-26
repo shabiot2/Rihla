@@ -62,10 +62,11 @@
   S.apps = function (refresh) {
     if (S.list && !refresh) return S.list;
     var arr = N.json('apps') || [], seen = {};
-    S.old = arr.some(function (a) { return a.p === App.OLD_ID; });
-    S.launchers = arr.filter(function (a) { return a.p && a.p !== App.ID && a.p !== App.OLD_ID; });   // every launcher icon, several per app too
+    var olds = arr.filter(function (a) { return App.isOld(a.p); });
+    S.old = olds.length > 0; S.oldId = olds.length ? olds[0].p : App.OLD_ID;
+    S.launchers = arr.filter(function (a) { return a.p && a.p !== App.ID && !App.isOld(a.p); });   // every launcher icon, several per app too
     S.list = arr.filter(function (a) {
-      if (!a.p || a.p === App.ID || a.p === App.OLD_ID || seen[a.p]) return false;
+      if (!a.p || a.p === App.ID || App.isOld(a.p) || seen[a.p]) return false;
       seen[a.p] = 1;
       return true;
     }).sort(function (a, b) { return String(a.l).localeCompare(String(b.l), 'ar'); });
@@ -73,7 +74,7 @@
   };
   // رحلة from before 4.0 is another app to Android, so the new one lands next to it. Offer to remove it, once a day.
   var OLD_SUB = 'مواقعك المحفوظة فيها ما تنتقل لحالها، فانقل اللي تحتاجه قبل';
-  S.removeOld = function () { S.oldGo = true; if (N.call('del', App.OLD_ID) !== '1') { S.oldGo = false; S.intent('android.settings.MANAGE_APPLICATIONS_SETTINGS'); } };
+  S.removeOld = function () { S.oldGo = true; if (N.call('del', S.oldId || App.OLD_ID) !== '1') { S.oldGo = false; S.intent('android.settings.MANAGE_APPLICATIONS_SETTINGS'); } };
   S.askOld = function () {
     var day = new Date().toDateString();
     S.apps();

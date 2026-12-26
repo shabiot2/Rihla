@@ -31,7 +31,7 @@ jobs:
         run: |
           V=$(grep -oP "App.VERSION = '\K[^']+" web/js/core.js)
           A=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
-          if $A dump badging ${{ matrix.apk }} | head -1 | tee /dev/stderr | grep -q "name='com.othio.rihla'.*versionName='$V'"; then cp ${{ matrix.apk }} /tmp/new.apk
+          if $A dump badging ${{ matrix.apk }} | head -1 | tee /dev/stderr | grep -q "name='com.othio.rihla5'.*versionName='$V'"; then cp ${{ matrix.apk }} /tmp/new.apk
           else python3 build/build_apk.py | tail -4 && cp out/Rihla.apk /tmp/new.apk; fi
           $A dump badging /tmp/new.apk | head -3
           $(dirname $A)/apksigner verify --verbose --print-certs --min-sdk-version 21 /tmp/new.apk | head -8
@@ -46,4 +46,4 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: python3 build/devicetest.py /tmp/new.apk releases/Rihla-v3.9.2.apk
+          script: python3 build/devicetest.py /tmp/new.apk releases/Rihla-v4.0.0.apk
