@@ -3,14 +3,14 @@
    The desert map (map.js, loaded when first opened) and the TV (tv.js) hang on the shared object L. */
 (function () {
   'use strict';
-  var VERSION = '1.3.0';
+  var VERSION = '1.4.0';
   function $(id) { return document.getElementById(id); }
   function each(a, f) { for (var i = 0; i < a.length; i++) f(a[i], i); }
   function load(k, d) { try { var v = localStorage.getItem('lite.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem('lite.' + k, JSON.stringify(v)); } catch (e) { /* full */ } }
   function on(el, ev, f) { el.addEventListener(ev, f, false); }
 
-  var DEF = { limit: 120, beep: 1, adhan: 1, voice: 1, h12: 1, ar: 0, full: 0, gap: 0, hadj: 0, rec: 1, theme: 'lc' };
+  var DEF = { limit: 120, beep: 1, adhan: 1, voice: 1, h12: 1, ar: 0, full: 0, gap: 0, hadj: 0, rec: 1, theme: 'lc', home: 'map', mapc: 'auto' };
   var S = load('set', {}), k;
   for (k in DEF) if (!(k in S)) S[k] = DEF[k];
   if (!S.v13) { S.theme = 'lc'; S.v13 = 1; save('set', S); }      // 1.3: the Land Cruiser look for everyone once
@@ -49,7 +49,10 @@
     var h = window.innerHeight, w = window.innerWidth, gap = [0, 0.1, 0.16][S.gap] || 0;
     $('app').style.paddingBottom = gap ? Math.round(h * gap) + 'px' : '';
     var tall = window.matchMedia && window.matchMedia('(max-aspect-ratio: 4/5)').matches;    // the bigger clock and gauge
-    document.documentElement.style.fontSize = Math.min(w / 100, h * (1 - gap) / (tall ? 134 : 124)).toFixed(2) + 'px';
+    var land = S.home === 'map' && w > h * 1.15;                 // a wide screen: the live map on one half, the rest beside it
+    $('app').className = land ? 'land' : '';
+    document.documentElement.style.fontSize = (land ? Math.min(w * 0.5 / 100, h * (1 - gap) / 68) :
+      Math.min(w / 100, h * (1 - gap) / (tall ? 134 : 124))).toFixed(2) + 'px';
   }
 
   // ---------- numbers, times and dates ----------
@@ -245,18 +248,19 @@
     var now = new Date();
     if (now.getMinutes() !== lastMin) {
       lastMin = now.getMinutes();
-      $('hm').textContent = hm(now);
-      $('ampm').textContent = ap(now);
+      $('hm').textContent = $('hmHm').textContent = hm(now);
+      $('ampm').textContent = $('hmAp').textContent = ap(now);
       var key = now.toDateString() + loc.lat.toFixed(2) + loc.lon.toFixed(2) + S.hadj;
       if (key !== P.key) recalc(now);
       gpsState();
+      if (L.map) L.map.tickDay();          // the map turns light at sunrise and dark at sunset
     }
     tickPrayer(now);
     setTimeout(tick, 1000 - now.getMilliseconds() + 5);
   }
 
   // ---------- GPS: speed, the trip, the place ----------
-  var MAX = 200, ARC = 377;
+  var MAX = 200, ARC = 377, RING = 207.3, ROAD = null;
   var G = { last: null, native: 0 };
   var trip = load('trip', { d: 0, s: 0, max: 0, at: 0 });
   var overBeep = 0, savedAt = 0, slow = 0;
@@ -267,6 +271,11 @@
     $('gNeedle').setAttribute('transform', 'rotate(' + ((f - 0.5) * 270).toFixed(1) + ' 100 100)');
     var over = v > S.limit, cls = over ? 'over' : (v < 3 ? 'still' : '');
     $('drive').className = cls;
+    $('hmSpd').textContent = dg(v);
+    $('hmRing').style.strokeDasharray = (f * RING).toFixed(1) + ' 400';
+    var sign = ROAD && ROAD.max ? ROAD.max : 0;                 // the limit of this road, from the map
+    $('hmPod').className = over || (sign && v > sign + 4) ? 'over' : cls;
+    $('hmLim').className = sign && v > sign + 4 ? 'over' : '';
     if (over && S.beep && Date.now() - overBeep > 8000) { overBeep = Date.now(); sfx('beep'); }
   }
   function tripShow() {
@@ -275,7 +284,23 @@
     $('tTime').textContent = dg(h + ':' + p2(m));
     $('tAvg').textContent = dg(trip.s > 60 ? Math.round(km / (trip.s / 3600)) : 0);
     $('tMax').textContent = dg(Math.round(trip.max));
+    $('hmTrip').innerHTML = '<span><small>المسافة</small><b>' + $('tDist').textContent + '</b><em>كم</em></span><span><small>مدة القيادة</small><b>' +
+      $('tTime').textContent + '</b></span><span><small>المعدّل</small><b>' + $('tAvg').textContent + '</b><em>كم/س</em></span><span><small>أعلى سرعة</small><b>' +
+      $('tMax').textContent + '</b><em>كم/س</em></span>';
   }
+  // the road under the car (from map.js): its name and its speed limit, the Saudi sign with both kinds of digits
+  L.onRoad = function (r) {
+    ROAD = r;
+    var n = r && r.n ? r.n : '', el = $('hmRoad');
+    if (el.textContent !== n) el.textContent = n;
+    el.hidden = !n;
+    $('hmLim').hidden = !(r && r.max);
+    if (r && r.max) {
+      $('hmLimA').textContent = String(r.max).replace(/[0-9]/g, function (c) { return AR.charAt(+c); });
+      $('hmLimB').textContent = r.max;
+    }
+    if (G.last) speedShow(G.last.spd);
+  };
   function limitShow() {
     var lf = Math.min(S.limit, MAX) / MAX;
     $('gLim').setAttribute('transform', 'rotate(' + ((lf - 0.5) * 270).toFixed(1) + ' 100 100)');
@@ -343,7 +368,7 @@
   L.trackSave = function () { save('track', TR); };
   // a place to go back to (the camp, the car…): shown on the map and, with its distance, on the home screen
   L.target = load('tg', null);
-  L.setTarget = function (t) { L.target = t; save('tg', t); where(); };
+  L.setTarget = function (t) { L.target = t; save('tg', t); where(); if (L.map) L.map.route(t); };      // the way to it along the roads
   function where() {
     var el = $('city'), t = L.target, f = G.last;
     if (t && f) {
@@ -502,6 +527,8 @@
     openSheet('الإذاعات', html, function (b) { rPick(+b.getAttribute('data-i')); closeSheet(); });
   }
   var SETS = [
+    ['home', 'الشاشة الرئيسية', [['map', 'خريطة حية'], ['gauge', 'عداد السرعة']]],
+    ['mapc', 'ألوان الخريطة', [['auto', 'نهار وليل'], ['day', 'نهاري دائماً'], ['night', 'ليلي دائماً']]],
     ['theme', 'الثيم', [['lc', 'لاند كروزر'], ['night', 'ليل'], ['desert', 'ليل البر'], ['sand', 'رمل'], ['sea', 'بحر'], ['palm', 'نخيل'],
       ['carbon', 'كربون'], ['wood', 'خشب'], ['day', 'نهار']]],
     ['limit', 'حد السرعة للتنبيه', [[80, '80'], [100, '100'], [120, '120'], [140, '140']]],
@@ -541,13 +568,37 @@
   function applySettings() {
     lastMin = -1; P.key = '';
     var th = S.theme || 'lc';
-    document.documentElement.className = (th !== 'night' ? 'th-' + th : '') + (/^(lc|carbon|wood)$/.test(th) ? ' gz-opti' : '');
+    var mapHome = S.home === 'map';
+    document.documentElement.className = (th !== 'night' ? 'th-' + th : '') + (/^(lc|carbon|wood)$/.test(th) ? ' gz-opti' : '') +
+      (mapHome ? ' home-map' : '');
+    $('homeMap').hidden = !mapHome; $('clock').hidden = mapHome; $('drive').hidden = mapHome;
     limitShow();
     ticks();
     fit();
     if (N.has) N.call('full', S.full ? '1' : '0');
     if (G.last) { speedShow(G.last.spd); tripShow(); } else { speedShow(0); tripShow(); }
     rShow();
+    homeMap(mapHome);
+    if (L.map) L.map.retheme();
+  }
+  // ---------- the live map on the home screen (the same map as the full screen, one canvas moved between them) ----------
+  function homeMap(onIt) {
+    L.homeMap = onIt ? $('hmBox') : null;
+    if (!onIt) { if (L.map) L.map.unhome(); return; }
+    mapLoad(function () {
+      $('hmWait').hidden = true;
+      if (L.homeMap && scr !== 'map') { L.map.home(L.homeMap); if (scr) L.map.pause(true); }
+    });
+  }
+  var mapQ = null;
+  function mapLoad(done) {
+    if (L.map) { done(); return; }
+    if (mapQ) { mapQ.push(done); return; }
+    mapQ = [done];
+    L.script('js/ksamap.js', function (err) {
+      if (err) { mapQ = null; toast('ما انفتحت الخريطة'); return; }
+      L.script('js/map.js', function () { var q = mapQ; mapQ = null; if (L.map) each(q, function (f) { f(); }); });
+    });
   }
   function resetTrip() { trip = { d: 0, s: 0, max: 0, at: Date.now() }; save('trip', trip); tripShow(); toast('بدأت رحلة جديدة'); }
 
@@ -631,14 +682,12 @@
     if (scr) closeScreen();
     scr = name;
     $(name + 'Scr').hidden = false;
+    if (L.map && name !== 'map') L.map.pause(true);          // the home map rests under the TV and YouTube
     if (name === 'tv') { L.tv.open(); return; }
     if (name === 'yt') { L.yt.open(); return; }
     if (L.map) { L.map.open(); return; }
     $('mLoad').hidden = false;
-    L.script('js/ksamap.js', function (err) {
-      if (err) { toast('ما انفتحت الخريطة'); return; }
-      L.script('js/map.js', function () { if (L.map && scr === 'map') L.map.open(); });
-    });
+    mapLoad(function () { if (scr === 'map') L.map.open(); });
   }
   function closeScreen() {
     if (!scr) return;
@@ -646,6 +695,7 @@
     $(scr + 'Scr').hidden = true;
     scr = '';
     lastMin = -1;
+    if (L.map) L.map.pause(false);
   }
   each(document.querySelectorAll('[data-close]'), function (b) { on(b, 'click', closeScreen); });
   on($('where'), 'click', function (e) { if (e.target.id !== 'setBtn') openScreen('map'); });
@@ -842,11 +892,19 @@
     else if (f === 'trips') tripsSheet();
   });
   on($('wx'), 'click', function (e) { e.stopPropagation(); weatherSheet(); });
+  on($('hmIn'), 'click', function () { if (L.map) L.map.zoom(1); });
+  on($('hmOut'), 'click', function () { if (L.map) L.map.zoom(-1); });
+  on($('hmMe'), 'click', function () { if (L.map) L.map.recenter(); if (!G.last) toast('ينتظر إشارة GPS'); });
+  on($('hmFull'), 'click', function () { openScreen('map'); });
+  on($('hmPod'), 'click', function () { $('hmTrip').hidden = !$('hmTrip').hidden; });
+  on($('hmTrip'), 'click', function () { $('hmTrip').hidden = true; });
 
   // ---------- shared with map.js and tv.js ----------
   L.G = G; L.dist = dist; L.bearing = bearing; L.dg = dg; L.toast = toast; L.openSheet = openSheet;
   L.closeSheet = closeSheet; L.esc = esc; L.radioStop = function () { if (R.on) rStop(); }; L.onFix = [];
   L.home = function () { return { lat: loc.lat, lon: loc.lon }; };
+  L.isDay = function () { var t = P.t, n = Date.now(); return !!t && n >= t[1] && n < t[4]; };      // between sunrise and maghrib
+  L.mins = function (m) { return dg(m) + ' ' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m <= 10 ? 'دقائق' : 'دقيقة'); };
   L.appList = appList; L.pickApp = pickApp; L.icon = icon;
 
   // ---------- start ----------
