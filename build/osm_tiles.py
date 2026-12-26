@@ -9,8 +9,9 @@ Everything a desert trip needs, in three levels of detail so a weak head unit dr
   8/x/y.json   a region (z8–10): + secondary roads, every named wadi and شعيب, villages, localities, peaks
   10/x/y.json  close (z10+): everything — tracks, every wadi and stream, farms, wells, fuel, mosques…
   search.json  names to search for (places, wadis, mountains…); pois.json  fuel, mosques, wells, hospitals, camps
-A tile: {"n": names, "l": lines [class, name, x0, y0, dx, dy…], "a": areas [class, name, ring, ring…],
-"p": points [class, name, x, y]}; coordinates in the tile, in steps of Q units (world = 256·2^17 units).
+A tile: {"n": names, "l": lines [class, name, meta, x0, y0, dx, dy…], "a": areas [class, name, ring, ring…],
+"p": points [class, name, x, y]}; coordinates in the tile, in steps of Q units (world = 256·2^17 units). meta, for roads: one-way (1 forward, 2 backward)
++ 4 × the speed limit in km/h (0 unknown). Junctions are never simplified away, so roads join exactly (offline routing).
 """
 import json
 import math
@@ -64,6 +65,22 @@ def line_class(t):
     if t.get('aeroway') == 'runway':
         return 31
     return None
+
+
+def road_meta(t, c):
+    if c > 8:
+        return 0
+    one = 0
+    o = t.get('oneway')
+    if o in ('yes', '1', 'true') or t.get('junction') in ('roundabout', 'circular') or (t.get('highway') == 'motorway' and o != 'no'):
+        one = 1
+    elif o == '-1':
+        one = 2
+    sp = 0
+    m = (t.get('maxspeed') or '').split(' ')[0]
+    if m.isdigit():
+        sp = min(200, int(m))
+    return one + 4 * sp
 
 
 def area_class(t):
@@ -152,8 +169,17 @@ def point_level(c):
 
 
 # ---- geometry ----
-def simplify(pts, tol):
-    """Douglas–Peucker, iterative."""
+def simplify(pts, tol, keep_at=None):
+    """Douglas–Peucker, iterative; the indices in keep_at (junctions) always stay."""
+    if keep_at:
+        out, start = [], 0
+        for k in sorted(keep_at) + [len(pts) - 1]:
+            if k <= start:
+                continue
+            part = simplify(pts[start:k + 1], tol)
+            out += part if not out else part[1:]
+            start = k
+        return out or pts
     if len(pts) < 3 or tol <= 0:
         return pts
     keep = [False] * len(pts)
@@ -274,8 +300,8 @@ class Tiles:
             lx, ly = qx, qy
         return out
 
-    def add_line(self, lv, c, name, pts):
-        pts = simplify(pts, TOL[lv])
+    def add_line(self, lv, c, name, pts, meta=0, keep_at=None):
+        pts = simplify(pts, TOL[lv], keep_at)
         if len(pts) < 2:
             return
         s = self.span(lv)
@@ -287,7 +313,7 @@ class Tiles:
                     d = self.tile(lv, tx, ty)
                     e = self.enc(lv, tx, ty, piece)
                     if len(e) >= 4:
-                        d['l'].append([c, self.name(d, name)] + e)
+                        d['l'].append([c, self.name(d, name), meta] + e)
 
     def add_area(self, lv, c, name, rings):
         rings = [simplify(r, TOL[lv]) for r in rings]
@@ -350,6 +376,30 @@ def run(src, out):
     tiles = Tiles()
     search, pois = {}, []
     stats = {}
+    # pass 1: the nodes that two or more roads share (junctions)
+    from array import array
+    refs = array('q')
+
+    class Count(osmium.SimpleHandler):
+        def way(self, w):
+            c = line_class(w.tags)
+            if c is not None and c <= 8:
+                refs.extend(n.ref for n in w.nodes)
+
+    Count().apply_file(src)
+    try:
+        import numpy as np
+        a = np.frombuffer(refs, dtype=np.int64).copy()
+        a.sort()
+        junctions = set(a[1:][a[1:] == a[:-1]].tolist())
+    except ImportError:
+        seen, junctions = set(), set()
+        for r in refs:
+            if r in seen:
+                junctions.add(r)
+            seen.add(r)
+    del refs
+    print('junctions: %d' % len(junctions), flush=True)
 
     def keep_name(name, c, x, y):
         k = (name, c, int(x // 4000), int(y // 4000))      # one entry per name, class and ~4 km
@@ -381,16 +431,17 @@ def run(src, out):
                 return
             try:
                 pts = [(mx(nd.lon), my(nd.lat)) for nd in w.nodes]
+                keep = [i for i, nd in enumerate(w.nodes) if c <= 8 and nd.ref in junctions] if c <= 8 else None
             except osmium.InvalidLocationError:
                 return
             if len(pts) < 2:
                 return
-            name, ln = nm(w.tags), length(pts)
+            name, ln, meta = nm(w.tags), length(pts), road_meta(w.tags, c)
             stats[c] = stats.get(c, 0) + 1
             lv = line_level(c, name, ln)
             for L in LEVELS:
                 if L >= lv:
-                    tiles.add_line(L, c, name, pts)
+                    tiles.add_line(L, c, name, pts, meta, keep)
             if name and c in (20, 21, 23):
                 mid = pts[len(pts) // 2]
                 keep_name(name, c, mid[0], mid[1])
