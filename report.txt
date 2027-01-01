@@ -1,0 +1,979 @@
+land near 375.93 3567
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Jazirat ad Du`ayyinah None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation رأس الرصيبب None None None 0.001
+relation شراع None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation جبل أبو حُمّد None None None 0.0
+relation None None None None 0.0
+relation Sumayr ash Shimali None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Wasaliyat Islands None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Zahrat Sumayr None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation ركبين الغربية None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Marrak None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Jazirat Rumayn None None None 0.0
+relation None None None None 0.0
+relation Zufaf None None None 0.003
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation آمنة None None None 0.0
+relation الدسان None None None 0.003
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation سولين الجنوبية None None None 0.0
+relation None None None None 0.0
+relation كيّرة None None None 0.0
+relation منظر أبو الشوك None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation Eastern Sasso None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Jazirat Hibar None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation المربع None None None 0.0
+relation منظر سجيد None None None 0.0
+relation None None None None 0.0
+relation Saso None None None 0.002
+relation None None None None 0.0
+relation دوشك None None None 0.0
+relation None None None None 0.0
+relation دمسك None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Qummah None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation سلوبة None None None 0.0
+relation شورة None None None 0.0
+relation أبكر None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Sajid None None None 0.013
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Al Umm None None None 0.0
+relation None None None None 0.0
+relation جزيره برطوم None None None 0.0
+relation جزيرة حضاره None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Mafsubber None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Jazirat Jabal Sabaya None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation dubara Islet None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Zuqaq None None None 0.0
+relation Sabiyah None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Maghbiyah None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Malathu None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Qadd Humais None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation شفيق None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Al Jadir None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation الدليدلة None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Shaybara None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Abu Laheq Island None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation جزيرة قمعان None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Ummhat Alshaikh island None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation جزيرة بريم None None None 0.002
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Jazirat Requin None None None 0.0
+relation Jazirat Abu Shushah None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Plate Island None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation An Numan None None None 0.001
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Umm Shajarah None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Jazirat Rayaman None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Sirrayn None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Safaa Island None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation جزيرة برقان الصغير None None None 0.0
+relation Jazirat Burqan None None None 0.0
+relation None None None None 0.0
+relation Coast Guard None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Abqaiq Governorate 6 administrative None 0.578
+relation Al Nuayriyah Governorate 6 administrative None 1.527
+relation Ras Tannurah Governorate 6 administrative None 0.022
+relation An Nabhaniyah 6 administrative None 0.618
+relation Riyadh Al Khabra 6 administrative None 0.155
+relation Al Midhnab 6 administrative None 0.174
+relation Ar Rass 6 administrative None 0.238
+relation Al Badai 6 administrative None 0.116
+relation Unayzah 6 administrative None 0.172
+relation Uyun Al Jiwa 6 administrative None 0.303
+relation Al Bukayriyah 6 administrative None 0.286
+relation Uqlat As Suqur 6 administrative None 0.771
+relation Buraydah 6 administrative None 1.362
+relation Ash Shinan 6 administrative None 0.853
+relation Ash Shamli 6 administrative None 1.084
+relation Mawqaq 6 administrative None 0.789
+relation Al Ghazalah 6 administrative None 0.392
+relation Simira 6 administrative None 0.338
+relation As Sulaymi 6 administrative None 0.769
+relation Hail 6 administrative None 3.066
+relation Baqa 6 administrative None 2.49
+relation Northern Borders Province 4 administrative None 9.204
+relation Turayf 6 administrative None 1.809
+relation Sakaka 6 administrative None 2.752
+relation Rafha 6 administrative None 3.92
+relation Arar 6 administrative None 1.993
+relation Al Uwayqilah 6 administrative None 1.482
+relation Tubarjal 6 administrative None 1.809
+relation Al Qurayyat 6 administrative None 0.898
+relation Dawamat Al Jandal 6 administrative None 2.734
+relation Al Jawf Region 4 administrative None 8.194
+relation Haqil 6 administrative None 0.449
+relation None None None None 0.0
+relation Governorate of Duba 6 administrative None 1.067
+relation Al-Bad' 6 administrative None 0.382
+relation Al Wajh 6 administrative None 1.51
+relation Dariyah 6 administrative None 0.625
+relation Al Ahsa Governorate 6 administrative None 21.154
+relation Qaryah Al Ulya Governorate 6 administrative None 2.231
+relation Al Asyah 6 administrative None 1.283
+relation Ash Shimasiyah 6 administrative None 0.254
+relation Al-Qassim Province 4 administrative None 6.357
+relation Ad Diriyah 6 administrative None 0.116
+relation Riyadh governorate 6 administrative None 0.725
+relation Az Zulfi 6 administrative None 0.486
+relation Hawtat Bani Tamim 6 administrative None 0.664
+relation Ar Rayn 6 administrative None 1.407
+relation Al Muzahimiyah 6 administrative None 0.472
+relation Al Hariq 6 administrative None 0.455
+relation Al Ghat 6 administrative None 0.163
+relation Duruma 6 administrative None 0.214
+relation Ad Dilam 6 administrative None 0.359
+relation Al Kharj 6 administrative None 1.213
+relation Rumah 6 administrative None 1.716
+relation Huraymila 6 administrative None 0.332
+relation Thadiq 6 administrative None 0.348
+relation Al Majmaah 6 administrative None 2.188
+relation Wadi Ad Dawasir 6 administrative None 3.976
+relation Al Aflaj 6 administrative None 4.477
+relation Shaqra 6 administrative None 0.449
+relation Marat 6 administrative None 0.353
+relation Ad Duwadimi 6 administrative None 2.473
+relation As Sulayyil 6 administrative None 5.132
+relation Hubuna 6 administrative None 0.081
+relation Sharurah 6 administrative None 6.653
+relation Yadamah 6 administrative None 1.807
+relation Najran 6 administrative None 0.272
+relation Khubash 6 administrative None 1.215
+relation Umluj 6 administrative None 0.86
+relation Tayma 6 administrative None 2.519
+relation Al Hait 6 administrative None 1.183
+relation Ḥa'il Province 4 administrative None 10.964
+relation Khaybar 6 administrative None 1.789
+relation Al Madinah Al Munawwarah 6 administrative None 2.043
+relation Al Is 6 administrative None 1.036
+relation Al Ula 6 administrative None 1.796
+relation Al Hinakiyah 6 administrative None 1.906
+relation Badr 6 administrative None 0.61
+relation Al Quwayiyah 6 administrative None 3.159
+relation Afif 6 administrative None 2.243
+relation Riyadh Region 4 administrative None 33.119
+relation Al Mahd 6 administrative None 2.125
+relation Wadi Al Fara 6 administrative None 0.715
+relation Rabigh 6 administrative None 0.588
+relation Al Kamil 6 administrative None 0.248
+relation Adam 6 administrative None 0.143
+relation Makkah Al Mukarramah 6 administrative None 0.336
+relation Al Taif 6 administrative None 1.274
+relation Al Muwayh 6 administrative None 2.487
+relation Al Khurmah 6 administrative None 1.135
+relation Khulays 6 administrative None 0.365
+relation Al Jumum 6 administrative None 0.552
+relation Missan 6 administrative None 0.402
+relation Turubah 6 administrative None 0.614
+relation Al Hajrah 6 administrative None 0.085
+relation Al Aqiq 6 administrative None 0.323
+relation Bani Hasan 6 administrative None 0.011
+relation Farat Ghamid Az Zinad 6 administrative None 0.055
+relation Al Bahah 6 administrative None 0.022
+relation Al Mukhwah 6 administrative None 0.108
+relation Al Qara 6 administrative None 0.095
+relation Al Mandaq 6 administrative None 0.022
+relation Qilwah 6 administrative None 0.121
+relation Al Tuwal Governorate 6 administrative None 0.03
+relation Ad Darb 6 administrative None 0.142
+relation Ahad Al Masarihah 6 administrative None 0.072
+relation Faifa Governorate 6 administrative None 0.012
+relation Abu Arish Governorate 6 administrative None 0.08
+relation Damad Governorate 6 administrative None 0.027
+relation Al Aydabi 6 administrative None 0.035
+relation Al Aridah 6 administrative None 0.058
+relation Al Harth 6 administrative None 0.03
+relation Harub Governorate 6 administrative None 0.042
+relation Sabya 6 administrative None 0.132
+relation Al Qunfudhah 6 administrative None 0.459
+relation Al Ardhiyat 6 administrative None 0.176
+relation Biljurashi 6 administrative None 0.122
+relation Al-Bahah Province 4 administrative None 0.963
+relation Ranyah 6 administrative None 1.907
+relation Thar 6 administrative None 0.72
+relation Badr Al Janub 6 administrative None 0.129
+relation Najran Region 4 administrative None 10.875
+relation Alddayer 6 administrative None 0.065
+relation Ar Rayth 6 administrative None 0.068
+relation 'Asir Province 4 administrative None 6.611
+relation Ahad Rufaydah 6 administrative None 0.073
+relation Rijal Almaa 6 administrative None 0.158
+relation None None None None 0.0
+relation Dhahran Al Janub 6 administrative None 0.099
+relation Tanumah 6 administrative None 0.065
+relation Al Harjah 6 administrative None 0.154
+relation Tathlith 6 administrative None 2.252
+relation An Nimas 6 administrative None 0.171
+relation Balqarn 6 administrative None 0.17
+relation Bishah 6 administrative None 1.094
+relation Al Birk 6 administrative None 0.124
+relation Khamis Mushayt 6 administrative None 0.468
+relation Sarat Abidah 6 administrative None 0.25
+relation Muhayil 6 administrative None 0.372
+relation Tarib 6 administrative None 0.354
+relation Abha 6 administrative None 0.583
+relation Al Majardah 6 administrative None 0.09
+relation Bariq 6 administrative None 0.137
+relation Al Lith 6 administrative None 0.834
+relation Tabuk Governorate 6 administrative None 5.677
+relation Tabuk Province 4 administrative None 12.463
+relation Baysh 6 administrative None 0.169
+relation Jazan 6 administrative None 0.016
+relation Dammam Governorate 6 administrative None 0.167
+relation Khobar Governorate 6 administrative None 0.018
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Jazirat Minzar None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Qatif Governorate 6 administrative None 0.058
+relation Samtah 6 administrative None 0.06
+relation Jazan Province 4 administrative None 1.1
+relation None None None None 0.0
+relation Yanbu 6 administrative None 0.92
+relation Medina Province 4 administrative None 12.939
+relation Al Khafji Governorate 6 administrative None 0.754
+relation Hafar Al Batin Governorate 6 administrative None 4.263
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Bahrah 6 administrative None 0.408
+relation None None None None 0.0
+relation None None None None 0.0
+relation Al Udayd Governorate 6 administrative None 14.926
+relation Saudi Arabia 2 administrative None 182.046
+relation Governorate of Jeddah 6 administrative None 0.291
+relation Makkah Region 4 administrative None 12.216
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation None None None None 0.0
+relation Farasan 6 administrative None 0.065
+relation None None None None 0.0
+relation Al Jubayl Governorate 6 administrative None 0.588
+relation Eastern Province 4 administrative None 46.286
+polygons.fr [182.046]
+the Kingdom with its sea 182.046 [34.457, 16.29, 55.667, 32.154]
+Tiran land True ours True
+Sanafir land True ours True
+Haql land True ours True
+Duba land True ours True
+Wajh land False ours True
+Umluj land True ours True
+Magna land True ours True
+Farasan land True ours True
+Tarout land True ours True
+Jeddah corniche land False ours True
+Khafji land True ours True
+Aqaba land True ours False
+Manama land True ours False
+Doha land True ours False
+Kuwait land True ours False
+own.json 942 polygons 92629 points
+other.json 218 polygons 16738 points
+border 5 959
+wide.json 143 polygons 11757 points
+regions [('منطقة الحدود الشمالية', 1), ('منطقة الجوف', 1), ('منطقة القصيم', 1), ('منطقة حائل', 1), ('منطقة الرياض', 1), ('منطقة الباحة', 1), ('منطقة نجران', 1), ('منطقة عسير', 1), ('منطقة تبوك', 12), ('منطقة جازان', 10), ('منطقة المدينة المنورة', 1), ('منطقة مكة المكرمة', 2), ('المنطقة الشرقية', 3)]
