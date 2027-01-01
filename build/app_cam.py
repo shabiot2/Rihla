@@ -211,6 +211,38 @@ def cam_classes(app_id, main):
         .catchall {:f_s .. :f_e} :f_h
     ''' % {'mr': R('mr', MR), 'cm': R('cm', HW), 'st': R('st', 'Landroid/graphics/SurfaceTexture;')})
 
+    # DCIM/Rihla on the shared storage, where a file manager and a USB cable reach it; a unit with no shared storage
+    # mounted keeps the clips inside the app (files/dashcam) so the dash cam still works
+    rec.method('base', ['Landroid/content/Context;'], 'Ljava/io/File;', 5, '''
+        :try_s
+        sget-object v0, Landroid/os/Environment;->DIRECTORY_DCIM:Ljava/lang/String;
+        invoke-static {v0}, Landroid/os/Environment;->getExternalStoragePublicDirectory(Ljava/lang/String;)Ljava/io/File;
+        move-result-object v0
+        new-instance v1, Ljava/io/File;
+        const-string v2, "Rihla"
+        invoke-direct {v1, v0, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+        new-instance v2, Ljava/io/File;
+        const-string v3, "clips"
+        invoke-direct {v2, v1, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+        invoke-virtual {v2}, Ljava/io/File;->mkdirs()Z
+        invoke-virtual {v2}, Ljava/io/File;->isDirectory()Z
+        move-result v3
+        if-eqz v3, :inside
+        return-object v1
+        :try_e
+        :inside
+        invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
+        move-result-object v0
+        new-instance v1, Ljava/io/File;
+        const-string v2, "dashcam"
+        invoke-direct {v1, v0, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+        return-object v1
+        :h
+        move-exception v0
+        goto :inside
+        .catchall {:try_s .. :try_e} :h
+    ''', flags=ACC_PUBLIC | ACC_STATIC)
+
     # the oldest clips out while all of them take more than the room given, or less than 1 GB is left free;
     # the newest (the one being written) always stays
     rec.method('clean', ['Ljava/io/File;', 'J'], 'V', 15, '''
@@ -585,7 +617,9 @@ def cam_classes(app_id, main):
         invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
         iput-object v0, p0, %(recs)s
         ''' % {'ht': C('ht', 'Landroid/os/HandlerThread;'), 'recs': C('recs', 'Ljava/util/ArrayList;')}
-        + BASE.format(t='v12', o='v13', s='v0') + '''
+        + '''
+        invoke-static {p0}, Lcom/carnav/camry/Rec;->base(Landroid/content/Context;)Ljava/io/File;
+        move-result-object v13
         new-instance v7, Ljava/io/File;
         const-string v0, "clips"
         invoke-direct {v7, v13, v0}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
@@ -741,7 +775,8 @@ def cam_classes(app_id, main):
         const-string v0, "1"
         return-object v0
         :not_perm
-        ''' + BASE.format(t='v1', o='v9', s='v2') + '''
+        invoke-static {p0}, Lcom/carnav/camry/Rec;->base(Landroid/content/Context;)Ljava/io/File;
+        move-result-object v9
         const-string v0, "dir"
         invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
         move-result v0
