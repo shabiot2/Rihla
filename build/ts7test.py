@@ -40,7 +40,7 @@ def ask(tab, e):
             return (m.get('result', {}).get('result') or {}).get('value'), errors
 
 
-VIDEO = ("(function(){var v=document.querySelector('video'),e=document.querySelector('.ytp-error');return JSON.stringify({t:v?v.currentTime:-1,r:v?v.readyState:-1,"
+VIDEO = ("(function(){var v=document.querySelector('video'),e=document.querySelector('.ytp-error'),m=document.querySelector('.html5-video-player');return JSON.stringify({cls:m?m.className:'',t:v?v.currentTime:-1,r:v?v.readyState:-1,"
          "w:v?v.videoWidth:0,qm:typeof queueMicrotask,ro:typeof ResizeObserver,err:e?e.innerText.slice(0,200):'',text:document.body.innerText.slice(0,160),ref:document.referrer})})()")
 
 
@@ -77,8 +77,9 @@ def youtube(p):
             time.sleep(3)
         print('video:', v)
         print('its errors:', errors[:8])
-        # YouTube asks a data centre to sign in («لست روبوت»): its player has then run up to that question, which is all to see here
-        check('the player of YouTube runs', bool(v) and not errors and (json.loads(v).get('t', 0) > 0 or 'روبوت' in v or ' bot' in v), v)
+        # YouTube turns a data centre away: it asks to sign in («لست روبوت») or answers 403 and the player waits («buffering-mode»).
+        # Its player has then run as far as it can here; without Tube's functions it stops before that on old WebViews
+        check('the player of YouTube runs', bool(v) and not errors and (json.loads(v).get('t', 0) > 0 or 'روبوت' in v or ' bot' in v or 'buffering-mode' in v), v)
         shot('wide-yt-playing')
     check('the page beside it still lives', p.js("document.getElementById('ytScr').className") == 'screen on')
     p.js("document.querySelector('#ytNow [data-y=\"big\"]').click()")
