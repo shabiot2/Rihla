@@ -842,17 +842,17 @@
   var KIND = { 0: 'طريق', 1: 'طريق', 2: 'طريق', 3: 'شارع', 4: 'شارع', 20: 'وادي', 21: 'شعيب', 23: 'وادي', 70: 'مدينة', 71: 'مدينة', 72: 'قرية', 73: 'هجرة', 74: 'موقع', 75: 'حي',
     76: 'جبل', 77: 'عين ماء', 78: 'بئر', 80: 'محطة بنزين', 81: 'مسجد', 82: 'مستشفى', 83: 'شرطة', 84: 'مخيم', 85: 'معلم', 86: 'معلم طبيعي', 87: 'مطعم', 88: 'قهوة', 89: 'صيدلية', 90: 'فندق',
     91: 'بقالة', 92: 'صراف', 93: 'تعليم', 94: 'خدمة سيارات', 95: 'دائرة حكومية', 96: 'سوق', 97: 'مخبز', 98: 'كاميرا سرعة' };
-  var NAMES = null, POIS = null, asked = null;
+  var BOOK = null, POIS = null, asked = null;
   function index(done) {                      // the names and places files, read once when first needed
-    if (NAMES && POIS) { done(); return; }
+    if (BOOK && POIS) { done(); return; }
     if (asked) { asked.push(done); return; }
     asked = [done];
     function end() { var a = asked; asked = null; each(a, function (f) { f(); }); }
     function read(t) { try { return JSON.parse(t); } catch (e) { return []; } }
     L.get('map/search.json', 30000, function (t) {
-      NAMES = read(t);
+      BOOK = read(t);
       L.get('map/pois.json', 30000, function (p) { POIS = read(p); end(); }, function () { POIS = null; end(); });
-    }, function () { NAMES = null; end(); });
+    }, function () { BOOK = null; end(); });
   }
   // «ضباء» finds ضبا, «الديسه» finds الديسة, «املج» finds أملج: letters people write in more than one way match each other
   function rx(w) {
@@ -875,7 +875,7 @@
         hit.push({ n: n, k: KIND[c] || '', c: c, lat: lat, lon: lon, d: d, z: c >= 20 && c < 24 ? 12 : c < 5 || c >= 77 ? 15.5 : 13,
           s: d / 1000 + (whole.test(n) ? town ? -3000 : 0 : start.test(n) ? town ? 0 : 150 : 400) + (town ? 0 : c === 72 || c === 75 ? 20 : c < 5 ? 40 : 50) });
       }
-      each(NAMES || [], function (e) { look(e[0], e[1], e[2], e[3]); });
+      each(BOOK || [], function (e) { look(e[0], e[1], e[2], e[3]); });
       each(POIS || [], function (p) { if (p[3]) look(p[3], p[0], p[1], p[2]); });
       hit.sort(function (a, b) { return a.s - b.s; });
       var list = [];                          // one line per name and place: a wadi or a street has many points along its course
@@ -937,7 +937,7 @@
       M.find(q, function (r) {
         if (me !== no || !$('mRes')) return;
         list = r;
-        $('mRes').innerHTML = NAMES ? results(list, 'ما لقيت «' + L.esc(q) + '». جرّب جزء من الاسم.') : '<p class="note">ما انفتح فهرس الأسماء</p>';
+        $('mRes').innerHTML = BOOK ? results(list, 'ما لقيت «' + L.esc(q) + '». جرّب جزء من الاسم.') : '<p class="note">ما انفتح فهرس الأسماء</p>';
       });
     }
     on($('mQ'), 'input', function () { clearTimeout(t); t = setTimeout(run, 350); });
@@ -1045,7 +1045,9 @@
   // A near place is found over every street of the close tiles. A far one over the main roads of the coarser tiles first;
   // then the stretch ahead of the car and the last one to the door are found again over every street, and the stretch
   // ahead moves on with the car: the line lies on the very road, whatever the distance.
-  var SPEED = [110, 95, 80, 65, 55, 45, 30, 25], AHEAD = 30000, DOOR = 12000, ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+  // FAR: the same on the open road between towns; PER: seconds a kilometre "costs" there beside its time, so that a way
+  // 80 km longer is not taken to win a few minutes
+  var SPEED = [110, 95, 80, 65, 55, 45, 30, 25], FAR = [110, 100, 90, 72, 60, 50, 30, 25], PER = .012, AHEAD = 30000, DOOR = 12000, ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
   var RT = null, navEl = null, rerouteAt = 0, offCount = 0, said = {}, routeNo = 0;
   function mpuAt(lat) { return 40075016.7 * Math.cos(lat * RAD) / WORLD; }
   function mpuY(y) { var t = Math.PI * (1 - 2 * y / WORLD); return 40075016.7 / WORLD * 2 / (Math.exp(t) + Math.exp(-t)); }
@@ -1071,8 +1073,8 @@
     return [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad];
   }
   // the roads of these tiles as a net: nodes, and from each node [to, seconds, road]
-  function graph(ts, bx, ends) {
-    var key = {}, G = { x: [], y: [], e: [], r: [] };
+  function graph(ts, bx, ends, far) {
+    var key = {}, G = { x: [], y: [], e: [], r: [], per: far ? PER : 0 };
     function node(x, y) { var k = x + ',' + y, i = key[k]; if (i === undefined) { i = key[k] = G.x.length; G.x.push(x); G.y.push(y); G.e.push([]); } return i; }
     function atEnd(b) {
       for (var i = 0; i < ends.length; i++) { var p = ends[i], m = 1500 / mpuY(p.y); if (b[2] >= p.x - m && b[0] <= p.x + m && b[3] >= p.y - m && b[1] <= p.y + m) return true; }
@@ -1082,7 +1084,8 @@
       each(tl.l, function (g) {
         if (g.c > 7 || g.b[2] < bx[0] || g.b[0] > bx[2] || g.b[3] < bx[1] || g.b[1] > bx[3]) return;
         if (g.c === 6 && !atEnd(g.b)) return;       // side streets only around the ends
-        var p = g.p, v = (g.max || SPEED[g.c]) / 3.6 / mpuY(p[1]), prev = node(p[0], p[1]), id = G.r.length;
+        var p = g.p, m = mpuY(p[1]), prev = node(p[0], p[1]), id = G.r.length;
+        var v = 1 / (3.6 * m / (far ? Math.min(g.max || FAR[g.c], 120) : g.max || SPEED[g.c]) + G.per * m);
         G.r.push(g);
         for (var i = 2; i < p.length; i += 2) {
           var cur = node(p[i], p[i + 1]), dx = p[i] - p[i - 2], dy = p[i + 1] - p[i - 1], cost = Math.sqrt(dx * dx + dy * dy) / v;
@@ -1190,6 +1193,7 @@
       var ddx = pts[i] - pts[i - 2], ddy = pts[i + 1] - pts[i - 1];
       R.total += Math.sqrt(ddx * ddx + ddy * ddy) * mpuY(pts[i + 1]); R.cum.push(R.total);
     }
+    R.time = Math.max(1, R.time - G.per * R.total);
     turns(G, R, path, ids);
     return R;
   }
@@ -1209,12 +1213,12 @@
         continue;
       }
       if (isRing(g1) && !isRing(g0)) { ring = { n: 0, t: { at: at, k: 'o', say: 'ادخل الدوار', n: '' } }; R.turns.push(ring.t); continue; }
-      if (ways < 2) continue;
       var tr = brg(Math.min(at + 1, R.total - 1), Math.min(R.total, at + 28)) - brg(Math.max(0, at - 28), Math.max(0, at - 1));
       while (tr > 180) tr -= 360;
       while (tr < -180) tr += 360;
       var b = Math.abs(tr), side = tr > 0 ? 'يمين' : 'يسار', fork = b > 11 && b <= 35 && (g0.c !== g1.c || g0.n !== g1.n) && g0.c < 6;
       if (b <= 35 && !fork) continue;
+      if (ways < 2 && !(b > 35 && (g0.n !== g1.n || g0.c !== g1.c))) continue;      // no choice here: only coming out onto another road is worth a word
       if (at - lastAt < 26 && b < 150) continue;          // one corner drawn in two bits
       lastAt = at;
       R.turns.push({ at: at, k: b > 150 ? 'u' : tr > 0 ? 'r' : 'l', say: b > 150 ? 'ارجع للخلف' : (fork ? 'خلك ' : 'لف ') + side, n: nameAfter(i + 1) });
@@ -1259,7 +1263,7 @@
       var bx = boxOf([a.x, a.y, b.x, b.y], Math.max(dist * wide, 5000) / mpuAt(f.lat));
       need(lv, bx, function (ts) {
         if (me !== routeNo) return;
-        var r = ts && solve(graph(ts, bx, [a, b]), a, b);
+        var r = ts && solve(graph(ts, bx, [a, b], lv < 10), a, b);
         if (!r && wide < .5) { go(lv, .9); return; }
         if (!r && lv > 6) { go(lv - 2, .35); return; }
         if (!r) { RT = { t: t, pts: null, line: true }; navUpdate(L.G.last); redraw(); return; }      // no road goes there: a line, and how far
@@ -1318,6 +1322,7 @@
     for (var pass = 0; pass < 2; pass++) {
       cx.beginPath();
       cx.moveTo(sx(car.x, car.y), sy(car.x, car.y));
+      if (RT.on) cx.lineTo(sx(RT.on[0], RT.on[1]), sy(RT.on[0], RT.on[1]));          // to the road first, then along it
       for (var i = from + 2; i < p.length; i += 2) cx.lineTo(sx(p[i], p[i + 1]), sy(p[i], p[i + 1]));
       cx.strokeStyle = pass ? '#3DA9FC' : 'rgba(8,30,60,.9)';
       cx.lineWidth = pass ? 6 : 10;
@@ -1347,6 +1352,7 @@
     }
     var off = Math.sqrt(bd) * mpu;
     RT.seg = best;
+    RT.on = [p[2 * best] + (p[2 * best + 2] - p[2 * best]) * bu, p[2 * best + 1] + (p[2 * best + 3] - p[2 * best + 1]) * bu];
     var done = RT.cum[best] + (RT.cum[best + 1] - RT.cum[best]) * bu, left = RT.total - done, leg = null;
     each(RT.legs, function (g) { if (!leg && done <= g.to + 1) leg = g; });
     if (off > Math.max(60, Math.min(120, (f.acc || 0) * 2), (leg && leg.coarse) || 0)) {

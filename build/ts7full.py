@@ -59,6 +59,7 @@ def main():
     adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
     adb('shell', 'settings', 'put', 'secure', 'location_providers_allowed', '+gps')
     adb('shell', 'wm', 'size', '1024x600')
+    D.HEIGHT = 600
     adb('shell', 'wm', 'density', '160')
     adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0')
     time.sleep(10)

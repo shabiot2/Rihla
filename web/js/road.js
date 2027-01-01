@@ -151,7 +151,7 @@
   // =====================================================================================================
   // the way to a destination
   // =====================================================================================================
-  var rt = null, planAt = 0, off = 0, told = {};
+  var rt = null, planAt = 0, astray = 0, told = {};
   R.path = function () { return rt ? rt.p : null; };                   // [[lat, lon], …] for the map to draw
   R.route = function () { return rt; };
   function plan(d) {
@@ -166,7 +166,7 @@
       for (var i = 1; i < p.length; i++) acc.push(acc[i - 1] + App.geo.dist(p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]));
       var tot = acc[acc.length - 1] || 1;
       rt = { d: d, p: p, acc: acc, tot: tot, dur: r.duration, left: tot, i: 0, eta: Date.now() + r.duration * 1000 };
-      off = 0;
+      astray = 0;
       App.emit('route', rt); show(); prayerOnWay();
     }).catch(function () { show(); });
   }
@@ -178,10 +178,10 @@
       if (d < best) { best = d; bi = i; }
     }
     if (best > 120) {
-      if (++off > 5 && Date.now() - planAt > 25000) plan(rt.d);             // another way was taken: ask for the route from here
+      if (++astray > 5 && Date.now() - planAt > 25000) plan(rt.d);             // another way was taken: ask for the route from here
       return;
     }
-    off = 0; rt.i = bi;
+    astray = 0; rt.i = bi;
     rt.left = Math.max(0, rt.tot - rt.acc[bi] - App.geo.dist(rt.p[bi][0], rt.p[bi][1], f.lat, f.lon));
     rt.eta = Date.now() + rt.dur * 1000 * (rt.left / rt.tot);
     if (rt.left < 90 && App.geo.dist(f.lat, f.lon, rt.d.lat, rt.d.lon) < 160) {

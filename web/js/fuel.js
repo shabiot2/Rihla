@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var F = App.fuel = {}, KEEP = 120;
-  var PRICE = { 91: 2.18, 95: 2.33 };                 // Aramco's pump prices through 2026; editable on the page
+  var PRICE = { 91: 2.18, 95: 2.33 };                 // Aramco's pump prices, the same in January 2027; editable on the page
   function list() { return App.store.get('fuel', []) || []; }
   function price(g) { var p = App.settings.fuelPrice || {}; return +p[g] || PRICE[g]; }
   function sar(x) { return App.d(x < 10 ? x.toFixed(2) : String(Math.round(x))); }

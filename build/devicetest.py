@@ -21,6 +21,7 @@ import urllib.request
 import websocket
 from PIL import Image, ImageStat
 
+HEIGHT = 720                                                  # of the screen the test runs on
 APP, OLD, MAIN = 'com.othio.rihla5', 'com.othio.rihla', 'com.carnav.camry.Main'     # 5.0 installs next to رحلة 4
 failed = []
 
@@ -144,7 +145,7 @@ class Page:
                     "return [(b.left+b.width/2)*d,(b.top+b.height/2)*d,window.innerHeight*d]})()" % json.dumps(sel))
         if not isinstance(r, list):
             return False
-        rest = 720 - r[2]                                     # the status bar on top, twice as much for the keys below
+        rest = HEIGHT - r[2]                                  # the status bar on top, twice as much for the keys below
         top = rest / 3 if rest in (72, 144) else 24 if rest == 24 else 0
         adb('shell', 'input', 'tap', str(round(r[0])), str(round(r[1] + top)))
         return True

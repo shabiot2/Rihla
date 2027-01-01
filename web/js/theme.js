@@ -462,7 +462,7 @@
         '<div><h1>أهلاً بك في <span class="silver-text">رحلة</span></h1><p>واجهة قيادة تناسب أي سيارة — اختر سيارتك ثم العالم اللي يعجبك' +
         '<span class="wl-dev">' + App.icon('cube') + App.esc(App.android.name) + (App.android.model ? ' • ' + App.esc(App.android.model) : '') + '</span></p></div></div>' +
         '<div class="wl-body" id="wlEd">' + C.editor() + '</div>' +
-        '<div class="wl-foot"><span class="wl-dots"><i class="on"></i><i></i></span><span class="wl-copy">' + App.brand() + '<small>© ' + App.d('2026') + ' — جميع الحقوق محفوظة</small></span>' +
+        '<div class="wl-foot"><span class="wl-dots"><i class="on"></i><i></i></span><span class="wl-copy">' + App.brand() + '<small>© ' + App.d(App.year()) + ' — جميع الحقوق محفوظة</small></span>' +
         '<button class="btn primary" id="wNext">التالي ' + App.icon('back') + '</button></div></div>';
       C.bindEditor(App.$('wlEd'));
       App.$('wNext').onclick = step2;
@@ -471,7 +471,7 @@
       w.innerHTML = '<div class="wl-card"><div class="wl-head"><span class="wl-logo">' + App.icon('palette') + '</span>' +
         '<div><h1>اختر عالمك</h1><p>كل ثيم شكل مختلف بالكامل: الترتيب والخط والخلفية والحركة.</p></div></div>' +
         '<div class="wl-body">' + TH.cards(TH.effectiveKey()) + '</div>' +
-        '<div class="wl-foot"><span class="wl-dots"><i></i><i class="on"></i></span><span class="wl-copy">' + App.brand() + '<small>© ' + App.d('2026') + ' — جميع الحقوق محفوظة</small></span>' +
+        '<div class="wl-foot"><span class="wl-dots"><i></i><i class="on"></i></span><span class="wl-copy">' + App.brand() + '<small>© ' + App.d(App.year()) + ' — جميع الحقوق محفوظة</small></span>' +
         '<button class="btn primary" id="wDone">ابدأ القيادة ' + App.icon('car') + '</button></div></div>';
       TH.bindCards(w);
       App.$('wDone').onclick = function () {

@@ -164,7 +164,7 @@
       '<i class="in-flare"></i><i class="in-shine"></i></div>' +
       '<div class="in-side"><div class="in-wel">' + greeting() + '</div><div class="in-name">رحلة</div>' +
       '<div class="in-sub">' + App.esc([car, App.theme && App.theme.cur ? App.theme.cur.name : '', App.android.name].filter(Boolean).join(' • ')) + '</div>' +
-      '<div class="in-by">' + App.brand() + '<span>جميع الحقوق محفوظة © ' + App.d('2026') + ' Othio</span></div></div>' +
+      '<div class="in-by">' + App.brand() + '<span>جميع الحقوق محفوظة © ' + App.d(App.year()) + ' Othio</span></div></div>' +
       '</div>';
     document.body.appendChild(el);
     var gone = false;
