@@ -8,7 +8,8 @@ Everything a desert trip needs, in three levels of detail so a weak head unit dr
   6/x/y.json   whole country (z5.5–8): main roads, the long wadis, big sand, water, cities and towns
   8/x/y.json   a region (z8–10): + secondary roads, every named wadi and شعيب, villages, localities, peaks
   10/x/y.json  close (z10+): everything — tracks, every wadi and stream, farms, wells, fuel, mosques…
-  search.json  names to search for (places, wadis, mountains…); pois.json  fuel, mosques, wells, hospitals, camps
+  search.json  names to search for (places, wadis, mountains, streets…); pois.json  fuel, mosques, wells, hospitals, camps,
+               food, pharmacies, hotels, shops, banks, workshops, schools… (point classes 77–84, 87–97; 98: a speed camera)
 A tile: {"n": names, "l": lines [class, name, meta, x0, y0, dx, dy…], "a": areas [class, name, ring, ring…],
 "p": points [class, name, x, y]}; coordinates in the tile, in steps of Q units (world = 256·2^17 units). meta, for roads: one-way (1 forward, 2 backward)
 + 4 × the speed limit in km/h (0 unknown). Junctions are never simplified away, so roads join exactly (offline routing).
@@ -140,13 +141,40 @@ def point_class(t):
         return 85
     if n in NAMED_NATURAL and name:
         return 86
+    shop = t.get('shop')
+    if t.get('highway') == 'speed_camera':
+        return 98
+    if a == 'pharmacy' or shop == 'chemist':
+        return 89
+    if a in ('atm', 'bank'):
+        return 92
+    if a == 'car_wash' or shop in ('car_repair', 'tyres', 'car_parts'):
+        return 94
+    if not name:
+        return None
+    if a in ('restaurant', 'fast_food', 'food_court'):
+        return 87
+    if a in ('cafe', 'ice_cream') or shop == 'coffee':
+        return 88
+    if tour in ('hotel', 'motel', 'guest_house', 'hostel', 'apartment', 'chalet'):
+        return 90
+    if shop in ('mall', 'department_store') or a == 'marketplace':
+        return 96
+    if shop in ('supermarket', 'convenience', 'grocery', 'greengrocer', 'wholesale'):
+        return 91
+    if shop in ('bakery', 'pastry', 'confectionery'):
+        return 97
+    if a in ('school', 'kindergarten', 'college', 'university'):
+        return 93
+    if a in ('townhall', 'courthouse', 'post_office', 'fire_station') or t.get('office') == 'government':
+        return 95
     return None
 
 
 def line_level(c, name, length):
-    if c <= 2 or c == 30:
+    if c <= 3 or c == 30:                 # the far tiles are also what far ways are found over (they are drawn from zoom 8)
         return 6
-    if c in (3, 4, 31):
+    if c in (4, 31):
         return 8
     if c == 20:
         return 6 if name and length > 15000 else 8 if name else 10
@@ -384,7 +412,7 @@ def run(src, out):
     import osmium
 
     tiles = Tiles()
-    search, pois = {}, []
+    search, pois, once, streets = {}, [], set(), set()
     stats = {}
     # pass 1: the nodes that two or more roads share (junctions)
     from array import array
@@ -417,20 +445,30 @@ def run(src, out):
             search[k] = [name, c, int(x // 16), int(y // 16)]
 
     class H(osmium.SimpleHandler):
+        limit = ''                                # of the speed camera being read
+
         def node(self, n):
             c = point_class(n.tags)
             if c is None or not n.location.valid():
                 return
             x, y, name = mx(n.location.lon), my(n.location.lat), nm(n.tags)
+            self.limit = (n.tags.get('maxspeed') or '').split(' ')[0]
             self.point(c, name, x, y)
 
         def point(self, c, name, x, y):
+            if c == 98:
+                name = self.limit
+            if c >= 80:                            # a shop drawn as a building and again as a point: once
+                X, Y = int(x // 120), int(y // 120)
+                if any((c, name, X + i, Y + j) in once for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                    return
+                once.add((c, name, X, Y))
             stats[c] = stats.get(c, 0) + 1
             lv = point_level(c)
             for L in LEVELS:
                 if L >= lv:
                     tiles.add_point(L, c, name, x, y)
-            if c >= 77 and c <= 84:
+            if 77 <= c <= 84 or 87 <= c <= 97:
                 pois.append([c, int(x // 16), int(y // 16), name])
             if c in (70, 71, 72, 73, 74, 76, 85, 86) or (c == 84 and name):
                 keep_name(name, c, x, y)
@@ -455,6 +493,12 @@ def run(src, out):
             if name and c in (20, 21, 23):
                 mid = pts[len(pts) // 2]
                 keep_name(name, c, mid[0], mid[1])
+            elif name and c <= 4 and nm(w.tags):          # the streets that have names: one entry every ~10 km
+                mid = pts[len(pts) // 2]
+                k = (name, int(mid[0] // 9500), int(mid[1] // 9500))
+                if k not in streets:
+                    streets.add(k)
+                    search[('street',) + k] = [name, c, int(mid[0] // 16), int(mid[1] // 16)]
 
         def area(self, a):
             c = area_class(a.tags)

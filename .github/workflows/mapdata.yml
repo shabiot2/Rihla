@@ -47,8 +47,8 @@ jobs:
         run: |
           osmium extract -p src/ksa.geojson -s smart ksa.osm.pbf -o inside.osm.pbf --overwrite
           osmium tags-filter inside.osm.pbf nw/highway nw/waterway nwr/natural w/railway nw/aeroway wr/landuse wr/leisure \
-            wr/water n/place nw/amenity=fuel,place_of_worship,hospital,clinic,doctors,police nw/man_made=water_well \
-            nw/tourism=camp_site,caravan_site,viewpoint,attraction,museum nw/historic -o map.osm.pbf --overwrite
+            wr/water n/place nwr/amenity nwr/shop nwr/office=government nw/man_made=water_well \
+            nwr/tourism nw/historic -o map.osm.pbf --overwrite
           ls -la map.osm.pbf
       - name: Tiles
         run: |
