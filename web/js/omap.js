@@ -55,7 +55,7 @@
   L.dg = function (s) { return App.d(s); };
   L.esc = App.esc;
   L.toast = function (t) { App.toast(t); };
-  L.mins = function (m) { return App.d(m) + ' ' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m <= 10 ? 'دقائق' : 'دقيقة'); };
+  L.mins = function (m) { return m >= 60 ? App.durText(m * 60000) : App.d(m) + ' ' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m <= 10 ? 'دقائق' : 'دقيقة'); };
   L.home = function () {
     var f = App.loc && App.loc.fix, p = App.prayer && App.prayer.loc;
     if (f && f.lat) return { lat: f.lat, lon: f.lon };
@@ -240,6 +240,7 @@
       L.map.pause(!!name);              // under another panel the card rests
     });
     App.on('settings', function () { if (L.map) L.map.retheme(); });
+    App.on('skin', function () { setTimeout(function () { if (L.map) L.map.retheme(); }, 40); });      // the arrow wears the look's own colour
     window.addEventListener('pagehide', L.trackSave);
     setTimeout(start, 1500);
   };

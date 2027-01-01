@@ -13,6 +13,17 @@ var App = window.App = {};
     return '<svg class="ic ' + (cls || '') + '"><use href="#i-' + name + '"/></svg>';
   };
 
+  // a WebView before Chrome 84 does not know «gap» between flex items: css/nogap.css (made by the build) says it in margins
+  (function () {
+    var d = document.createElement('div'), h = document.documentElement;
+    d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+    d.innerHTML = '<i></i><i></i>'; h.appendChild(d);
+    var ok = d.scrollHeight === 1; h.removeChild(d);
+    if (ok) return;
+    h.classList.add('no-gap');
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/nogap.css'; document.head.appendChild(l);
+  })();
+
   // ---------- event bus ----------
   var handlers = {};
   App.on = function (ev, fn) { (handlers[ev] = handlers[ev] || []).push(fn); };

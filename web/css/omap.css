@@ -79,6 +79,7 @@
 .m-nav .t-l { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M18 21V11a4 4 0 0 0-4-4H7.8l2.6-2.6L9 3 4 8l5 5 1.4-1.4L7.8 9H14a2 2 0 0 1 2 2v10z'/%3E%3C/svg%3E"); }
 .m-nav .t-u { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M7 21V9a5 5 0 0 1 10 0v6.2l2.6-2.6L21 14l-5 5-5-5 1.4-1.4L15 15.2V9a3 3 0 0 0-6 0v12z'/%3E%3C/svg%3E"); }
 .m-nav .t-s { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23070B10' d='M11 21V6.8L8.4 9.4 7 8l5-5 5 5-1.4 1.4L13 6.8V21z'/%3E%3C/svg%3E"); }
+.m-nav .t-o { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23070B10' stroke-width='2.1' d='M12 21.5v-6.300a5.200 5.200 0 1 1 4.900-3.400'/%3E%3Cpath fill='%23070B10' d='M13.600 11.200l6.900.4-3.900 5z'/%3E%3C/svg%3E"); }
 .m-nav button { position: absolute; left: 1.4vmin; top: 50%; margin-top: -2.6vmin; height: 5.2vmin; padding: 0 2vmin; border-radius: 2.6vmin;
   background: rgba(255, 255, 255, .1); color: #c9d1da; font-size: 2vmin; border: 0; }
 .m-card { position: absolute; left: 11vmin; right: 11vmin; bottom: 2vmin; z-index: 4; padding: 1.6vmin 2vmin; border-radius: 2.2vmin;
@@ -91,3 +92,9 @@
 .m-card .acts button:first-child { background: var(--accent, #56c8f5); color: var(--on-accent, #06231f); font-weight: 600; }
 .m-card .acts button:last-child { flex: none; width: 6.4vmin; margin-left: 0; color: #9ba6b2; }
 .sheet[data-page="map"] #omap .m-right { top: 9vmin; }          /* under the panel's close button */
+/* between the two dials of the cockpit: under the destination's pill (which has the time left), the turn alone, large */
+@media (min-aspect-ratio: 1/1) {
+  body[data-layout="cockpit"] .om-card .m-nav { top: 4.5rem; left: 5.1rem; right: 5.1rem; padding: .55rem .6rem; border-radius: 1.1rem; }
+  body[data-layout="cockpit"] .om-card .m-nav small { display: none; } body[data-layout="cockpit"] .om-card .m-nav span { min-height: 3.6rem; font-size: 1.22rem; line-height: 1.45; display: flex; align-items: center; }
+  body[data-layout="cockpit"] .om-card .m-nav .turn { width: 3.6rem; height: 3.6rem; margin-left: .8rem; border-radius: .9rem; }
+}

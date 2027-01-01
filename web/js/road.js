@@ -143,9 +143,9 @@
           if (n !== cur.name || l !== cur.limit) { cur = { name: n, limit: l }; App.emit('road', cur); }
         }
         cams(c, f);
-      }
+      } else cams({ c: window.L && L.map && L.map.cams || [] }, f);        // no internet here: the cameras the map on the unit knows
     } else if (near) hide();
-    if (rt) along(f);
+    if (rt) along(f); else if (own() && !(Date.now() - R._t < 10000)) { R._t = Date.now(); show(); }
   }
 
   // =====================================================================================================
@@ -191,12 +191,15 @@
     if (!R._t || Date.now() - R._t > 10000) { R._t = Date.now(); show(); prayerOnWay(); }
   }
   R.clear = function () { rt = null; App.map.setDest(null); };
+  // the way خريطة البر draws by itself, without internet: where that is the map in use, its time is the one shown
+  function own() { var w = App.omap && App.omap.ready && App.omap.use() && window.L && L.map && L.map.way && L.map.way(); return w && w.pts && w.secs != null ? w : null; }
   function short(s) { var m = Math.max(1, Math.round(s / 60)), h = Math.floor(m / 60); return h ? App.d(h) + ' س' + (m % 60 ? ' ' + App.d(m % 60) + ' د' : '') : App.d(m) + ' د'; }
   // the pill on the map: «where to?», or the destination with the time left and the arrival
   function show() {
     var t = App.$('ckFindT'), p = App.$('ckFind'), d = App.map && App.map.dest();
     if (!t) return;
-    var html = !d ? 'وين تبي تروح؟' : '<b>' + App.esc(d.name || 'الوجهة') + '</b>' + (rt ? '<em class="num">' + short(rt.left / rt.tot * rt.dur) + '</em><i class="num">' + App.hmFull(new Date(rt.eta)) + '</i>' : '');
+    var o = d && own(), secs = o ? o.secs : rt ? rt.left / rt.tot * rt.dur : 0;
+    var html = !d ? 'وين تبي تروح؟' : '<b>' + App.esc(d.name || 'الوجهة') + '</b>' + (secs ? '<em class="num">' + short(secs) + '</em><i class="num">' + App.hmFull(new Date(o ? Date.now() + secs * 1000 : rt.eta)) + '</i>' : '');
     if (t._h !== html) { t._h = html; t.innerHTML = html; }
     p.classList.toggle('dest', !!d);
     var x = App.$('ckFindX');

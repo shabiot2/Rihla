@@ -75,12 +75,13 @@
     if (!box) return;
     var g = geo(box), lim = K.limit(), day = document.body.classList.contains('day');
     if (g.S < 80) return;
-    var key = [g.S, lim, day, App.settings.digits].join();
+    SMAX = App.theme.cur.max || 220;                          // a look may read to another top speed
+    var key = [g.S, lim, day, App.settings.digits, SMAX].join(), by = SMAX > 160 ? 40 : 20;
     if (key === sp.key) return;
     sp.key = key; sp.g = g; sp.over = null;
     var m = '<path d="' + arc(g, g.R + g.w * .5 - g.S * .004, deg(lim), A0 + SWEEP) + '" fill="none" style="stroke:var(--danger)" stroke-width="' + f1(g.S * .008) + '" opacity=".85"/>';
     for (var v = 0; v <= SMAX; v += 10) {
-      var big = v % 40 === 0, mid = v % 20 === 0;
+      var big = v % by === 0, mid = v % 20 === 0;
       m += tick(g, deg(v), g.S * (big ? .036 : mid ? .024 : .014), big ? 3.2 : 2, big ? '--ck-tick' : '--ck-tick2');
       if (big) m += text(g, deg(v), g.R - g.w * .92 - g.S * .078, App.d(v), 'ck-n', g.S * .044);
     }
@@ -170,11 +171,11 @@
         tip = '<circle cx="' + f1(q[0]) + '" cy="' + f1(q[1]) + '" r="' + f1(g.w * .3) + '" style="fill:var(--ck-tip)"/>';
       }
     }
-    var NM = [0, 2, 3, 4, 5, 0], nxi = next.i === 1 ? 2 : next.i;
+    var NM = [0, 2, 3, 4, 5, 0], nxi = next.i === 1 ? 2 : next.i, inset = g.S * (App.theme.cur.inset || 0);       // a look with a wider ring keeps the names clear of it
     NM.forEach(function (pi, j) {
       var dd = A0 + j * (seg + GAP) - (j ? GAP / 2 : 0), isN = j === 5 ? cur === 4 && nxi === 0 : j > 0 && pi === nxi && cur === j - 1;
       if (cur === 4 ? j === 0 : j === 5) return;                                      // fajr opens and closes the ring: name it once, on the side that matters now
-      m += text(g, dd, g.R - g.w * .92 - g.S * .06, P.name(pi, j === 5 ? new Date(st[5]) : t[pi]), 'ck-p' + (isN ? ' nx' : ''), g.S * (isN ? .047 : .04), j === 1 || j === 4 ? g.S * .028 : 0);      // the two at the sides a little lower, clear of the clock
+      m += text(g, dd, g.R - g.w * .92 - g.S * .06 - inset, P.name(pi, j === 5 ? new Date(st[5]) : t[pi]), 'ck-p' + (isN ? ' nx' : ''), g.S * (isN ? .047 : .04), j === 1 || j === 4 ? g.S * .028 : -inset * .5);      // the two at the sides a little lower, clear of the clock
     });
     $('ckPrF').innerHTML = face(g, 'cp', FIVE.map(function (x, j) { return arc(g, g.R, A0 + j * (seg + GAP), A0 + j * (seg + GAP) + seg); }).join(''), m + tip);
     var nt = $('ckNext'), h = App.hmFull(next.t); if (nt.textContent !== h) nt.textContent = h;

@@ -1,0 +1,39 @@
+# نسخة شاشة TS7 (editions/ts7) على أندرويد 8.1 حقيقي (محاكي) بمقاس ١٠٢٤×٦٠٠ وفي تبوك (build/ts7full.py)
+name: TS7
+on:
+  push:
+    branches: [main, 'try-*']
+    paths: ['rihla-ts7.apk', 'build/ts7full.py', '.github/workflows/ts7.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 27, target: default, arch: x86 }
+          - { api: 29, target: google_apis, arch: x86_64 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          pip install -q websocket-client pillow
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          A=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
+          $A dump badging rihla-ts7.apk | head -3
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { SHOTS: "1" }
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: pixel_c
+          cores: 4
+          ram-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -no-snapshot
+          script: python3 build/ts7full.py rihla-ts7.apk

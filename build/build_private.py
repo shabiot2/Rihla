@@ -2,7 +2,7 @@
 """build_private.py — the owner's own build of «رحلة» (نسخة بناتي): the web app plus a private folder that lives
 OUTSIDE this repository. Nothing private is ever written into the repository; the private files only go into the APK.
 
-    python3 build/build_private.py PRIVATE_DIR OUT_APK [--sealed | --no-key]
+    python3 build/build_private.py PRIVATE_DIR OUT_APK [--sealed | --no-key] [--edition NAME]
 
 PRIVATE_DIR may hold:
   data/*.js        scripts added to the page before core.js (data/family.js — the family photos). A file that the
@@ -19,6 +19,8 @@ PRIVATE_DIR may hold:
   maps.key         a Google Maps JavaScript API key. It goes in sealed with the same 12-digit code as the voice
                    (data/gk.js, its own salt), for the live Google map; the same code typed once opens both.
 
+--edition NAME builds the app with what editions/NAME adds to it (build/edition.py): its own look and pages.
+
 Written for «رحلة» by أبو دانة للبرمجة.
 """
 import base64
@@ -34,6 +36,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_apk as b  # noqa: E402
+import edition  # noqa: E402
 
 MASK = 'رحلة-أبو-دانة'   # must match builtKey() in web/js/voice.js
 ROUNDS = 200000           # PBKDF2 rounds for --sealed (voice.js reads them from the sealed data)
@@ -168,7 +171,11 @@ def prepare(priv, web, key='plain'):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a not in ('--no-key', '--sealed')]
+    args, name = [a for a in sys.argv[1:] if a not in ('--no-key', '--sealed')], None
+    if '--edition' in args:
+        i = args.index('--edition')
+        name = args[i + 1]
+        del args[i:i + 2]
     if len(args) != 2:
         sys.exit(__doc__)
     priv, out_apk = os.path.abspath(args[0]), os.path.abspath(args[1])
@@ -183,6 +190,9 @@ def main():
         shutil.copytree(b.WEB, web)
         mode = None if '--no-key' in sys.argv else 'sealed' if '--sealed' in sys.argv else 'plain'
         added = prepare(priv, web, key=mode)
+        if name:
+            b.VERSION_CODE, b.VERSION_NAME = edition.apply(web, name)['version']
+            added.append('edition ' + name)
         b.WEB, b.OUT, b.TMP = web, os.path.join(tmp, 'out'), os.path.join(tmp, 'tmp')
         b.main()
         shutil.copy(os.path.join(b.OUT, 'Rihla.apk'), out_apk)

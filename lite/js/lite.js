@@ -1007,7 +1007,11 @@
   if (DC) L.onFix.push(function (f) { DC.fix(f); });      // hard braking keeps the dash cam's clips
   L.home = function () { return { lat: loc.lat, lon: loc.lon }; };
   L.isDay = function () { var t = P.t, n = Date.now(); return !!t && n >= t[1] && n < t[4]; };      // between sunrise and maghrib
-  L.mins = function (m) { return dg(m) + ' ' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m <= 10 ? 'دقائق' : 'دقيقة'); };
+  L.mins = function mins(m) {
+    var h = Math.floor(m / 60), r = m % 60;
+    if (h) return (h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : dg(h) + (h < 11 ? ' ساعات' : ' ساعة')) + (r ? ' و' + mins(r) : '');
+    return dg(m) + ' ' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m <= 10 ? 'دقائق' : 'دقيقة');
+  };
   L.appList = appList; L.pickApp = pickApp; L.icon = icon;
 
   // ---------- start ----------

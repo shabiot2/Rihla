@@ -1,0 +1,84 @@
+/* written by build/nogap.py from the other stylesheets, for WebViews before Chrome 84 */
+html.no-gap #bar > * + * { -webkit-margin-start: .8rem }
+html.no-gap .car-chip > * + * { -webkit-margin-start: .6rem }
+html.no-gap .st-icons > * + * { -webkit-margin-start: .15rem }
+html.no-gap .st-b > * + * { -webkit-margin-start: .2rem }
+html.no-gap #home { grid-gap: var(--gap) var(--gap) }
+html.no-gap .w-head > * + * { -webkit-margin-start: .5rem }
+html.no-gap .w-title > * + * { -webkit-margin-start: .4rem }
+html.no-gap .dates > * + * { margin-top: .05rem }
+html.no-gap .pc-city > * + * { -webkit-margin-start: .4rem }
+html.no-gap .pc-next > * { -webkit-margin-end: .6rem; margin-bottom: 0 }
+html.no-gap .prayer-list > * + * { margin-top: .2rem }
+html.no-gap .w-carplay > * + * { margin-top: .6rem }
+html.no-gap .mc-main > * + * { -webkit-margin-start: .6rem }
+html.no-gap .ac-grid { grid-gap: .3rem .4rem }
+html.no-gap .ac-tile > * + * { margin-top: .2rem }
+html.no-gap .w-smart > * + * { margin-top: .3rem }
+html.no-gap .sm-k > * + * { -webkit-margin-start: .4rem }
+html.no-gap .sm-act > * { -webkit-margin-end: .4rem; margin-bottom: .4rem }
+html.no-gap .sm-act button > * + * { -webkit-margin-start: .3rem }
+html.no-gap #dock > * { -webkit-margin-end: .45rem; margin-bottom: .45rem }
+html.no-gap .dk > * + * { margin-top: .25rem }
+@media (max-aspect-ratio: 1/1) { html.no-gap #dock > * { -webkit-margin-end: .35rem; margin-bottom: .35rem } }
+html.no-gap body[data-skin="othio"] .dk > * + * { -webkit-margin-start: .45rem }
+html.no-gap body[data-skin="neon"] .w-prayer > * + * { margin-top: .2rem }
+html.no-gap body[data-skin="luxe"] #dock > * { -webkit-margin-end: 0; margin-bottom: 0 }
+html.no-gap body[data-skin="pure"] .dates > * { -webkit-margin-end: 1rem; margin-bottom: 1rem }
+html.no-gap body[data-skin="girls"] #dock > * { -webkit-margin-end: .55rem; margin-bottom: .55rem }
+html.no-gap .ph-cap > * + * { -webkit-margin-start: .35rem }
+html.no-gap .ph-empty > * + * { margin-top: .5rem }
+html.no-gap .ph-dots > * + * { -webkit-margin-start: .3rem }
+html.no-gap body[data-skin="glass"] .dk > * + * { -webkit-margin-start: .45rem }
+html.no-gap .skin-grid { grid-gap: .9rem .9rem }
+html.no-gap .skin-card > * + * { margin-top: .25rem }
+html.no-gap .ph-grid { grid-gap: .8rem .8rem }
+html.no-gap .ph-th.add > * + * { margin-top: .4rem }
+html.no-gap .city-grid > * { -webkit-margin-end: .55rem; margin-bottom: .55rem }
+html.no-gap body[data-skin="tablon"] .w-clock > * + * { margin-top: .1rem }
+html.no-gap body[data-skin="tablon"] .dates > * + * { margin-top: 0 }
+html.no-gap body[data-layout="cluster"] .w-media > * + * { -webkit-margin-start: 1rem }
+html.no-gap body[data-layout="cluster"] .w-media .mc-ctl > * + * { -webkit-margin-start: .55rem }
+html.no-gap body[data-layout="cluster"] .w-smart > * + * { margin-top: .15rem }
+html.no-gap body[data-skin="tablon"] #dock > * { -webkit-margin-end: 0; margin-bottom: 0 }
+html.no-gap .mp-ctl > * + * { margin-top: 8px }
+html.no-gap .mp-re > * + * { -webkit-margin-start: .45rem }
+html.no-gap .dl-run > * { -webkit-margin-end: 1rem; margin-bottom: .6rem }
+html.no-gap .mp:not(.mini) .mp-ctl > * + * { margin-top: 6px }
+html.no-gap .logo-pick .btn-row > * { -webkit-margin-end: 1.2vmin; margin-bottom: 1.2vmin }
+html.no-gap .dc-pills > * { -webkit-margin-end: .5rem; margin-bottom: .5rem }
+html.no-gap .dc-acts > * + * { -webkit-margin-start: .7rem }
+html.no-gap .dc-bar > * + * { -webkit-margin-start: .8rem }
+html.no-gap .tr-stats { grid-gap: 1vw 1vw }
+html.no-gap .tr-row > * + * { -webkit-margin-start: 1.2vw }
+html.no-gap .st-ctl > * + * { -webkit-margin-start: .9rem }
+html.no-gap .st-opt > * { -webkit-margin-end: .5rem; margin-bottom: .5rem }
+html.no-gap .st-opt .chip > * + * { margin-top: .4rem }
+html.no-gap .st-acts > * { -webkit-margin-end: .7rem; margin-bottom: .7rem }
+html.no-gap .st-acts .btn > * + * { -webkit-margin-start: .5rem }
+html.no-gap .st-warn > * + * { -webkit-margin-start: 1rem }
+html.no-gap .st-grid { grid-gap: .8rem .8rem }
+html.no-gap .st-card > * + * { margin-top: .15rem }
+html.no-gap .st-card em > * + * { -webkit-margin-start: .2rem }
+html.no-gap .st-eps > * + * { margin-top: .5rem }
+html.no-gap .st-ep > * + * { -webkit-margin-start: .9rem }
+html.no-gap body[data-layout="cockpit"] .ck-find > * + * { -webkit-margin-start: .7rem }
+html.no-gap body[data-layout="cockpit"] #home > .w-clock > * + * { margin-top: 0 }
+html.no-gap body[data-layout="cockpit"] .ck-line > * + * { -webkit-margin-start: .6rem }
+html.no-gap body[data-layout="cockpit"] #home > .ck-trip > * + * { -webkit-margin-start: 1.2rem }
+html.no-gap body[data-layout="cockpit"] #home > .w-media > * + * { -webkit-margin-start: 1rem }
+html.no-gap body[data-layout="cockpit"] .w-media .mc-ctl > * + * { -webkit-margin-start: .5rem }
+html.no-gap body[data-layout="cockpit"] #home > .w-smart { grid-gap: 0 .7rem }
+html.no-gap body[data-layout="cockpit"] .w-smart .sm-act > * + * { -webkit-margin-start: .45rem }
+html.no-gap body[data-layout="cockpit"] .w-smart .sm-act button > * + * { -webkit-margin-start: 0 }
+html.no-gap body[data-skin="qumra"] #bar > * + * { -webkit-margin-start: 1rem }
+html.no-gap body[data-skin="qumra"] #dock > * { -webkit-margin-end: 0; margin-bottom: 0 }
+html.no-gap body[data-skin="qumra"] .dk > * + * { margin-top: .2rem }
+html.no-gap .road-alert > * + * { -webkit-margin-start: 1rem }
+html.no-gap .ck-find.dest > span:first-of-type > * + * { -webkit-margin-start: .75rem }
+html.no-gap .set-tabs button > * + * { -webkit-margin-start: .5rem }
+html.no-gap .fuel-go { grid-gap: .6rem .6rem }
+html.no-gap .sheet[data-page="map"] .mp-ctl > * + * { margin-top: .5rem }
+html.no-gap body[data-skin="qumra"] .apps-grid { grid-gap: .8rem .8rem }
+html.no-gap body[data-skin="qumra"] .cats { grid-gap: .6rem .6rem }
+html.no-gap body[data-skin="qumra"] .cats .chip > * + * { margin-top: .45rem }

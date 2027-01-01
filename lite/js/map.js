@@ -35,10 +35,10 @@
     return b;
   }
   function build(K) {
-    var d = { land: [], reg: [] };
+    var d = { land: [] };
     each(K.land, function (poly) { var r = poly.map(dec); d.land.push({ rings: r, b: bb(r) }); });
     d.ksa = K.ksa.map(dec);
-    each(K.reg, function (r) { var rings = r[3].map(dec); d.reg.push({ n: r[0], rings: rings, b: bb(rings) }); });
+    d.reg = K.reg.map(dec); d.brd = K.brd.map(dec);
     d.cit = K.cit.map(function (c) { return { n: c[0], x: c[1], y: c[2], r: c[3] }; });
     d.air = K.air.map(function (a) { return { n: a[0], x: a[1], y: a[2] }; });
     d.des = L.DESERTS.map(function (a) { return { n: a[0], x: wx(a[2]), y: wy(a[1]), big: a[3] }; });
@@ -55,7 +55,8 @@
     '#EBC676': '#FFD066', '#F2B95C': '#F6AA3F', 'rgba(20,14,8,.85)': 'rgba(150,130,98,.9)',
     'rgba(8,19,29,.9)': 'rgba(255,252,245,.94)', '#EEF2F6': '#1F2731', '#C5CED8': '#3E4956', '#8D9AAB': '#5E6A79', '#D9C9A8': '#6B5B3E',
     '#C9A46A': '#7E5F2E', '#F0B65A': '#9C6A12', '#E6C36A': '#8C6A1A', '#E2C690': '#7A6232', '#F4B23E': '#B8780A', '#8CC8F0': '#2F78B0',
-    '#5DB3E8': '#2B84C6', '#5CCB8A': '#1F9D57', '#FF5B4F': '#E0352B', '#6EA8FF': '#2F6FE0', '#C9B896': '#7D6C4A', '#8DB3D9': '#3D6E9E',
+    '#8FDDB0': '#1C7A48', '#FF9A90': '#C0392B', '#9CC2FF': '#2F5FC0', '#F4B592': '#A34A12', '#E0C09C': '#7A5226', '#8CE3B2': '#157A48', '#B3CAFF': '#2C55B8', '#CDB8F4': '#6A3FB8', '#9EDDE2': '#167A84', '#E6D692': '#7C6712', '#C3D0DA': '#48606F', '#B7C6D8': '#3F5873', '#E4B8F6': '#8A36AC', '#EBCB9C': '#8A5E18',
+    '#5DB3E8': '#2B84C6', '#EFE6D0': '#4A3F2C', '#9A8256': '#8A7040', '#5CCB8A': '#1F9D57', '#FF5B4F': '#E0352B', '#6EA8FF': '#2F6FE0', '#C9B896': '#7D6C4A', '#8DB3D9': '#3D6E9E',
     'rgba(232,196,128,.42)': 'rgba(140,100,36,.5)', 'rgba(8,10,14,.9)': 'rgba(255,255,255,.95)', 'rgba(10,15,22,.8)': 'rgba(255,255,255,.85)',
     'rgba(244,178,62,.85)': 'rgba(184,120,10,.85)', '#47D3E6': '#0E9DB3'
   };
@@ -100,8 +101,7 @@
     cx.fillStyle = C('#0A1520');
     cx.fillRect(0, 0, W, H);
     cx.lineJoin = 'round'; cx.lineCap = 'round';
-    var z = V.z, i, f;
-    var sat = V.layer === 'sat';
+    var z = V.z, sat = V.layer === 'sat', tiles = M.tiles = inView(z);
     if (sat) satellite(z);
     else {
       // the neighbours only as dark land for the coasts; the Kingdom in the colour of its sand
@@ -109,26 +109,21 @@
       cx.beginPath();
       each(D.land, function (l) { if (vis(l.b)) each(l.rings, function (r) { path(r.p, true); }); });
       cx.fill('evenodd');
+      cx.fillStyle = C('#2A2419');
+      cx.beginPath();
+      each(D.ksa, function (r) { if (vis(r.b)) path(r.p, true); });
+      cx.fill();
+      coast(tiles);                              // that was the rough outline; each tile brings the true coast and its islands
     }
-    cx.beginPath();
-    each(D.ksa, function (r) { if (vis(r.b)) path(r.p, true); });
-    if (!sat) { cx.fillStyle = C('#2A2419'); cx.fill('evenodd'); }
-    cx.save();
-    cx.clip();                                   // everything below stays inside the Kingdom
-    if (z >= 10 && !sat) districts(z);
+    if (z >= 10 && !sat) districts(tiles);
     if (z >= 5.5) {
       cx.strokeStyle = C('#5C4F39'); cx.lineWidth = 1; dash([5, 5]);
-      cx.beginPath();
-      each(D.reg, function (g) { if (vis(g.b)) each(g.rings, function (r) { path(r.p, true); }); });
-      cx.stroke(); dash([]);
+      cx.beginPath(); each(D.reg, function (r) { if (vis(r.b)) path(r.p); }); cx.stroke(); dash([]);
     }
-    osm(z);
-    cx.restore();
+    osm(z, tiles);
+    cx.strokeStyle = C('#9A8256'); cx.lineWidth = 2;      // the border of the Kingdom
+    cx.beginPath(); each(D.brd, function (r) { if (vis(r.b)) path(r.p); }); cx.stroke();
     drawRoute();
-    cx.strokeStyle = C('#7A6748'); cx.lineWidth = 1.6;      // the border of the Kingdom
-    cx.beginPath();
-    each(D.ksa, function (r) { if (vis(r.b)) path(r.p, true); });
-    cx.stroke();
     drawTrack();
     if (!V.fast) osmPoints(z);
     drawPlaces();
@@ -141,6 +136,7 @@
   }
 
   // ---------- the detailed map: OpenStreetMap tiles (map/6, map/8, map/10) loaded as needed ----------
+  var FIRST = { 73: 1, 86: 2, 76: 3, 74: 4, 85: 5, 96: 6, 82: 7, 90: 8, 95: 9, 93: 10, 83: 11, 80: 12, 78: 13, 84: 14, 81: 20, 87: 30, 88: 31, 89: 32, 91: 33, 94: 34, 97: 35, 92: 36 };
   var TC = {}, tcOrder = [], QL = { 6: 64, 8: 16, 10: 1 }, drawn = [];
   function geomArr(a, start, q, ox, oy) {
     var n = a.length - start, p = new Int32Array(n), x = 0, y = 0, x0 = 2e9, y0 = 2e9, x1 = -2e9, y1 = -2e9;
@@ -165,7 +161,14 @@
       out.a.push({ c: f[0], n: f[1] >= 0 ? j.n[f[1]] : '', rings: rings, b: bb(rings) });
     });
     each(j.p, function (f) { out.p.push({ c: f[0], n: f[1] >= 0 ? j.n[f[1]] : '', x: ox + f[2] * q, y: oy + f[3] * q }); });
+    out.p.sort(function (a, b) { return (FIRST[a.c] || 50) - (FIRST[b.c] || 50); });      // names that matter most are placed first
     out.l.sort(function (a, b) { return b.c - a.c; });
+    if (j.w) {                    // this tile knows its own coast: our land (59), the neighbours' (60), and sea for the rest
+      out.sq = [ox, oy, ox + span, oy, ox + span, oy + span, ox, oy + span];
+      out.own = out.a.filter(function (g) { return g.c === 59; }); out.oth = out.a.filter(function (g) { return g.c === 60; });
+      out.a = out.a.filter(function (g) { return g.c < 59; });
+      out.inland = out.own.length === 1 && out.own[0].rings.length === 1 && out.own[0].rings[0].p.length === 8;
+    }
     return out;
   }
   function tile(lv, tx, ty) {
@@ -184,6 +187,14 @@
       redraw();
     }
     return null;
+  }
+  function coast(ts) {
+    cx.fillStyle = C('#0A1520');
+    cx.beginPath(); each(ts, function (t) { if (t.sq && !t.inland) path(t.sq, true); }); cx.fill();
+    each([['oth', '#121820'], ['own', '#2A2419']], function (k) {
+      cx.fillStyle = C(k[1]);
+      cx.beginPath(); each(ts, function (t) { if (t.sq) each(t[k[0]], function (g) { if (vis(g.b)) each(g.rings, function (r) { path(r.p, true); }); }); }); cx.fill();
+    });
   }
   // the tiles in view at the level for this zoom; a missing one is stood in for by the coarser level while it loads
   function inView(z) {
@@ -207,13 +218,13 @@
     [20, '#4FA3D9', 1.8, 0], [8, '#A59A87', 1, 14.5, [2, 3]], [6, '#8E877A', 1.1, 13.5], [7, '#D8A66A', 1.5, 10.5, [6, 4]],
     [5, '#B5AE9C', 1.4, 11], [31, '#5A5A64', 4, 11], [30, '#8A7E6A', 1.3, 6, [5, 4]], [4, '#CFC8B4', 1.8, 9.5, 0, 1],
     [3, '#DCD4BF', 2.1, 8, 0, 1], [2, '#E9D79A', 2.5, 0, 0, 1], [1, '#EBC676', 2.9, 0, 0, 1], [0, '#F2B95C', 3.3, 0, 0, 1]];
-  function osm(z) {
-    var tiles = inView(z), i, k, f, st, w = Math.max(0.65, Math.min(2.6, (z - 6) / 3.2));
+  function osm(z, tiles) {
+    var i, k, f, st, w = Math.max(0.65, Math.min(2.6, (z - 6) / 3.2));
     for (k = 0; k < AREA.length && V.layer !== 'sat'; k++) {
       var c = AREA[k][0], any = false;
       cx.beginPath();
       for (i = 0; i < tiles.length; i++) each(tiles[i].a, function (g) { if (g.c === c && vis(g.b)) { any = true; each(g.rings, function (r) { path(r.p, true); }); } });
-      if (any) { cx.fillStyle = C(AREA[k][1]); cx.fill('evenodd'); }
+      if (any) { cx.fillStyle = C(AREA[k][1]); cx.fill(); }       // holes run the other way round (osm_land.py), so pieces that overlap stay filled
     }
     for (k = 0; k < LINE.length; k++) {
       st = LINE[k];
@@ -232,7 +243,6 @@
       cx.beginPath(); each(ids, function (g) { path(g.p); }); cx.stroke();
     }
     dash([]);
-    M.tiles = tiles;
   }
   // ---------- satellite pictures (Esri World Imagery, needs internet; what was seen stays in the WebView cache) ----------
   var SAT = {}, satOrder = [], SATURL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
@@ -286,7 +296,16 @@
 
   // small signs for what matters in the desert: fuel, wells, mosques, hospitals, camps, peaks
   var PSIGN = { 76: [10.5, '#C9A46A'], 77: [11, '#5DB3E8'], 78: [11, '#5DB3E8'], 80: [11, '#F4B23E'], 81: [14, '#5CCB8A'], 82: [12, '#FF5B4F'],
-    83: [13, '#6EA8FF'], 84: [11, '#F0B65A'], 85: [10, '#E6C36A'] };
+    83: [13, '#6EA8FF'], 84: [11, '#F0B65A'], 85: [10, '#E6C36A'],
+    87: [15, '#F0894A'], 88: [15.3, '#C79A6B'], 89: [14.6, '#4FD08A'], 90: [14, '#7FA8FF'], 91: [15.3, '#B592EE'], 92: [15.3, '#63C7CF'], 93: [14.8, '#D8C26A'],
+    94: [14.8, '#9FB3C2'], 95: [14.6, '#8FA6C0'], 96: [12.6, '#D58CF0'], 97: [15.6, '#E0B070'], 98: [12, '#FF4038'] };
+  // what stands on the new signs, drawn on a 10 × 10 grid (an old WebView without Path2D shows plain dots)
+  var GLYPH = { 87: 'M3 1.5v7M1.9 1.5v2.2a1.1 1.1 0 0 0 2.2 0V1.5M7.4 8.5v-7c-1.5.9-1.6 3-.9 4h.9', 88: 'M2 3h5v3.2a1.8 1.8 0 0 1-1.8 1.8H3.8A1.8 1.8 0 0 1 2 6.2zM7 3.8h.8a1 1 0 0 1 0 2H7',
+    89: 'M5 1.8v6.4M1.8 5h6.4', 90: 'M1.5 8V2.4M1.5 6.6h7V8M8.5 6.6V5.3c0-.7-.5-1.1-1.1-1.1H4.3v2.4', 91: 'M1.4 2.2h1.3l1.2 4.2h3.6l.9-3H3M4.4 8.2h.01M7 8.2h.01',
+    92: 'M1.8 3h6.4v4H1.8zM5 4.6v.8', 93: 'M1.2 4 5 2.2 8.8 4 5 5.8zM2.8 5v2.1c1.3 1 3.1 1 4.4 0V5', 94: 'M6.9 1.9a2 2 0 0 0-2.5 2.6L1.8 7.1l1.1 1.1 2.6-2.6A2 2 0 0 0 8.1 3.1L6.9 4.3l-1.2-1.2z',
+    95: 'M1.6 8.2h6.8M2.4 8V4.4M5 8V4.4M7.6 8V4.4M1.6 4 5 1.8 8.4 4z', 96: 'M2.2 3.6h5.6l.5 4.8H1.7zM3.6 3.6a1.4 1.4 0 0 1 2.8 0', 97: 'M1.8 5.8c0-2 1.4-3.2 3.2-3.2s3.2 1.2 3.2 3.2v1.4H1.8zM4 4.4l.4 1M6 4.4l-.4 1',
+    98: 'M1.6 3.4h1.6l.7-1.1h2.2l.7 1.1h1.6v4.2H1.6zM5 4.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2' }, P2 = {};
+  function glyph(c) { if (P2[c] === undefined) { try { P2[c] = new Path2D(GLYPH[c]); } catch (e) { P2[c] = null; } } return P2[c]; }
   function osmPoints(z) {
     var tiles = M.tiles || [];
     each(tiles, function (t) {
@@ -300,6 +319,12 @@
   function sign(c, X, Y, col) {
     cx.fillStyle = C(col); cx.strokeStyle = C('rgba(8,10,14,.9)'); cx.lineWidth = 2;
     cx.beginPath();
+    if (c >= 87) {
+      cx.arc(X, Y, 8.5, 0, Math.PI * 2); cx.stroke(); cx.fill();
+      var g = glyph(c);
+      if (g) { cx.save(); cx.translate(X - 6, Y - 6); cx.scale(1.2, 1.2); cx.lineWidth = 1.15; cx.strokeStyle = c === 98 ? '#FFFFFF' : '#0A0F16'; cx.stroke(g); cx.restore(); }
+      return;
+    }
     if (c === 76) { cx.moveTo(X, Y - 7); cx.lineTo(X + 6, Y + 4); cx.lineTo(X - 6, Y + 4); cx.closePath(); }
     else if (c === 84) { cx.moveTo(X, Y - 7); cx.lineTo(X + 7, Y + 5); cx.lineTo(X - 7, Y + 5); cx.closePath(); }
     else if (c === 82) { cx.rect(X - 6, Y - 6, 12, 12); }
@@ -313,17 +338,22 @@
   }
   // the names from the map: hamlets and localities, mountains, sand seas, landmarks, and the wadis along their course
   var PNAME = { 73: [11, 2.1, '#C5CED8'], 74: [10, 2.2, '#D9C9A8'], 76: [11, 2.1, '#C9A46A'], 84: [12, 2.1, '#F0B65A'], 85: [10, 2.2, '#E6C36A'],
-    86: [9, 2.4, '#E2C690'], 80: [13.5, 2, '#F4B23E'], 78: [13, 2, '#8CC8F0'] };
+    86: [9, 2.4, '#E2C690'], 80: [13.5, 2, '#F4B23E'], 78: [13, 2, '#8CC8F0'], 81: [15.6, 1.9, '#8FDDB0'], 82: [13.2, 2, '#FF9A90'], 83: [14.8, 1.9, '#9CC2FF'],
+    87: [15.7, 1.9, '#F4B592'], 88: [15.9, 1.9, '#E0C09C'], 89: [16, 1.9, '#8CE3B2'], 90: [14.6, 1.9, '#B3CAFF'], 91: [16, 1.9, '#CDB8F4'], 92: [16.2, 1.9, '#9EDDE2'],
+    93: [15, 1.9, '#E6D692'], 94: [15.8, 1.9, '#C3D0DA'], 95: [14.9, 1.9, '#B7C6D8'], 96: [13, 2.1, '#E4B8F6'], 97: [16.2, 1.9, '#EBCB9C'] };
   function osmNames(z, free) {
-    var tiles = M.tiles || [], done = {};
+    var tiles = M.tiles || [], done = {}, font = 0;
     each(tiles, function (t) {
       each(t.p, function (p) {
         var st = PNAME[p.c];
         if (!st || !p.n || z < st[0] || !/[\u0600-\u06FFA-Za-z]/.test(p.n) || p.x < vb[0] || p.x > vb[2] || p.y < vb[1] || p.y > vb[3]) return;
         var X = sx(p.x, p.y), Y = sy(p.x, p.y) - (PSIGN[p.c] ? 10 : 0);
-        cx.font = '400 ' + Math.round(fs(st[1])) + 'px Plex, sans-serif';
-        if (X < 0 || Y < 0 || X > W || Y > H || !free(X, Y - 6, cx.measureText(p.n).width + 8)) return;
-        halo(p.n, X, Y, st[2]);
+        if (X < 0 || Y < 0 || X > W || Y > H) return;
+        var size = Math.round(fs(st[1]));
+        if (font !== size) { font = size; cx.font = '400 ' + size + 'px Plex, sans-serif'; }
+        if (!p.w) p.w = cx.measureText(p.n).width / size;
+        if (!free(X, Y - 6, p.w * size + 8)) return;
+        halo(p.n, X, p.c >= 87 ? Y - 2 : Y, st[2]);
       });
     });
     if (z < 11) return;
@@ -348,8 +378,36 @@
     });
   }
 
+  // the streets' names, along them: each piece of road keeps one place for its name, on its longest straight
+  function roadNames(z, free) {
+    var size = Math.round(fs(z >= 15 ? 2.15 : 1.95)), top = z >= 15.4 ? 6 : z >= 14.3 ? 5 : z >= 13 ? 4 : 2, done = {}, n = 0;
+    cx.font = '500 ' + size + 'px Plex, sans-serif';
+    for (var c = 0; c <= top && n < 16; c++) each(M.tiles || [], function (t) {
+      each(t.l, function (g) {
+        if (g.c !== c || !g.n || n >= 16 || !vis(g.b)) return;
+        if (!g.at) {
+          var p = g.p, bi = 0, bl = 0;
+          for (var i = 2; i < p.length; i += 2) { var dx = p[i] - p[i - 2], dy = p[i + 1] - p[i - 1], l = dx * dx + dy * dy; if (l > bl) { bl = l; bi = i; } }
+          g.at = bl ? [(p[bi] + p[bi - 2]) / 2, (p[bi + 1] + p[bi - 1]) / 2, Math.atan2(p[bi + 1] - p[bi - 1], p[bi] - p[bi - 2]), Math.sqrt(bl)] : [0, 0, 0, 0];
+          g.nw = cx.measureText(g.n).width / size;
+        }
+        var w = g.nw * size, X, Y, a;
+        if (g.at[3] * s < w * .62) return;                  // too short a straight for its name
+        X = sx(g.at[0], g.at[1]); Y = sy(g.at[0], g.at[1]);
+        if (X < w * .3 || Y < 16 || X > W - w * .3 || Y > H - 16) return;
+        if (done[g.n] && done[g.n].some(function (q) { return Math.abs(q[0] - X) + Math.abs(q[1] - Y) < 420; })) return;
+        a = g.at[2] + V.rot;
+        if (!free(X, Y, w * Math.abs(Math.cos(a)) + size, w * Math.abs(Math.sin(a)) + size)) return;
+        while (a > Math.PI / 2) a -= Math.PI;
+        while (a < -Math.PI / 2) a += Math.PI;
+        cx.save(); cx.translate(X, Y); cx.rotate(a); halo(g.n, 0, size * .34, '#EFE6D0'); cx.restore();
+        (done[g.n] = done[g.n] || []).push([X, Y]); n++;
+      });
+    });
+  }
+
   // the districts of the cities: lighter patches that show where a town is built up
-  function districts() {
+  function districts(ts) {
     if (!D.dis) {
       if (!disState) {
         disState = 1;
@@ -361,10 +419,18 @@
       }
       return;
     }
+    var shore = false;
+    each(ts, function (t) { if (t.sq && !t.inland) shore = true; });
+    if (shore) {
+      cx.save(); cx.beginPath();
+      each(ts, function (t) { if (t.sq) each(t.own, function (g) { if (vis(g.b)) each(g.rings, function (r) { path(r.p, true); }); }); });
+      cx.clip();
+    }
     cx.beginPath();
     each(D.dis, function (g) { if (vis(g.b)) each(g.rings, function (r) { path(r.p, true); }); });
     cx.fillStyle = C('#3A3125'); cx.fill();
     cx.strokeStyle = C('#4E4331'); cx.lineWidth = 1; cx.stroke();
+    if (shore) cx.restore();
   }
   function drawTrack() {
     var t = L.track;
@@ -422,11 +488,11 @@
     cx.fillStyle = C(color); cx.fillText(text, X, Y);
   }
   function labels() {
-    var z = V.z, grid = {}, cell = 70, f, X, Y;
-    function free(X, Y, w) {
-      var k0 = Math.floor((X - w / 2) / cell), k1 = Math.floor((X + w / 2) / cell), r = Math.floor(Y / 26), k;
-      for (k = k0; k <= k1; k++) if (grid[k + ':' + r]) return false;
-      for (k = k0; k <= k1; k++) grid[k + ':' + r] = 1;
+    var z = V.z, put = [], high = fs(2.5) * .62, f, X, Y;
+    function free(X, Y, w, h) {             // no name over another
+      w /= 2; h = h ? h / 2 : high;
+      for (var k = 0; k < put.length; k += 4) if (Math.abs(put[k] - X) < put[k + 2] + w && Math.abs(put[k + 1] - Y) < put[k + 3] + h) return false;
+      put.push(X, Y, w, h);
       return true;
     }
     cx.textAlign = 'center';
@@ -454,6 +520,7 @@
       }
     }
     if (M.tiles) osmNames(z, free);
+    if (z >= 12) roadNames(z, free);
     if (z >= 12.5 && D.dis) {
       cx.font = '400 ' + Math.round(fs(2.1)) + 'px Plex, sans-serif';
       each(D.dis, function (g) {
@@ -535,6 +602,10 @@
     follow(); info();
     if (!anim) redraw();
   });
+  function camsOf(t) {                        // [lat, lon, limit, direction it looks (-1: not known)], as in road.js
+    if (!t.cams) { t.cams = []; each(t.p, function (p) { if (p.c === 98) t.cams.push([ilat(p.y), ilon(p.x), +p.n || 0, -1]); }); }
+    return t.cams;
+  }
   // the road under the car: its name and speed limit from the map
   function roadAt(f) {
     var x = wx(f.lon), y = wy(f.lat), span = WORLD / 1024, t = tile(10, Math.floor(x / span), Math.floor(y / span)), best = null, bd = 1e9;
@@ -550,6 +621,11 @@
         if (dd < bd) { bd = dd; best = { g: g, px: qx, py: qy }; }
       }
     });
+    M.cams = camsOf(t);
+    if (f.spd > 25 && f.brg >= 0) {            // and in the tile the car is about to enter
+      var hx = x + Math.sin(f.brg * RAD) * 950 / mpu, hy = y - Math.cos(f.brg * RAD) * 950 / mpu, a2 = Math.floor(hx / span), b2 = Math.floor(hy / span), t2;
+      if ((a2 !== Math.floor(x / span) || b2 !== Math.floor(y / span)) && (t2 = tile(10, a2, b2))) M.cams = M.cams.concat(camsOf(t2));
+    }
     var m = Math.sqrt(bd) * mpu;
     M.road = best && m < 30 ? { n: best.g.n, c: best.g.c, max: best.g.max, d: m, px: best.px, py: best.py } : null;
     if (L.onRoad) L.onRoad(M.road);
@@ -727,6 +803,15 @@
       L.toast('انحفظ: ' + n);
     });
   }
+  // one named mark, for the app around the map: where it is; put it somewhere; or (null) take it away
+  M.spot = function (n, at) {
+    var i = -1;
+    each(wp, function (p, k) { if (p.n === n) i = k; });
+    if (at === undefined) return i < 0 ? null : wp[i];
+    if (i >= 0) wp.splice(i, 1);
+    if (at) wp.push({ n: n, lat: +at.lat.toFixed(6), lon: +at.lon.toFixed(6), t: Date.now() });
+    L.save('wp', wp); redraw();
+  };
   function points() {
     var f = L.G.last, list = wp.map(function (p, i) { return { p: p, i: i, d: f ? L.dist(f.lat, f.lon, p.lat, p.lon) : 0 }; });
     list.sort(function (a, b) { return a.d - b.d; });
@@ -753,13 +838,67 @@
     });
   }
 
-  // ---------- search the map by name, without internet: villages, localities, wadis, ravines, mountains… ----------
-  var NAMEIX = null, CLS = { 20: 'وادي', 21: 'شعيب', 23: 'وادي', 70: 'مدينة', 71: 'مدينة', 72: 'قرية', 73: 'هجرة', 74: 'موقع', 76: 'جبل',
-    84: 'مخيم', 85: 'معلم', 86: 'معلم طبيعي' };
-  var WIND8 = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
-  function norm(t) {
-    return String(t).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
+  // ---------- places by their name and by their kind, without internet ----------
+  var KIND = { 0: 'طريق', 1: 'طريق', 2: 'طريق', 3: 'شارع', 4: 'شارع', 20: 'وادي', 21: 'شعيب', 23: 'وادي', 70: 'مدينة', 71: 'مدينة', 72: 'قرية', 73: 'هجرة', 74: 'موقع', 75: 'حي',
+    76: 'جبل', 77: 'عين ماء', 78: 'بئر', 80: 'محطة بنزين', 81: 'مسجد', 82: 'مستشفى', 83: 'شرطة', 84: 'مخيم', 85: 'معلم', 86: 'معلم طبيعي', 87: 'مطعم', 88: 'قهوة', 89: 'صيدلية', 90: 'فندق',
+    91: 'بقالة', 92: 'صراف', 93: 'تعليم', 94: 'خدمة سيارات', 95: 'دائرة حكومية', 96: 'سوق', 97: 'مخبز', 98: 'كاميرا سرعة' };
+  var NAMES = null, POIS = null, asked = null;
+  function index(done) {                      // the names and places files, read once when first needed
+    if (NAMES && POIS) { done(); return; }
+    if (asked) { asked.push(done); return; }
+    asked = [done];
+    function end() { var a = asked; asked = null; each(a, function (f) { f(); }); }
+    function read(t) { try { return JSON.parse(t); } catch (e) { return []; } }
+    L.get('map/search.json', 30000, function (t) {
+      NAMES = read(t);
+      L.get('map/pois.json', 30000, function (p) { POIS = read(p); end(); }, function () { POIS = null; end(); });
+    }, function () { NAMES = null; end(); });
   }
+  // «ضباء» finds ضبا, «الديسه» finds الديسة, «املج» finds أملج: letters people write in more than one way match each other
+  function rx(w) {
+    var o = '';
+    each(w.split(''), function (ch) {
+      o += (/[اأإآٱ]/.test(ch) ? '[اأإآٱ]' : /[هة]/.test(ch) ? '[هة]' : /[يىئ]/.test(ch) ? '[يىئ]' : /[وؤ]/.test(ch) ? '[وؤ]' : ch === 'ء' ? 'ء?' : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + '[\u064B-\u0652\u0640]*';
+    });
+    return o;
+  }
+  M.find = function (q, done) {
+    q = String(q || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/^\s+|\s+$/g, '');
+    if (q.length < 2) { done([]); return; }
+    index(function () {
+      var h = here(), hit = [], words = q.split(/\s+/).map(function (w) { return new RegExp(rx(w), 'i'); }), all = q.split(/\s+/).map(rx).join('\\s+');
+      var whole = new RegExp('^(?:ال)?' + all + '$', 'i'), start = new RegExp('^(?:ال)?' + all, 'i'), in1 = words[0], many = words.length > 1;
+      function look(n, c, x, y) {
+        if (!in1.test(n)) return;
+        for (var k = 1; many && k < words.length; k++) if (!words[k].test(n)) return;
+        var lat = ilat(y * 16), lon = ilon(x * 16), d = L.dist(h.lat, h.lon, lat, lon), town = c === 70 || c === 71;
+        hit.push({ n: n, k: KIND[c] || '', c: c, lat: lat, lon: lon, d: d, z: c >= 20 && c < 24 ? 12 : c < 5 || c >= 77 ? 15.5 : 13,
+          s: d / 1000 + (whole.test(n) ? town ? -3000 : 0 : start.test(n) ? town ? 0 : 150 : 400) + (town ? 0 : c === 72 || c === 75 ? 20 : c < 5 ? 40 : 50) });
+      }
+      each(NAMES || [], function (e) { look(e[0], e[1], e[2], e[3]); });
+      each(POIS || [], function (p) { if (p[3]) look(p[3], p[0], p[1], p[2]); });
+      hit.sort(function (a, b) { return a.s - b.s; });
+      var list = [];                          // one line per name and place: a wadi or a street has many points along its course
+      for (var j = 0; j < hit.length && list.length < 40; j++) {
+        var dup = false, far = hit[j].c >= 77 ? 250 : 30000;
+        for (var k = 0; k < list.length && !dup; k++) dup = list[k].n === hit[j].n && L.dist(list[k].lat, list[k].lon, hit[j].lat, hit[j].lon) < far;
+        if (!dup) list.push(hit[j]);
+      }
+      done(list);
+    });
+  };
+  M.near = function (kinds, done, most) {
+    index(function () {
+      var h = here(), list = [], x = wx(h.lon) / 16, y = wy(h.lat) / 16;
+      each(POIS || [], function (p) { if (kinds.indexOf(p[0]) >= 0) list.push([(p[1] - x) * (p[1] - x) + (p[2] - y) * (p[2] - y), p]); });
+      list.sort(function (a, b) { return a[0] - b[0]; });
+      done(list.slice(0, most || 20).map(function (e) {
+        var p = e[1], lat = ilat(p[2] * 16), lon = ilon(p[1] * 16);
+        return { n: p[3] || KIND[p[0]], k: KIND[p[0]], c: p[0], lat: lat, lon: lon, z: 15.5, d: L.dist(h.lat, h.lon, lat, lon) };
+      }));
+    });
+  };
+  var WIND8 = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
   function here() {
     var f = L.G.last;
     return f ? { lat: f.lat, lon: f.lon } : { lat: ilat(V.y), lon: ilon(V.x) };
@@ -789,68 +928,40 @@
     };
   }
   function findSheet() {
-    var list = [];
-    L.openSheet('ابحث في الخريطة', '<input class="field" id="mQ" type="text" placeholder="قرية، وادي، شعيب، جبل…"><div id="mRes"><p class="note">جاري التجهيز…</p></div>',
+    var list = [], t = 0, no = 0;
+    L.openSheet('ابحث في الخريطة', '<input class="field" id="mQ" type="text" placeholder="مدينة، شارع، مطعم، وادي، جبل…"><div id="mRes"><p class="note">اكتب اسم المكان. البحث بدون إنترنت.</p></div>',
       function (b) { resultTap(list)(b); });
     function run() {
-      var q = norm($('mQ').value.replace(/^\s+|\s+$/g, ''));
-      if (q.length < 2) { $('mRes').innerHTML = '<p class="note">اكتب حرفين أو أكثر. البحث بدون إنترنت.</p>'; return; }
-      var h = here(), hit = [];
-      for (var i = 0; i < NAMEIX.length && hit.length < 400; i++) {
-        var e = NAMEIX[i], at = e[4].indexOf(q);
-        if (at < 0) continue;
-        var lat = ilat(e[3] * 16), lon = ilon(e[2] * 16);
-        hit.push({ n: e[0], k: CLS[e[1]] || '', lat: lat, lon: lon, z: e[1] >= 20 && e[1] < 24 ? 12 : 13,
-          s: (at === 0 ? 0 : 1e7) + L.dist(h.lat, h.lon, lat, lon) });
-      }
-      hit.sort(function (a, b) { return a.s - b.s; });
-      list = [];                       // one line per name and place: a wadi has many points along its course
-      for (var j = 0; j < hit.length && list.length < 40; j++) {
-        var dup = false;
-        for (var k = 0; k < list.length && !dup; k++) dup = list[k].n === hit[j].n && L.dist(list[k].lat, list[k].lon, hit[j].lat, hit[j].lon) < 30000;
-        if (!dup) list.push(hit[j]);
-      }
-      $('mRes').innerHTML = results(list, 'ما لقيت «' + L.esc($('mQ').value) + '». جرّب جزء من الاسم.');
+      var q = $('mQ').value, me = ++no;
+      if (q.replace(/\s/g, '').length < 2) { $('mRes').innerHTML = '<p class="note">اكتب حرفين أو أكثر. البحث بدون إنترنت.</p>'; return; }
+      M.find(q, function (r) {
+        if (me !== no || !$('mRes')) return;
+        list = r;
+        $('mRes').innerHTML = NAMES ? results(list, 'ما لقيت «' + L.esc(q) + '». جرّب جزء من الاسم.') : '<p class="note">ما انفتح فهرس الأسماء</p>';
+      });
     }
-    var t = 0;
-    function ready() {
-      $('mRes').innerHTML = '<p class="note">اكتب اسم المكان. البحث بدون إنترنت.</p>';
-      on($('mQ'), 'input', function () { clearTimeout(t); t = setTimeout(run, 350); });
-    }
-    if (NAMEIX) { ready(); return; }
-    L.get('map/search.json', 30000, function (text) {
-      try { NAMEIX = JSON.parse(text).filter(function (e) { return /[\u0600-\u06FFA-Za-z]/.test(e[0]); }); } catch (err) { NAMEIX = []; }
-      each(NAMEIX, function (e) { e.push(norm(e[0])); });
-      if ($('mQ')) ready();
-    }, function () { NAMEIX = null; $('mRes').innerHTML = '<p class="note">ما انفتح فهرس الأسماء</p>'; });
+    on($('mQ'), 'input', function () { clearTimeout(t); t = setTimeout(run, 350); });
+    setTimeout(function () { index(function () { /* read while the name is being typed */ }); }, 60);
   }
-  // ---------- what is near me: fuel, mosques, wells, hospitals, police, camps ----------
-  var POIS = null, CAT = [[80, 'بنزين'], [81, 'مسجد'], [78, 'بئر'], [82, 'مستشفى'], [83, 'شرطة'], [84, 'مخيم']];
+  // ---------- what is near me ----------
+  var CAT = [[80, 'بنزين'], [81, 'مسجد'], [87, 'مطعم'], [88, 'قهوة'], [89, 'صيدلية'], [82, 'مستشفى'], [92, 'صراف'], [91, 'بقالة'], [94, 'ورشة'], [90, 'فندق'], [96, 'سوق'], [83, 'شرطة'], [78, 'بئر'], [84, 'مخيم']];
   function nearSheet(c) {
     c = c || L.load('nearC', 80);
     if (!POIS) {
       L.openSheet('قريب مني', '<p class="note">جاري التجهيز…</p>', function () { /* loading */ });
-      L.get('map/pois.json', 30000, function (t) { try { POIS = JSON.parse(t); } catch (e) { POIS = []; } nearSheet(c); },
-        function () { L.toast('ما انفتحت بيانات الأماكن'); });
+      index(function () { if (POIS) nearSheet(c); else L.toast('ما انفتحت بيانات الأماكن'); });
       return;
     }
     L.save('nearC', c);
-    var h = here(), list = [], name = '';
-    each(CAT, function (x) { if (x[0] === c) name = x[1]; });
-    each(POIS, function (p) {
-      if (p[0] !== c) return;
-      var lat = ilat(p[2] * 16), lon = ilon(p[1] * 16);
-      list.push({ n: p[3] || name, k: name, lat: lat, lon: lon, z: 15, s: L.dist(h.lat, h.lon, lat, lon) });
-    });
-    list.sort(function (a, b) { return a.s - b.s; });
-    list = list.slice(0, 20);
-    var html = '<div class="seg">';
-    each(CAT, function (x) { html += '<button data-cat="' + x[0] + '"' + (x[0] === c ? ' class="on"' : '') + '>' + x[1] + '</button>'; });
-    html += '</div>' + results(list, 'ما فيه ' + name + ' في البيانات قريب منك.');
-    var tapR = resultTap(list);
-    L.openSheet('قريب مني', html, function (b) {
-      if (b.getAttribute('data-cat')) { nearSheet(+b.getAttribute('data-cat')); return; }
-      tapR(b);
+    M.near([c], function (list) {
+      var html = '<div class="seg m-cats">', name = KIND[c];
+      each(CAT, function (x) { html += '<button data-cat="' + x[0] + '"' + (x[0] === c ? ' class="on"' : '') + '>' + x[1] + '</button>'; });
+      html += '</div>' + results(list, 'ما فيه ' + name + ' في البيانات قريب منك.');
+      var tapR = resultTap(list);
+      L.openSheet('قريب مني', html, function (b) {
+        if (b.getAttribute('data-cat')) { nearSheet(+b.getAttribute('data-cat')); return; }
+        tapR(b);
+      });
     });
   }
   // ---------- other map apps on the unit (OsmAnd, Google Maps, Waze, Petal…) ----------
@@ -880,7 +991,7 @@
     each(M.tiles || [], function (t) {
       each(t.p, function (p) {
         var dx = sx(p.x, p.y) - X, dy = sy(p.x, p.y) - Y, d = dx * dx + dy * dy;
-        if (d < bd && (p.n || PSIGN[p.c])) { bd = d; best = { n: p.n || CLS2[p.c] || '', k: CLS2[p.c] || CLS[p.c] || '', x: p.x, y: p.y }; }
+        if (d < bd && (p.n || PSIGN[p.c])) { bd = d; best = { n: p.c === 98 ? KIND[98] : p.n || KIND[p.c] || '', k: p.c === 98 && p.n ? 'الحد ' + L.dg(p.n) : KIND[p.c] || '', x: p.x, y: p.y }; }
       });
     });
     if (!best) each(D.cit, function (c) {
@@ -906,8 +1017,6 @@
     if (!best) best = { n: 'نقطة على الخريطة', k: '', x: w.x, y: w.y };
     card(best);
   }
-  var CLS2 = { 76: 'جبل', 77: 'عين ماء', 78: 'بئر', 80: 'محطة بنزين', 81: 'مسجد', 82: 'مستشفى', 83: 'شرطة', 84: 'مخيم', 85: 'معلم', 86: 'معلم طبيعي',
-    73: 'هجرة', 74: 'موقع', 75: 'حي' };
   var LCLS = { 0: 'طريق سريع', 1: 'طريق رئيسي', 2: 'طريق رئيسي', 3: 'طريق', 4: 'طريق', 5: 'طريق', 6: 'شارع', 7: 'درب', 8: 'ممشى', 20: 'وادي', 21: 'شعيب',
     22: 'قناة', 23: 'وادي', 30: 'سكة حديد', 31: 'مدرج', 32: 'حافة جبل' };
   var cardEl = null;
@@ -933,92 +1042,275 @@
   }
 
   // ---------- the way along the roads, without internet (A* over the map's own roads) ----------
-  var SPEED = [110, 95, 80, 65, 55, 45, 30, 25];
-  var RT = null, navEl = null, rerouteAt = 0, offCount = 0, said = {};
+  // A near place is found over every street of the close tiles. A far one over the main roads of the coarser tiles first;
+  // then the stretch ahead of the car and the last one to the door are found again over every street, and the stretch
+  // ahead moves on with the car: the line lies on the very road, whatever the distance.
+  var SPEED = [110, 95, 80, 65, 55, 45, 30, 25], AHEAD = 30000, DOOR = 12000, ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+  var RT = null, navEl = null, rerouteAt = 0, offCount = 0, said = {}, routeNo = 0;
   function mpuAt(lat) { return 40075016.7 * Math.cos(lat * RAD) / WORLD; }
-  M.route = function (t) {
-    var f = L.G.last;
-    if (!t) { RT = null; navShow(); redraw(); return; }
-    if (!f) { RT = null; navShow(); return; }
-    var x0 = wx(f.lon), y0 = wy(f.lat), x1 = wx(t.lon), y1 = wy(t.lat), mpu = mpuAt(f.lat), dist = L.dist(f.lat, f.lon, t.lat, t.lon);
-    var lv = dist <= 35000 ? 10 : dist <= 220000 ? 8 : 6, pad = Math.max(dist * 0.2, 5000) / mpu, span = WORLD / Math.pow(2, lv);
-    var bx = [Math.min(x0, x1) - pad, Math.min(y0, y1) - pad, Math.max(x0, x1) + pad, Math.max(y0, y1) + pad], keys = [];
+  function mpuY(y) { var t = Math.PI * (1 - 2 * y / WORLD); return 40075016.7 / WORLD * 2 / (Math.exp(t) + Math.exp(-t)); }
+  function angle(a, b) { return Math.abs(((b - a + 540) % 360 + 360) % 360 - 180); }
+
+  function need(lv, bx, then) {             // the tiles of a box, then what to do with them
+    var span = WORLD / Math.pow(2, lv), keys = [], tries = 0;
     for (var tx = Math.floor(bx[0] / span); tx <= Math.floor(bx[2] / span); tx++)
       for (var ty = Math.floor(bx[1] / span); ty <= Math.floor(bx[3] / span); ty++) keys.push([lv, tx, ty]);
-    if (keys.length > 16) { RT = { t: t, pts: null }; navShow('الوجهة بعيدة: اتبع الخط'); return; }
-    RT = { t: t, pts: null, busy: true };
-    navShow('جاري رسم الطريق…');
-    var tries = 0;
+    if (keys.length > 30) { then(null); return; }
     (function wait() {
       var ts = [], ready = true;
       each(keys, function (k) { var tl = tile(k[0], k[1], k[2]); if (tl) ts.push(tl); else ready = false; });
-      if (!ready && tries++ < 120) { setTimeout(wait, 150); return; }
-      setTimeout(function () { solve(ts, bx, x0, y0, x1, y1, t, mpu); }, 30);
+      if (!ready && tries++ < 160) { setTimeout(wait, 150); return; }
+      setTimeout(function () { then(ts); }, 30);
     })();
-  };
-  function solve(ts, bx, x0, y0, x1, y1, t, mpu) {
-    var key = {}, X = [], Y = [], adj = [], near = 1500 / mpu;
-    function nearBox(b, x, y) { return b[2] >= x - near && b[0] <= x + near && b[3] >= y - near && b[1] <= y + near; }
-    function node(x, y) { var k = x + ',' + y, i = key[k]; if (i === undefined) { i = key[k] = X.length; X.push(x); Y.push(y); adj.push([]); } return i; }
+  }
+  function boxOf(list, pad) {               // around points [x, y, x, y…], with a margin
+    var b = [1e30, 1e30, -1e30, -1e30];
+    for (var i = 0; i < list.length; i += 2) {
+      b[0] = Math.min(b[0], list[i]); b[1] = Math.min(b[1], list[i + 1]); b[2] = Math.max(b[2], list[i]); b[3] = Math.max(b[3], list[i + 1]);
+    }
+    return [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad];
+  }
+  // the roads of these tiles as a net: nodes, and from each node [to, seconds, road]
+  function graph(ts, bx, ends) {
+    var key = {}, G = { x: [], y: [], e: [], r: [] };
+    function node(x, y) { var k = x + ',' + y, i = key[k]; if (i === undefined) { i = key[k] = G.x.length; G.x.push(x); G.y.push(y); G.e.push([]); } return i; }
+    function atEnd(b) {
+      for (var i = 0; i < ends.length; i++) { var p = ends[i], m = 1500 / mpuY(p.y); if (b[2] >= p.x - m && b[0] <= p.x + m && b[3] >= p.y - m && b[1] <= p.y + m) return true; }
+      return false;
+    }
     each(ts, function (tl) {
       each(tl.l, function (g) {
         if (g.c > 7 || g.b[2] < bx[0] || g.b[0] > bx[2] || g.b[3] < bx[1] || g.b[1] > bx[3]) return;
-        if (g.c === 6 && !nearBox(g.b, x0, y0) && !nearBox(g.b, x1, y1)) return;       // side streets only around the two ends
-        var v = (g.max || SPEED[g.c]) / 3.6, p = g.p, prev = node(p[0], p[1]);
+        if (g.c === 6 && !atEnd(g.b)) return;       // side streets only around the ends
+        var p = g.p, v = (g.max || SPEED[g.c]) / 3.6 / mpuY(p[1]), prev = node(p[0], p[1]), id = G.r.length;
+        G.r.push(g);
         for (var i = 2; i < p.length; i += 2) {
-          var cur = node(p[i], p[i + 1]), dx = p[i] - p[i - 2], dy = p[i + 1] - p[i - 1], cost = Math.sqrt(dx * dx + dy * dy) * mpu / v;
-          if (g.one !== 2) adj[prev].push(cur, cost);
-          if (g.one !== 1) adj[cur].push(prev, cost);
+          var cur = node(p[i], p[i + 1]), dx = p[i] - p[i - 2], dy = p[i + 1] - p[i - 1], cost = Math.sqrt(dx * dx + dy * dy) / v;
+          if (g.one !== 2) G.e[prev].push(cur, cost, id);
+          if (g.one !== 1) G.e[cur].push(prev, cost, id);
           prev = cur;
         }
       });
     });
-    var n = X.length;
-    function nearest(x, y) { var b = -1, bd = 1e30; for (var i = 0; i < n; i++) { var dx = X[i] - x, dy = Y[i] - y, d = dx * dx + dy * dy; if (d < bd && adj[i].length) { bd = d; b = i; } } return [b, Math.sqrt(bd) * mpu]; }
-    var a = nearest(x0, y0), z = nearest(x1, y1);
-    if (a[0] < 0 || z[0] < 0 || a[1] > 3000 || z[1] > 8000) { RT = { t: t, pts: null }; navShow('ما فيه طريق مرسوم قريب: اتبع الخط'); redraw(); return; }
-    // A*: time on the road, guessed at 130 km/h in a straight line
-    var gS = new Float64Array(n), from = new Int32Array(n), done = new Uint8Array(n), heap = [], vmax = 130 / 3.6;
-    for (var i = 0; i < n; i++) { gS[i] = 1e30; from[i] = -1; }
-    function h(i) { var dx = X[i] - X[z[0]], dy = Y[i] - Y[z[0]]; return Math.sqrt(dx * dx + dy * dy) * mpu / vmax; }
+    return G;
+  }
+  // from the road at one place to the road at another: a, b = {x, y, max: how far the road may be, brg: the way it heads}
+  function solve(G, a, b) {
+    var n = G.x.length, up = new Int32Array(n), i, k, e;
+    for (i = 0; i < n; i++) up[i] = i;
+    function root(j) { while (up[j] !== j) { up[j] = up[up[j]]; j = up[j]; } return j; }
+    for (i = 0; i < n; i++) { e = G.e[i]; for (k = 0; k < e.length; k += 3) { var r1 = root(i), r2 = root(e[k]); if (r1 !== r2) up[r1] = r2; } }
+    // the stretches of road around a place, and how near each connected part of the net comes to it
+    function around(o) {
+      var m = mpuY(o.y), lim = o.max / m, list = [], best = {};
+      for (var i = 0; i < n; i++) {
+        var ax = G.x[i], ay = G.y[i], e = G.e[i];
+        for (var k = 0; k < e.length; k += 3) {
+          var j = e[k], cx1 = G.x[j], cy1 = G.y[j];
+          if ((ax < o.x - lim && cx1 < o.x - lim) || (ax > o.x + lim && cx1 > o.x + lim) || (ay < o.y - lim && cy1 < o.y - lim) || (ay > o.y + lim && cy1 > o.y + lim)) continue;
+          var dx = cx1 - ax, dy = cy1 - ay, l2 = dx * dx + dy * dy, u = l2 ? ((o.x - ax) * dx + (o.y - ay) * dy) / l2 : 0;
+          u = u < 0 ? 0 : u > 1 ? 1 : u;
+          var px = ax + u * dx, py = ay + u * dy, d = Math.sqrt((o.x - px) * (o.x - px) + (o.y - py) * (o.y - py)) * m;
+          if (d > o.max) continue;
+          var r = root(i), away = o.brg >= 0 && l2 ? angle(o.brg, Math.atan2(dx, -dy) / RAD) : 0;
+          if (!(best[r] <= d)) best[r] = d;
+          list.push({ a: i, b: j, d: d, u: u, x: px, y: py, c: e[k + 1], r: r, id: e[k + 2], pen: d / 5 + (away > 100 ? 60 : away > 60 ? 12 : 0) });
+        }
+      }
+      return { list: list, best: best };
+    }
+    var A = around(a), B = around(b), part = null, sum = 1e30;
+    for (var r in A.best) if (B.best[r] !== undefined && A.best[r] + B.best[r] < sum) { sum = A.best[r] + B.best[r]; part = +r; }
+    if (part === null) return null;
+    var first = {}, last = {}, T = n, direct = null;
+    each(A.list, function (s) {
+      if (s.r !== part || s.d > A.best[part] + 60) return;
+      var c = s.pen + (1 - s.u) * s.c;
+      if (!first[s.b] || c < first[s.b].cost) { first[s.b] = s; s.cost = c; }
+      each(B.list, function (q) {               // both on the same stretch of road
+        if (q.a === s.a && q.b === s.b && q.u > s.u && (!direct || s.pen + q.pen < direct.p)) direct = { s: s, q: q, p: s.pen + q.pen, c: (q.u - s.u) * s.c };
+      });
+    });
+    each(B.list, function (s) {
+      if (s.r !== part || s.d > B.best[part] + 40) return;
+      var c = s.pen + s.u * s.c;
+      if (!last[s.a] || c < last[s.a].cost) { last[s.a] = s; s.cost = c; }
+    });
+    // A*: time on the road, guessed at 140 km/h in a straight line
+    var N = n + 1, gS = new Float64Array(N), from = new Int32Array(N), via = new Int32Array(N), done = new Uint8Array(N), heap = [], vmax = 140 / 3.6 / mpuY(Math.max(a.y, b.y));
+    for (i = 0; i < N; i++) { gS[i] = 1e30; from[i] = -1; }
+    function h(i) { if (i === T) return 0; var dx = G.x[i] - b.x, dy = G.y[i] - b.y; return Math.sqrt(dx * dx + dy * dy) / vmax * .97; }
     function push(i, f) { heap.push([f, i]); var k = heap.length - 1; while (k) { var pk = (k - 1) >> 1; if (heap[pk][0] <= heap[k][0]) break; var tmp = heap[pk]; heap[pk] = heap[k]; heap[k] = tmp; k = pk; } }
-    function pop() { var top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; var k = 0; for (;;) { var l = 2 * k + 1, r = l + 1, m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; var tmp = heap[m]; heap[m] = heap[k]; heap[k] = tmp; k = m; } } return top; }
-    gS[a[0]] = 0; push(a[0], h(a[0]));
-    var found = false, steps = 0;
-    while (heap.length && steps++ < 900000) {
-      var top = pop(), u = top[1];
+    function pop() {
+      var top = heap[0], lastE = heap.pop();
+      if (heap.length) {
+        heap[0] = lastE;
+        for (var k = 0; ;) {
+          var l = 2 * k + 1, r = l + 1, m = k;
+          if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+          if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+          if (m === k) break;
+          var tmp = heap[m]; heap[m] = heap[k]; heap[k] = tmp; k = m;
+        }
+      }
+      return top;
+    }
+    for (k in first) { gS[+k] = first[k].cost; from[+k] = -2; via[+k] = first[k].id; push(+k, gS[+k] + h(+k)); }
+    var end = -1, steps = 0;
+    while (heap.length && steps++ < 1500000) {
+      var u = pop()[1];
       if (done[u]) continue;
       done[u] = 1;
-      if (u === z[0]) { found = true; break; }
-      var e = adj[u];
-      for (var k = 0; k < e.length; k += 2) { var w = e[k], c = gS[u] + e[k + 1]; if (c < gS[w]) { gS[w] = c; from[w] = u; push(w, c + h(w)); } }
+      if (u === T) { end = T; break; }
+      e = G.e[u];
+      for (k = 0; k < e.length; k += 3) { var w = e[k], c = gS[u] + e[k + 1]; if (c < gS[w]) { gS[w] = c; from[w] = u; via[w] = e[k + 2]; push(w, c + h(w)); } }
+      if (last[u] && gS[u] + last[u].cost < gS[T]) { gS[T] = gS[u] + last[u].cost; from[T] = u; via[T] = last[u].id; push(T, gS[T]); }
     }
-    if (!found) { RT = { t: t, pts: null }; navShow('ما لقيت طريق متصل: اتبع الخط'); redraw(); return; }
-    var path = [];
-    for (var v = z[0]; v >= 0; v = from[v]) path.push(v);
-    path.reverse();
-    var pts = [], cum = [0], total = 0;
-    for (i = 0; i < path.length; i++) {
-      pts.push(X[path[i]], Y[path[i]]);
-      if (i) { var ddx = X[path[i]] - X[path[i - 1]], ddy = Y[path[i]] - Y[path[i - 1]]; total += Math.sqrt(ddx * ddx + ddy * ddy) * mpu; }
-      cum.push(total);
+    var gap = B.best[part], tail = null;
+    if (end < 0) {                            // one-way streets close the last bit: as near as the way comes
+      var bd = 1e30;
+      for (i = 0; i < n; i++) if (done[i]) { var ex = G.x[i] - b.x, ey = G.y[i] - b.y, ed = ex * ex + ey * ey; if (ed < bd) { bd = ed; end = i; } }
+      gap = Math.sqrt(bd) * mpuY(b.y);
+      if (end < 0 || gap > Math.max(b.max, 2500)) return null;
+    } else tail = last[from[T]];
+    var path = [], ids = [], pts = [], secs;
+    if (direct && (tail === null || direct.p + direct.c < gS[T])) {
+      pts.push(direct.s.x, direct.s.y, direct.q.x, direct.q.y); ids.push(direct.s.id); secs = direct.c; gap = direct.q.d;
+    } else {
+      for (i = end === T ? from[T] : end; i >= 0; i = from[i]) { path.push(i); ids.push(via[i]); }
+      path.reverse(); ids.reverse();
+      var s0 = first[path[0]];
+      pts.push(s0.x, s0.y);
+      each(path, function (i) { pts.push(G.x[i], G.y[i]); });
+      if (tail) { pts.push(tail.x, tail.y); ids.push(tail.id); }
+      secs = end === T ? gS[T] - s0.pen - tail.pen : gS[end] - s0.pen;
     }
-    // turns: at a junction where the way bends more than 35°
-    var turns = [];
-    for (i = 1; i < path.length - 1; i++) {
-      var deg = adj[path[i]].length / 2;
-      if (deg < 3) continue;
-      var b1 = Math.atan2(X[path[i]] - X[path[i - 1]], -(Y[path[i]] - Y[path[i - 1]])), b2 = Math.atan2(X[path[i + 1]] - X[path[i]], -(Y[path[i + 1]] - Y[path[i]]));
-      var tr = (b2 - b1) / RAD;
+    var R = { pts: pts, cum: [0], total: 0, time: Math.max(1, secs), turns: [], gap: gap };
+    for (i = 2; i < pts.length; i += 2) {
+      var ddx = pts[i] - pts[i - 2], ddy = pts[i + 1] - pts[i - 1];
+      R.total += Math.sqrt(ddx * ddx + ddy * ddy) * mpuY(pts[i + 1]); R.cum.push(R.total);
+    }
+    turns(G, R, path, ids);
+    return R;
+  }
+  // what to tell the driver: only where there is a choice, by how the way bends over the metres before and after it
+  function turns(G, R, path, ids) {
+    var ring = null, lastAt = -99;
+    function isRing(g) { var p = g.p, e = p.length - 2; return g.one === 1 && e > 6 && p[0] === p[e] && p[1] === p[e + 1]; }
+    function brg(d0, d1) { var p = spot(R, d0), q = spot(R, d1); return Math.atan2(q.x - p.x, -(q.y - p.y)) / RAD; }
+    for (var i = 0; i < path.length - 1; i++) {           // node i is point i + 1; it is reached by ids[i] and left by ids[i + 1]
+      var at = R.cum[i + 1], e = G.e[path[i]], prev = i ? path[i - 1] : -1, seen = {}, ways = 0, g0 = G.r[ids[i]], g1 = G.r[ids[i + 1]], k;
+      for (k = 0; k < e.length; k += 3) if (e[k] !== prev && !seen[e[k]]) { seen[e[k]] = 1; ways++; }
+      if (ring) {                                       // on a roundabout: count the ways out until ours
+        var out = false;
+        for (k = 0; k < e.length; k += 3) if (!isRing(G.r[e[k + 2]])) out = true;
+        if (out) ring.n++;
+        if (!isRing(g1)) { ring.t.say = 'عند الدوار خذ المخرج ' + (ORD[Math.max(1, ring.n) - 1] || 'الأخير'); ring.t.n = nameAfter(i + 1); ring = null; lastAt = at; }
+        continue;
+      }
+      if (isRing(g1) && !isRing(g0)) { ring = { n: 0, t: { at: at, k: 'o', say: 'ادخل الدوار', n: '' } }; R.turns.push(ring.t); continue; }
+      if (ways < 2) continue;
+      var tr = brg(Math.min(at + 1, R.total - 1), Math.min(R.total, at + 28)) - brg(Math.max(0, at - 28), Math.max(0, at - 1));
       while (tr > 180) tr -= 360;
       while (tr < -180) tr += 360;
-      if (Math.abs(tr) > 35) turns.push({ i: i, at: cum[i], dir: Math.abs(tr) > 150 ? 'ارجع' : tr > 0 ? 'يمين' : 'يسار' });
+      var b = Math.abs(tr), side = tr > 0 ? 'يمين' : 'يسار', fork = b > 11 && b <= 35 && (g0.c !== g1.c || g0.n !== g1.n) && g0.c < 6;
+      if (b <= 35 && !fork) continue;
+      if (at - lastAt < 26 && b < 150) continue;          // one corner drawn in two bits
+      lastAt = at;
+      R.turns.push({ at: at, k: b > 150 ? 'u' : tr > 0 ? 'r' : 'l', say: b > 150 ? 'ارجع للخلف' : (fork ? 'خلك ' : 'لف ') + side, n: nameAfter(i + 1) });
     }
-    RT = { t: t, pts: pts, cum: cum, total: total, time: gS[z[0]], turns: turns, prog: 0, endGap: z[1] };
-    said = {}; offCount = 0;
-    navUpdate(L.G.last);
-    redraw();
+    function nameAfter(j) { for (var d = R.cum[j]; j < ids.length && R.cum[j] - d < 90; j++) if (G.r[ids[j]].n) return G.r[ids[j]].n; return ''; }
   }
+  function spot(r, d) {                       // the point that far along a way
+    var c = r.cum, lo = 0, hi = c.length - 1;
+    d = Math.max(0, Math.min(r.total, d));
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (c[m] <= d) lo = m; else hi = m; }
+    var u = c[hi] > c[lo] ? (d - c[lo]) / (c[hi] - c[lo]) : 0, p = r.pts;
+    return { x: p[2 * lo] + (p[2 * hi] - p[2 * lo]) * u, y: p[2 * lo + 1] + (p[2 * hi + 1] - p[2 * lo + 1]) * u, i: lo };
+  }
+  function piece(r, d0, d1) {                 // a stretch of a way, as a way of its own
+    var a = spot(r, d0), b = spot(r, d1), o = { pts: [a.x, a.y], cum: [0], total: Math.max(0, d1 - d0), turns: [], coarse: r.coarse, time: r.total ? r.time * (d1 - d0) / r.total : 0 };
+    for (var i = a.i + 1; i <= b.i; i++) if (r.cum[i] > d0 && r.cum[i] < d1) { o.pts.push(r.pts[2 * i], r.pts[2 * i + 1]); o.cum.push(r.cum[i] - d0); }
+    o.pts.push(b.x, b.y); o.cum.push(o.total);
+    each(r.turns, function (t) { if (t.at > d0 && t.at < d1) o.turns.push({ at: t.at - d0, k: t.k, say: t.say, n: t.n }); });
+    return o;
+  }
+  function join(t, legs, was) {               // the stretches one after another: what is drawn and followed
+    var r = { t: t, legs: legs, pts: [], cum: [], total: 0, time: 0, turns: [], seg: was ? was.seg : 0, endGap: legs[legs.length - 1].gap || 0 };
+    each(legs, function (g) {
+      var off = r.total, k = r.pts.length, i;
+      if (k) { var dx = g.pts[0] - r.pts[k - 2], dy = g.pts[1] - r.pts[k - 1]; off += Math.sqrt(dx * dx + dy * dy) * mpuY(g.pts[1]); }
+      for (i = 0; i < g.cum.length; i++) { r.pts.push(g.pts[2 * i], g.pts[2 * i + 1]); r.cum.push(off + g.cum[i]); }
+      each(g.turns, function (n) { r.turns.push({ at: off + n.at, k: n.k, say: n.say, n: n.n }); });
+      g.from = off; r.total = g.to = off + g.total; r.time += g.time;
+    });
+    return r;
+  }
+  M.route = function (t) {
+    var f = L.G.last, me = ++routeNo;
+    if (!t) { RT = null; navShow(); redraw(); return; }
+    if (!f) { RT = null; navShow(); return; }
+    var a = { x: wx(f.lon), y: wy(f.lat), brg: f.spd > 8 && f.brg >= 0 ? f.brg : -1, max: 3000 }, b = { x: wx(t.lon), y: wy(t.lat), brg: -1, max: 8000 };
+    var dist = L.dist(f.lat, f.lon, t.lat, t.lon), lv = dist <= 35000 ? 10 : dist <= 220000 ? 8 : 6;
+    if (!(RT && RT.pts && RT.t.lat === t.lat && RT.t.lon === t.lon)) RT = { t: t, pts: null, busy: true };      // a way drawn again: the old line stays until then
+    said = {}; offCount = 0;
+    navShow('جاري رسم الطريق…');
+    (function go(lv, wide) {                  // the roads around both places; if they do not join there, a wider look, then the wider roads
+      var bx = boxOf([a.x, a.y, b.x, b.y], Math.max(dist * wide, 5000) / mpuAt(f.lat));
+      need(lv, bx, function (ts) {
+        if (me !== routeNo) return;
+        var r = ts && solve(graph(ts, bx, [a, b]), a, b);
+        if (!r && wide < .5) { go(lv, .9); return; }
+        if (!r && lv > 6) { go(lv - 2, .35); return; }
+        if (!r) { RT = { t: t, pts: null, line: true }; navUpdate(L.G.last); redraw(); return; }      // no road goes there: a line, and how far
+        if (lv === 10) { RT = join(t, [r]); navUpdate(L.G.last); redraw(); return; }
+        r.coarse = lv === 8 ? 190 : 520;
+        RT = join(t, [r]); RT.far = r; RT.dA = RT.fine = 0; RT.dB = r.total; RT.a = a; RT.busy = true;
+        navUpdate(L.G.last); redraw();
+        ahead(me, function () { door(me, b); });
+      });
+    })(lv, .35);
+  };
+  // the next stretch before the car, over every street
+  function ahead(me, then) {
+    var r = RT, d0 = r.dA, d1 = Math.min(r.dB, d0 + AHEAD);
+    if (r.dB - d1 < 6000) d1 = r.dB;
+    r.busy = true;
+    var q = piece(r.far, d0, d1), e = spot(r.far, d1), e0 = spot(r.far, Math.max(d0, d1 - 400)), s = spot(r.far, d0), s1 = spot(r.far, Math.min(d1, d0 + 400));
+    var a = d0 ? { x: s.x, y: s.y, brg: Math.atan2(s1.x - s.x, -(s1.y - s.y)) / RAD + 360, max: 700 } : r.a;
+    var b = { x: e.x, y: e.y, brg: Math.atan2(e.x - e0.x, -(e.y - e0.y)) / RAD + 360, max: 700 };
+    a.brg = a.brg < 0 ? -1 : a.brg % 360; b.brg %= 360;
+    var bx = boxOf(q.pts.concat([a.x, a.y]), 3000 / mpuY(s.y));
+    need(10, bx, function (ts) {
+      if (me !== routeNo || RT !== r) return;
+      var g = ts && solve(graph(ts, bx, d0 ? [] : [a]), a, b);
+      if (g && g.total > (d1 - d0) * 1.5 + 4000) g = null;                  // found only a long way round: the main road is right
+      settle(r, g, d0, d1);
+      if (then) then();
+    });
+  }
+  function settle(r, g, d0, d1) {             // the stretch d0…d1 of the far way, now known street by street (or not)
+    var legs = r.legs.slice(0, r.fine || 0), n = join(r.t, legs.concat([g || piece(r.far, d0, d1)], d1 < r.dB ? [piece(r.far, d1, r.dB)] : [], r.door ? [r.door] : []), r);
+    n.far = r.far; n.a = r.a; n.door = r.door; n.dA = d1; n.dB = r.dB; n.fine = legs.length + 1;
+    if (!n.door) n.endGap = r.far.gap;
+    RT = n; navUpdate(L.G.last); redraw();
+  }
+  // the last stretch, to the door
+  function door(me, b) {
+    var r = RT;
+    if (me !== routeNo || !r || !r.far || r.door) return;
+    var d0 = Math.max(r.dA, r.far.total - DOOR), s = spot(r.far, d0), s1 = spot(r.far, Math.min(r.far.total, d0 + 400)), q = piece(r.far, d0, r.far.total);
+    var a = { x: s.x, y: s.y, brg: (Math.atan2(s1.x - s.x, -(s1.y - s.y)) / RAD + 360) % 360, max: 700 }, bx = boxOf(q.pts.concat([b.x, b.y]), 3000 / mpuY(b.y));
+    need(10, bx, function (ts) {
+      if (me !== routeNo || RT !== r) return;
+      var g = ts && solve(graph(ts, bx, [b]), a, b);
+      if (!g || g.gap > r.far.gap + 50) return;
+      var n = join(r.t, r.legs.slice(0, r.fine).concat(d0 > r.dA ? [piece(r.far, r.dA, d0)] : [], [g]), r);
+      n.far = r.far; n.a = r.a; n.dA = r.dA; n.dB = d0; n.door = g; n.fine = r.fine;
+      RT = n; navUpdate(L.G.last); redraw();
+    });
+  }
+  M.way = function () { return RT && { t: RT.t, total: RT.total, time: RT.time, left: RT.left, secs: RT.secs, gap: RT.endGap, pts: RT.pts, turns: RT.turns, line: !!RT.line, dA: RT.dA, dB: RT.dB, legs: RT.legs && RT.legs.map(function (g) { return [Math.round(g.from), Math.round(g.to), g.coarse || 0]; }) }; };
   function drawRoute() {
     if (!RT || !RT.pts) return;
     var p = RT.pts, from = Math.max(0, (RT.seg || 0) * 2);
@@ -1039,9 +1331,15 @@
   }
   function navUpdate(f) {
     if (!RT || !f) return;
-    if (!RT.pts) { navShow(); return; }
+    if (!RT.pts) {
+      if (!RT.line) return;                   // still being drawn
+      var gone = L.dist(f.lat, f.lon, RT.t.lat, RT.t.lon);
+      if (gone < 60) { reached(); return; }
+      navShow('<b class="turn t-s"></b><span>كمّل على الخط إلى ' + L.esc(RT.t.n) + '</span><small>باقي ' + fmt(gone) + '، ما فيه طريق مرسوم يوصل له</small>', true);
+      return;
+    }
     var p = RT.pts, x = wx(f.lon), y = wy(f.lat), mpu = mpuAt(f.lat), best = RT.seg || 0, bd = 1e30, bu = 0;
-    for (var i = Math.max(0, best - 30); i < Math.min(p.length / 2 - 1, best + 120); i++) {
+    for (var i = Math.max(0, best - 30); i < Math.min(p.length / 2 - 1, best + 160); i++) {
       var ax = p[2 * i], ay = p[2 * i + 1], dx = p[2 * i + 2] - ax, dy = p[2 * i + 3] - ay, l2 = dx * dx + dy * dy, u = l2 ? ((x - ax) * dx + (y - ay) * dy) / l2 : 0;
       u = u < 0 ? 0 : u > 1 ? 1 : u;
       var d = (x - ax - u * dx) * (x - ax - u * dx) + (y - ay - u * dy) * (y - ay - u * dy);
@@ -1049,26 +1347,30 @@
     }
     var off = Math.sqrt(bd) * mpu;
     RT.seg = best;
-    var done = RT.cum[best] + (RT.cum[best + 1] - RT.cum[best]) * bu, left = RT.total - done;
-    if (off > 70) {
-      if (++offCount >= 3 && Date.now() - rerouteAt > 15000) { rerouteAt = Date.now(); offCount = 0; navShow('خرجت عن الطريق: جاري رسمه من جديد…'); M.route(RT.t); return; }
+    var done = RT.cum[best] + (RT.cum[best + 1] - RT.cum[best]) * bu, left = RT.total - done, leg = null;
+    each(RT.legs, function (g) { if (!leg && done <= g.to + 1) leg = g; });
+    if (off > Math.max(60, Math.min(120, (f.acc || 0) * 2), (leg && leg.coarse) || 0)) {
+      if (++offCount >= 3 && Date.now() - rerouteAt > 12000) { rerouteAt = Date.now(); offCount = 0; M.route(RT.t); return; }
     } else offCount = 0;
-    if (left < 40 && L.dist(f.lat, f.lon, RT.t.lat, RT.t.lon) < 120) {
-      speak('وصلت إلى ' + RT.t.n); L.toast('وصلت إلى ' + RT.t.n); L.setTarget(null); return;
-    }
+    if (RT.far && RT.fine && !RT.busy && RT.dA < RT.dB && RT.legs[RT.fine - 1].to - done < 9000) ahead(routeNo);
+    var near = L.dist(f.lat, f.lon, RT.t.lat, RT.t.lon);
+    if (near < 60 || (left < 40 && near < 120)) { reached(); return; }
+    if (left < 40) { RT = { t: RT.t, pts: null, line: true }; navUpdate(f); redraw(); return; }      // the road ends before the place: the line leads on
     var next = null;
     each(RT.turns, function (tn) { if (!next && tn.at > done + 5) next = tn; });
-    var eta = RT.total ? RT.time * left / RT.total : 0;
-    var html = '';
+    var eta = RT.total ? RT.time * left / RT.total : 0, html;
+    RT.left = left; RT.secs = eta;
+    var on2 = next && next.n ? ' على ' + next.n : '';
     if (next) {
-      var dn = next.at - done;
-      html = '<b class="turn t-' + (next.dir === 'يمين' ? 'r' : next.dir === 'يسار' ? 'l' : 'u') + '"></b><span>بعد ' + fmt(dn) + ' ' + (next.dir === 'ارجع' ? 'ارجع للخلف' : 'لف ' + next.dir) + '</span>';
-      var k1 = next.i + 'a', k2 = next.i + 'b';
-      if (dn < 450 && dn > 250 && !said[k1]) { said[k1] = 1; speak('بعد ' + Math.round(dn / 50) * 50 + ' متر ' + (next.dir === 'ارجع' ? 'ارجع للخلف' : 'لف ' + next.dir)); }
-      if (dn < 90 && !said[k2]) { said[k2] = 1; speak(next.dir === 'ارجع' ? 'ارجع للخلف' : 'لف ' + next.dir); }
+      var dn = next.at - done, id = Math.round(next.at), far = f.spd > 80 ? 900 : 450;
+      if (dn > 4000) html = '<b class="turn t-s"></b><span>كمّل ' + fmt(dn) + (M.road && M.road.n ? ' على ' + L.esc(M.road.n) : '') + '</span>';
+      else html = '<b class="turn t-' + next.k + '"></b><span>بعد ' + fmt(dn) + ' ' + next.say + L.esc(on2) + '</span>';
+      if (dn < far && dn > 200 && !said[id + 'a']) { said[id + 'a'] = 1; speak('بعد ' + (dn > 950 ? 'كيلو' : Math.round(dn / 50) * 50 + ' متر') + ' ' + next.say + on2); }
+      if (dn < 90 && !said[id + 'b']) { said[id + 'b'] = 1; speak(next.say + on2); }
     } else html = '<b class="turn t-s"></b><span>كمّل على الطريق</span>';
     navShow(html + '<small>' + L.esc(RT.t.n) + ': باقي ' + fmt(left) + ' · ' + L.mins(Math.max(1, Math.round(eta / 60))) + ' · الوصول ' + clock(Date.now() + eta * 1000) + '</small>', true);
   }
+  function reached() { var n = RT.t.n; speak('وصلت إلى ' + n); L.toast('وصلت إلى ' + n); L.setTarget(null); }
   function clock(t) { var d = new Date(t), h = d.getHours(), m = d.getMinutes(); if (L.S.h12) h = h % 12 || 12; return L.dg(h + ':' + (m < 10 ? '0' : '') + m); }
   function fmt(m) { return L.dg(m < 1000 ? Math.round(m / 10) * 10 + ' م' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' كم'); }
   function speak(t) { if (L.S.voice && L.N.has) L.N.call('tts', t); }

@@ -469,7 +469,7 @@
     }
     function step2() {
       w.innerHTML = '<div class="wl-card"><div class="wl-head"><span class="wl-logo">' + App.icon('palette') + '</span>' +
-        '<div><h1>اختر عالمك</h1><p>كل ثيم شكل مختلف بالكامل: الترتيب والخط والخلفية والحركة. ثيم الجمعة والمناسبات الوطنية تتفعّل تلقائياً في وقتها.</p></div></div>' +
+        '<div><h1>اختر عالمك</h1><p>كل ثيم شكل مختلف بالكامل: الترتيب والخط والخلفية والحركة.</p></div></div>' +
         '<div class="wl-body">' + TH.cards(TH.effectiveKey()) + '</div>' +
         '<div class="wl-foot"><span class="wl-dots"><i></i><i class="on"></i></span><span class="wl-copy">' + App.brand() + '<small>© ' + App.d('2026') + ' — جميع الحقوق محفوظة</small></span>' +
         '<button class="btn primary" id="wDone">ابدأ القيادة ' + App.icon('car') + '</button></div></div>';

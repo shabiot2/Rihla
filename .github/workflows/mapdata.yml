@@ -3,9 +3,6 @@
 # (build/osm_tiles.py ثم build/osm_land.py)
 name: Lite map data
 on:
-  push:
-    branches: [main]
-    paths: ['build/osm_tiles.py', 'build/osm_land.py', '.github/workflows/mapdata.yml']
   workflow_dispatch:
 permissions:
   contents: write

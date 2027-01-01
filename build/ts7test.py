@@ -18,7 +18,7 @@ from PIL import ImageStat
 import devicetest as D
 from devicetest import adb, check, shot
 
-D.APP = APP = 'com.othio.rihla.lite'
+APP = 'com.othio.rihla.lite'
 CAM = "L.N.call('cam','%s')"
 INK = ("(function(){var c=document.querySelector('%s canvas'),x=c.getContext('2d').getImageData(0,0,c.width,c.height).data,h={},i,k;"
        "for(i=0;i<x.length;i+=16004){k=x[i]+','+x[i+1]+','+x[i+2];h[k]=(h[k]||0)+1}return c.width+'x'+c.height+', '+Object.keys(h).length+' colours'})()")
@@ -108,6 +108,7 @@ def boot(p):
 
 
 def main():
+    D.APP = APP
     SDK = int(adb('shell', 'getprop', 'ro.build.version.sdk'))
     print('Android', adb('shell', 'getprop', 'ro.build.version.release'), 'API', SDK)
     adb('root')

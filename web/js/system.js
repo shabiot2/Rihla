@@ -296,7 +296,7 @@
       '<div class="sec"><div class="sec-title">الوجهات</div>' +
       row('الخريطة في الرئيسية', 'خريطة حية قدامك على طول', sw('sMapCard', s.mapCard !== false)) +
       row('الخرائط بدون نت', 'حمّل خريطة منطقتك وتشتغل لو انقطع النت', '<button class="btn" id="sMapDl">' + App.icon('dl') + 'تحميل</button>') +
-      row('تطبيق الملاحة', 'للمساجد والأماكن', seg('sNavApp', [['auto', 'تلقائي'], ['petal', 'بيتل ماب'], ['google', 'خرائط قوقل'], ['waze', 'ويز'], ['geo', 'أسأل كل مرة']], s.navApp || 'auto')) +
+      row('تطبيق الملاحة', 'للمساجد والأماكن', seg('sNavApp', [['auto', 'تلقائي'], ['rihla', 'خريطة رحلة'], ['petal', 'بيتل ماب'], ['google', 'خرائط قوقل'], ['waze', 'ويز'], ['geo', 'أسأل كل مرة']], s.navApp || 'auto')) +
       '</div><div class="sec"><div class="sec-title">الصوت</div>' +
       row('التنبيهات الصوتية', 'الصلاة والجمعة والقصص' + (App.voice.hasKey() ? '' : ' — يتطلب محرك نطق عربي في الشاشة'), sw('sVoice', s.voice)) +
       row('جرّب الصوت', '<span id="sVtMsg">تسمع جملة قصيرة وتعرف أي صوت اشتغل</span>', '<button class="btn" id="sVt">' + App.icon('speak') + 'جرّب</button>') +

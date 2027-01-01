@@ -50,9 +50,15 @@
     if (p && p !== 'auto') return p;
     var apps = App.Native.has ? App.system.apps() : [];
     var has = function (x) { return apps.some(function (a) { return a.p === x; }); };
-    return has('com.huawei.maps.app') ? 'petal' : has('com.google.android.apps.maps') ? 'google' : has('com.waze') ? 'waze' : 'geo';
+    return has('com.huawei.maps.app') ? 'petal' : has('com.google.android.apps.maps') ? 'google' : has('com.waze') ? 'waze' : own() ? 'rihla' : 'geo';
   };
+  // خريطة البر, with the whole Kingdom on the unit: it finds places by name and by kind, and leads to them, without internet
+  function own() { return App.omap && App.omap.ready && window.L && L.map && L.map.find ? L.map : null; }
+  var KINDS = { fuel: [80], mosque: [81], hospital: [82], food: [87], cafe: [88], pharmacy: [89], hotel: [90], grocery: [91], atm: [92], school: [93], repair: [94], market: [96], bakery: [97] };
+  var KIC = { 80: 'fuel', 81: 'mosque', 82: 'hospital', 87: 'food', 88: 'cafe', 89: 'hospital', 91: 'cart', 92: 'cash', 93: 'school', 94: 'wrench', 97: 'bread', 75: 'home' };
+  function fromMap(r) { return { lat: r.lat, lon: r.lon, name: r.n, sub: r.k, ic: KIC[r.c] || (r.c < 5 ? 'route' : 'pin'), d: r.d }; }
   N.openExternal = function (app, d) {
+    if (app === 'rihla') return;                         // رحلة's own map already has the destination (App.map.setDest)
     var ll = d.lat.toFixed(6) + ',' + d.lon.toFixed(6), label = encodeURIComponent(d.name || 'الوجهة');
     if (!App.Native.has) { window.open('https://www.google.com/maps/dir/?api=1&destination=' + ll); return; }
     var geo = 'geo:' + ll + '?q=' + ll + '(' + label + ')';
@@ -70,6 +76,7 @@
     addRecent(dest);
     if (App.map) App.map.setDest(dest);
     N.openExternal(N.pref(), dest);
+    if (N.pref() === 'rihla' && App.omap && !App.omap.use()) { App.settings.mapSrc = 'osm'; App.saveSettings(); App.map.placeCard(); }
   };
   N.stop = function () { };
 
@@ -131,6 +138,11 @@
       r.forEach(function (p) { p.d = distFromHere(p.lat, p.lon); });
       return r.sort(function (a, b) { return a.d - b.d; });
     };
+    if (own() && KINDS[k]) return new Promise(function (ok) {          // the same open data, already on the unit
+      own().near(KINDS[k], function (r) { ok(r.filter(function (p) { return p.d < 150000; }).map(fromMap)); }, 25);
+    }).then(function (r) { return r.length || App.offline ? r : online(); });
+    return online();
+    function online() {
     if (c && c.r.length && (App.offline || Date.now() - c.t < 6 * 3600000)) return Promise.resolve(sorted(c.r));
     if (App.offline) return Promise.reject(new Error('offline'));
     return overpass(cat, radius).then(function (r) { return r.length >= 2 ? r : overpass(cat, radius * 4); })
@@ -139,6 +151,7 @@
         App.store.set(key, { t: Date.now(), r: r });
         return r;
       });
+    }
   };
   function offMsg() {
     return App.offline ? 'بدون نت — ما عندي نتائج محفوظة لهذا المكان' : 'تعذّر البحث — تحقق من الاتصال بالإنترنت';
@@ -161,7 +174,7 @@
   function showResults(body, list, ic) {
     if (!list.length) { body.innerHTML = '<div class="empty">لا توجد نتائج</div>'; return; }
     list.sort(function (a, b) { return distFromHere(a.lat, a.lon) - distFromHere(b.lat, b.lon); });
-    body.innerHTML = list.slice(0, 30).map(function (p) { return placeRow(p, ic); }).join('');
+    body.innerHTML = list.slice(0, 30).map(function (p) { return placeRow(p, p.ic || ic); }).join('');
     bindRows(body);
   }
   N.fill = showResults;
@@ -175,7 +188,7 @@
       }).catch(function () { body.innerHTML = '<div class="empty">' + offMsg() + '</div>'; });
     });
   };
-  function appName(k) { return k === 'petal' ? 'بيتل ماب' : k === 'waze' ? 'ويز' : k === 'google' ? 'خرائط قوقل' : 'تطبيق الخرائط'; }
+  function appName(k) { return k === 'rihla' ? 'خريطة رحلة' : k === 'petal' ? 'بيتل ماب' : k === 'waze' ? 'ويز' : k === 'google' ? 'خرائط قوقل' : 'تطبيق الخرائط'; }
   function showPlace(p) {
     App.panels.push(p.name || 'موقع', function (body) {
       var d = distFromHere(p.lat, p.lon), pref = N.pref();
@@ -183,7 +196,8 @@
         '<div class="big-status on">' + App.icon('flag') + '<div class="txt"><b>' + App.esc(p.name || 'موقع') +
         '</b><small>' + App.esc(p.sub || App.ll(p.lat, p.lon)) + ' • ' + App.fmtDist(d) + '</small></div></div>' +
         '<div class="btn-row">' +
-        '<button class="btn primary" id="pStart">' + App.icon('route') + 'انطلق في ' + appName(pref) + '</button>' +
+        '<button class="btn primary" id="pStart">' + App.icon('route') + (pref === 'rihla' ? 'ودّني' : 'انطلق في ' + appName(pref)) + '</button>' +
+        (pref !== 'rihla' && own() ? '<button class="btn" id="pOwn">' + App.icon('map') + 'خريطة رحلة</button>' : '') +
         (pref !== 'petal' ? '<button class="btn" id="pPetal">' + App.icon('route') + 'بيتل ماب</button>' : '') +
         (pref !== 'google' ? '<button class="btn" id="pGoogle">' + App.icon('map') + 'خرائط قوقل</button>' : '') +
         (pref !== 'waze' ? '<button class="btn" id="pWaze">' + App.icon('car') + 'ويز</button>' : '') +
@@ -192,6 +206,7 @@
         '<button class="btn" id="pHome">' + App.icon('home') + 'حفظ كمنزل</button>' +
         '<button class="btn" id="pWork">' + App.icon('work') + 'حفظ كعمل</button></div>';
       App.$('pStart').onclick = function () { N.start(p); };
+      if (App.$('pOwn')) App.$('pOwn').onclick = function () { App.panels.close(); addRecent(p); App.map.setDest(p); };
       if (App.$('pPetal')) App.$('pPetal').onclick = function () { N.openExternal('petal', p); };
       if (App.$('pGoogle')) App.$('pGoogle').onclick = function () { N.openExternal('google', p); };
       if (App.$('pWaze')) App.$('pWaze').onclick = function () { N.openExternal('waze', p); };
@@ -220,12 +235,16 @@
       '<div id="sHome"><div class="sec"><div class="grid2">' + saved + '</div></div>' +
       (s.recents && s.recents.length ? '<div class="sec"><div class="sec-title">الوجهات الأخيرة</div><div id="sRecent">' +
         s.recents.map(function (p) { return placeRow(p, 'flag'); }).join('') + '</div></div>' : '') + '</div>';
-    var res = App.$('sResults'), home = App.$('sHome');
+    var res = App.$('sResults'), home = App.$('sHome'), asked = 0;
     function busy() { home.classList.add('hidden'); res.innerHTML = '<div class="spinner"></div>'; }
     function showLocal(list, final) {
-      res.innerHTML = '<div class="sec-title"><span>المدن والأحياء' + (final ? '' : ' — جارٍ البحث أونلاين…') + '</span></div>' +
-        list.map(function (p) { return placeRow(p, p.kind === 'dis' ? 'home' : 'flag'); }).join('');
+      res.innerHTML = (final ? '' : '<div class="sec-title"><span>جارٍ البحث أونلاين كمان…</span></div>') +
+        list.map(function (p) { return placeRow(p, p.ic || (p.kind === 'dis' ? 'home' : 'flag')); }).join('');
       bindRows(res);
+    }
+    // the same place from two sources: once
+    function more(list, add) {
+      return list.concat(add.filter(function (p) { return !list.some(function (q) { return App.geo.dist(p.lat, p.lon, q.lat, q.lon) < (p.name === q.name ? 1500 : 40); }); }));
     }
     App.$('sForm').onsubmit = function (e) {
       e.preventDefault();
@@ -234,18 +253,20 @@
       App.$('sInput').blur();
       var m = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,،\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
       if (m) { showPlace({ lat: +m[1], lon: +m[2], name: 'إحداثيات', sub: q }); return; }
-      var local = App.base && App.base.ready ? App.base.search(q, here()) : [];
-      if (App.offline) {
-        home.classList.add('hidden');
-        if (local.length) showLocal(local, true); else res.innerHTML = '<div class="empty">بدون نت — ما لقيت مدينة أو حي بهذا الاسم</div>';
-        return;
-      }
+      var local = App.base && App.base.ready ? App.base.search(q, here()) : [], me = ++asked;
       busy();
-      if (local.length) showLocal(local, false);
-      nominatim(q).then(function (r) { return r.length ? r : photon(q); })
-        .catch(function () { return photon(q); })
-        .then(function (r) { showResults(res, r.concat(local), 'pin'); })
-        .catch(function () { if (local.length) showLocal(local, true); else res.innerHTML = '<div class="empty">' + offMsg() + '</div>'; });
+      if (own()) own().find(q, function (r) { if (me === asked) { local = more(r.slice(0, 24).map(fromMap), local); go(); } }); else go();
+      function go() {
+        if (App.offline) {
+          if (local.length) showLocal(local, true); else res.innerHTML = '<div class="empty">ما لقيت مكان بهذا الاسم في خريطة المملكة. جرّب جزء من الاسم</div>';
+          return;
+        }
+        if (local.length) showLocal(local, false);
+        nominatim(q).then(function (r) { return r.length ? r : photon(q); })
+          .catch(function () { return photon(q); })
+          .then(function (r) { if (me === asked) { if (own() || !r.length) showLocal(more(local, r), true); else showResults(res, r.concat(local), 'pin'); if (!local.length && !r.length) res.innerHTML = '<div class="empty">لا توجد نتائج</div>'; } })
+          .catch(function () { if (me !== asked) return; if (local.length) showLocal(local, true); else res.innerHTML = '<div class="empty">' + offMsg() + '</div>'; });
+      }
     };
     body.querySelectorAll('[data-cat]').forEach(function (b) {
       b.onclick = function () {

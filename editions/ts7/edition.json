@@ -1,0 +1,9 @@
+{
+  "what": "شاشة TS7 (عريضة ١٠٢٤×٦٠٠، أندرويد ٨٫١) في تبوك: أربعة أوضاع قيادة (رياضي، بر، مدينة، اقتصادي)، ويوتيوب والتلفزيون داخل البرنامج، وبدون CarPlay",
+  "version": [54, "5.4.0"],
+  "family": "turbine",
+  "skin": "sport",
+  "lite": ["js/yt.js", "js/tv.js"],
+  "css": ["css/turbine.css", "css/media.css"],
+  "js": ["js/turbine.js", "js/modes.js", "js/media.js"]
+}

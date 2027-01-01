@@ -1,0 +1,146 @@
+/* turbine.css — the four driving modes: one dashboard, four characters. Black metal under all of them; each mode brings
+   its own light for the two sides. The cockpit's page styles are repeated for this family by the build (build/edition.py),
+   so only what is different stands here. */
+body[data-fam="turbine"] {
+  --f-ui: "Readex Pro", "Tajawal", sans-serif; --f-disp: "Readex Pro", "Tajawal", sans-serif;
+  --f-clock: "Changa", "Readex Pro", sans-serif; --f-latin: "Readex Pro", sans-serif;
+  --line: rgba(226, 236, 244, .08); --line2: rgba(226, 236, 244, .17); --scrim: rgba(2, 3, 4, .74);
+  --text: #f6f8fa; --muted: #a3adb6; --dim: #65707a; --danger: #ff4038; --warn: #ffb547;
+  --w-border: 0; --w-r: 1.1rem; --w-shadow: none; --w-pad: .7rem 1rem;
+  --clock-size: 5.3rem; --clock-w: 600; --clock-c: #ffffff;
+  --top-h: 3.5rem; --dock-h: 5.7rem; --gap: .8rem;
+  --ck-track: rgba(0, 0, 0, 0); --ck-metal-a: #c9d1d8; --ck-metal-b: #2a3036; --ck-metal-c: #78828b;
+  --ck-tick: #c3ccd4; --ck-tick2: #55606a; --ck-tip: #ffffff; --ck-over-b: #ff4038; --ck-over-c: #b31b16;
+}
+/* رياضي: fire and ice */
+body[data-fam="turbine"] {
+  --tb-bg: #07080a; --tb-bg0: rgba(7, 8, 10, 0); --tb-l: 255, 92, 20; --tb-r: 62, 160, 255; --tb-rt: #7fd0ff;
+  --bg2: #07080a; --card: #121519; --card-a: #171b20; --card-b: #101317; --card-c: #0b0d10; --sheet: #0a0c0f; --glass: #14181c; --w-bg: #12161a;
+  --accent: #ff7a24; --accent-rgb: 255, 122, 36; --accent-d: #d9560b; --accent-l: #ffb27a; --on-accent: #1d0a00; --gold: #9fe0ff;
+  --pri-a: #ff9443; --pri-b: #ef5f0c; --act-a: #2b1a10; --act-b: #1f130c; --tab-on: #33200f; --navc-a: #7a3408; --navc-b: #4f2105;
+  --btn-a: #1c2126; --btn-b: #171b20; --dock-a: #0a0c0e; --dock-b: #0a0c0e; --field: #101317; --chip: #1c2126; --seg: #121519; --off: #2c333a; --press: #20262c;
+  --ck-dial-a: #171b20; --ck-dial-b: #0b0d10; --ck-dial-c: #040506; --ck-shade: #07080a; --ck-gold2: #2f5a70; --ck-lit-b: #ff8a37; --ck-lit-c: #c9480a;
+}
+/* بر: sand at dusk */
+body[data-skin="desert"] {
+  --tb-bg: #0b0804; --tb-bg0: rgba(11, 8, 4, 0); --tb-l: 232, 146, 46; --tb-r: 214, 168, 92; --tb-rt: #f0cf8c;
+  --bg2: #0b0804; --card: #1a140c; --card-a: #20190f; --card-b: #17110a; --card-c: #110c07; --sheet: #0f0b06; --glass: #1b150d; --w-bg: #1a140c;
+  --muted: #b7a88f; --dim: #7c6f5a; --line: rgba(255, 228, 180, .09); --line2: rgba(255, 228, 180, .18);
+  --accent: #f0a63a; --accent-rgb: 240, 166, 58; --accent-d: #c97f16; --accent-l: #ffd08a; --on-accent: #1f1200; --gold: #ffd58f;
+  --pri-a: #f7b552; --pri-b: #d98a1c; --act-a: #2f2210; --act-b: #22180b; --tab-on: #38290f; --navc-a: #6d4a12; --navc-b: #47300b;
+  --btn-a: #261d11; --btn-b: #1f180e; --dock-a: #0e0a05; --dock-b: #0e0a05; --field: #17110a; --chip: #271e12; --seg: #1a140c; --off: #3a2f1f; --press: #2c2214;
+  --ck-dial-a: #221a0f; --ck-dial-b: #120d07; --ck-dial-c: #080503; --ck-shade: #0b0804; --ck-gold2: #6b5126; --ck-lit-b: #f0a63a; --ck-lit-c: #b86c12;
+  --ck-metal-a: #e2cfa6; --ck-metal-b: #3c2f1b; --ck-metal-c: #9a8256; --ck-tick: #dccaa4; --ck-tick2: #6d5d40;
+}
+/* مدينة: the lights of a city at night */
+body[data-skin="city"] {
+  --tb-bg: #060914; --tb-bg0: rgba(6, 9, 20, 0); --tb-l: 66, 130, 255; --tb-r: 150, 110, 255; --tb-rt: #c3b0ff;
+  --bg2: #060914; --card: #10162a; --card-a: #141b32; --card-b: #0e1324; --card-c: #0a0e1c; --sheet: #090d1a; --glass: #121931; --w-bg: #10162a;
+  --muted: #9ba8c6; --dim: #5f6c8c; --line: rgba(190, 210, 255, .09); --line2: rgba(190, 210, 255, .18);
+  --accent: #4fa6ff; --accent-rgb: 79, 166, 255; --accent-d: #1f7ae0; --accent-l: #a5d2ff; --on-accent: #00142e; --gold: #c9b8ff;
+  --pri-a: #62b2ff; --pri-b: #2b83ea; --act-a: #122647; --act-b: #0d1c36; --tab-on: #17305a; --navc-a: #164a8a; --navc-b: #0f3260;
+  --btn-a: #1a2340; --btn-b: #151d36; --dock-a: #080c18; --dock-b: #080c18; --field: #0e1324; --chip: #1b2442; --seg: #10162a; --off: #2b3656; --press: #1f2a4c;
+  --ck-dial-a: #161f3a; --ck-dial-b: #0a0f1f; --ck-dial-c: #04060d; --ck-shade: #060914; --ck-gold2: #4b4380; --ck-lit-b: #4fa6ff; --ck-lit-c: #1f6fd0;
+  --ck-metal-a: #cfd9ee; --ck-metal-b: #28324d; --ck-metal-c: #7483a6; --ck-tick: #c4d0ea; --ck-tick2: #4f5d80;
+}
+/* اقتصادي: leaves */
+body[data-skin="eco"] {
+  --tb-bg: #050b08; --tb-bg0: rgba(5, 11, 8, 0); --tb-l: 52, 200, 104; --tb-r: 60, 190, 170; --tb-rt: #9cf0d4;
+  --bg2: #050b08; --card: #0f1a14; --card-a: #132119; --card-b: #0d1711; --card-c: #09110d; --sheet: #08100c; --glass: #111d16; --w-bg: #0f1a14;
+  --muted: #9bb3a5; --dim: #5f7669; --line: rgba(190, 255, 220, .08); --line2: rgba(190, 255, 220, .17);
+  --accent: #4fdc84; --accent-rgb: 79, 220, 132; --accent-d: #1fa95a; --accent-l: #a8f5c4; --on-accent: #00210e; --gold: #a9f2dc;
+  --pri-a: #62e594; --pri-b: #2cb866; --act-a: #10301f; --act-b: #0c2317; --tab-on: #143c27; --navc-a: #14603a; --navc-b: #0d4227;
+  --btn-a: #18271f; --btn-b: #14211a; --dock-a: #070e0a; --dock-b: #070e0a; --field: #0d1711; --chip: #192a21; --seg: #0f1a14; --off: #2a3c32; --press: #1d3027;
+  --ck-dial-a: #14231b; --ck-dial-b: #09120d; --ck-dial-c: #030705; --ck-shade: #050b08; --ck-gold2: #2c6455; --ck-lit-b: #4fdc84; --ck-lit-c: #1f9c55;
+  --ck-metal-a: #cfe3d7; --ck-metal-b: #28392f; --ck-metal-c: #748c7e; --ck-tick: #c3d6ca; --ck-tick2: #4d6357;
+}
+body[data-fam="turbine"] #app { background: var(--tb-bg); }
+body[data-fam="turbine"] .ck-veil { background:
+  linear-gradient(90deg, var(--tb-bg) 0%, var(--tb-bg0) 27%, var(--tb-bg0) 73%, var(--tb-bg) 100%),
+  linear-gradient(180deg, var(--tb-bg) 0%, var(--tb-bg0) 24%, var(--tb-bg0) 80%, var(--tb-bg) 100%); }
+
+/* the dials: the blades take the place of the arcs; the plate, its rim and the figures stay */
+body[data-fam="turbine"] .ck-half, body[data-fam="turbine"] #ckTip, body[data-fam="turbine"] #ckTop { display: none; }
+body[data-fam="turbine"] .ck-f path, body[data-fam="turbine"] #ckPrF circle:nth-of-type(n+3) { display: none; }
+.tb-ring { display: none; }
+body[data-fam="turbine"] .ck canvas.tb-ring { display: block; }
+body[data-fam="turbine"] .ck text { font-weight: 600; }
+body[data-fam="turbine"] .ck text.ck-p { font-weight: 500; } body[data-fam="turbine"] .ck text.ck-p.nx { font-weight: 700; }
+body[data-fam="turbine"] .ck-read b { transform: skewX(-7deg); font-weight: 700; color: #ffffff; text-shadow: 0 0 1.5rem rgba(var(--tb-l), .5); }
+body[data-fam="turbine"] .clock { transform: skewX(-7deg); text-shadow: 0 0 1.5rem rgba(var(--tb-r), .45); }
+body[data-fam="turbine"].over .ck-read b { color: #ff5a4f; text-shadow: 0 0 1.8rem rgba(255, 40, 40, .8); }
+
+/* the light they throw on the map and the metal */
+.tb-glow { position: absolute; z-index: 1; display: block; pointer-events: none; top: -7rem; left: -6.2rem; width: 41rem; height: 41rem; opacity: 0; transition: opacity .9s linear;
+  background: radial-gradient(circle, rgba(var(--tb-l), .6) 0%, rgba(var(--tb-l), .33) 42%, rgba(var(--tb-l), .1) 58%, rgba(var(--tb-l), 0) 70%); }
+.tb-glow.ice { left: auto; right: -6.2rem; opacity: .5; background: radial-gradient(circle, rgba(var(--tb-r), .5) 0%, rgba(var(--tb-r), .27) 42%, rgba(var(--tb-r), .08) 58%, rgba(var(--tb-r), 0) 70%); }
+body.tb-run .tb-glow { transition: none; } body.tb-run .tb-glow.ice { opacity: 1; transition: opacity .9s linear; }
+body:not([data-fam="turbine"]) .tb-glow { display: none; }
+
+/* plates cut at a slant, like a racing number */
+body[data-fam="turbine"] #home > .ck-trip, body[data-fam="turbine"] #home > .w-media, body[data-fam="turbine"] #home > .w-smart { background: none; border: 0; box-shadow: none; overflow: visible; }
+body[data-fam="turbine"] #home > .ck-trip::before, body[data-fam="turbine"] #home > .w-media::before, body[data-fam="turbine"] #home > .w-smart::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: .35rem; right: .35rem; border-radius: .7rem; transform: skewX(-9deg);
+  background: linear-gradient(180deg, var(--card-a), var(--card-c)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09); }
+body[data-fam="turbine"] #home > .ck-trip::before { border-left: .28rem solid var(--accent); }
+body[data-fam="turbine"] #home > .w-smart::before { border-right: .28rem solid var(--tb-rt); }
+body[data-fam="turbine"] .w-media .round { background: var(--chip); }
+body[data-fam="turbine"] .w-media .round.big { background: linear-gradient(180deg, var(--pri-a), var(--pri-b)); color: var(--on-accent); box-shadow: 0 0 1.4rem rgba(var(--accent-rgb), .45); }
+body[data-fam="turbine"] .w-smart .sm-act button:first-child { background: var(--tb-rt); color: var(--tb-bg); }
+body[data-fam="turbine"] .w-smart .sm-k { color: var(--gold); }
+body[data-fam="turbine"] .ck-find { background: var(--card-a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+
+/* the dock: a dark strip with a line of light under the open page */
+body[data-fam="turbine"] #dock { border-top: 1px solid rgba(255, 255, 255, .07); background: linear-gradient(180deg, var(--card-b), var(--tb-bg)); }
+body[data-fam="turbine"] .dk.active .ic { background: none; color: var(--accent); }
+body[data-fam="turbine"] .dk.active { color: #ffffff; }
+body[data-fam="turbine"] .dk.active::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -.3rem; height: .26rem; border-radius: 99px; background: var(--accent); box-shadow: 0 0 .9rem rgba(var(--accent-rgb), .9); }
+
+/* ---------- the four modes ---------- */
+#mdBar, #mdFlag, #mdCard, #mdHead, #mdAlt { display: none; }
+body[data-fam="turbine"] #mdBar { display: flex; position: absolute; top: .3rem; left: 50%; width: 29rem; height: 2.95rem; margin-left: -14.5rem; padding: .22rem; border-radius: .8rem; transform: skewX(-9deg);
+  background: linear-gradient(180deg, var(--card-a), var(--card-c)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09); }
+#mdBar button { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; height: 100%; border-radius: .6rem; color: var(--muted); font-size: 1.06rem; font-weight: 600; white-space: nowrap; }
+#mdBar button .ic { width: 1.5rem; height: 1.5rem; margin-left: .38rem; transform: skewX(9deg); } #mdBar button span { transform: skewX(9deg); }
+#mdBar button.on { background: linear-gradient(180deg, var(--pri-a), var(--pri-b)); color: var(--on-accent); box-shadow: 0 0 1.1rem rgba(var(--accent-rgb), .45); }
+#mdBar button:active { opacity: .7; }
+/* its name, as it comes on */
+#mdFlag.on { display: flex; align-items: center; position: absolute; z-index: 4; left: 50%; top: 9.5rem; padding: .6rem 2.2rem .7rem; border-radius: 1rem; pointer-events: none; transform: translateX(-50%) skewX(-9deg);
+  color: var(--on-accent); background: linear-gradient(180deg, var(--pri-a), var(--pri-b)); box-shadow: 0 0 3rem rgba(var(--accent-rgb), .6); animation: mdFlag 2s ease-out both; }
+#mdFlag .ic { width: 2.9rem; height: 2.9rem; margin-left: .8rem; transform: skewX(9deg); stroke-width: 2; } #mdFlag b { font-family: "Changa", sans-serif; font-size: 3rem; font-weight: 700; line-height: 1.1; transform: skewX(9deg); }
+@keyframes mdFlag { 0% { opacity: 0; transform: translateX(-50%) translateY(1.4rem) skewX(-9deg); } 14%, 76% { opacity: 1; transform: translateX(-50%) skewX(-9deg); } 100% { opacity: 0; transform: translateX(-50%) skewX(-9deg); } }
+
+body[data-fam="turbine"] #home > #ckTrip { display: none; }
+body[data-fam="turbine"] #home > #mdCard { display: flex; gap: 0; padding: 0 1rem 0 1.1rem; cursor: pointer; }
+#mdCard .md-t { flex: 1; min-width: 0; } #mdCard .md-t b { font-size: 1.9rem; line-height: 1.15; white-space: nowrap; unicode-bidi: plaintext; } #mdCard .md-t small { overflow: hidden; text-overflow: ellipsis; }
+body[data-skin="desert"] #mdCard:not(.has) .md-t b { font-size: 1.4rem; }
+#mdCard.hot .md-t b { color: var(--accent); }
+.md-g, .md-a, .md-r { position: relative; flex: none; width: 4rem; height: 4rem; margin-left: .7rem; border-radius: 50%; }
+.md-g { background: radial-gradient(circle, transparent 32%, rgba(255, 255, 255, .13) 33%, rgba(255, 255, 255, .13) 35%, transparent 36%, transparent 66%, rgba(255, 255, 255, .2) 67%, rgba(255, 255, 255, .2) 70%, transparent 71%), linear-gradient(rgba(255, 255, 255, .13), rgba(255, 255, 255, .13)) center / 1px 100% no-repeat, linear-gradient(rgba(255, 255, 255, .13), rgba(255, 255, 255, .13)) center / 100% 1px no-repeat, #0a0c0e; }
+.md-g i { position: absolute; left: 50%; top: 50%; width: 1.1rem; height: 1.1rem; margin: -.55rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 .9rem rgba(var(--accent-rgb), .9); transition: transform .9s linear; }
+#mdCard .md-a { display: flex; align-items: center; justify-content: center; background: rgba(var(--accent-rgb), .14); } .md-a > .ic { width: 2.5rem; height: 2.5rem; } .md-a > svg:last-child { display: none; width: 3rem; height: 3rem; fill: var(--accent); transition: transform .9s linear; }
+#mdCard.has .md-a > .ic { display: none; } #mdCard.has .md-a > svg:last-child { display: block; }
+.md-r svg:first-child { width: 100%; height: 100%; transform: rotate(-90deg); } .md-r circle { fill: none; stroke: rgba(255, 255, 255, .12); stroke-width: 3.4; } .md-r #mdR { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray .8s linear; }
+#mdCard .md-r .ic { position: absolute; left: 1rem; top: 1rem; width: 2rem; height: 2rem; } #mdCard.mid #mdR { stroke: #f2c443; } #mdCard.mid .ic { color: #f2c443; } #mdCard.low #mdR { stroke: #ff6a3d; } #mdCard.low .ic { color: #ff6a3d; }
+body[data-skin="city"] #home > #mdCard { padding: 0 .7rem 0 .9rem; }
+.md-n { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; border-radius: .7rem; } .md-n:active { background: var(--press); }
+.md-n .ic { width: 2rem; height: 2rem; margin-left: .45rem; } #mdCard .md-n span { min-width: 0; } #mdCard .md-n b { font-size: 1.28rem; line-height: 1.25; white-space: nowrap; } #mdCard .md-n small { font-size: .98rem; }
+
+/* بر: the compass in the prayers' place */
+body[data-skin="desert"] #ckPrF text, body[data-skin="desert"] #dateHijri, body[data-skin="desert"] .ck-at:not(#mdAlt) { display: none; }
+body[data-skin="desert"] #mdAlt { display: block; bottom: 4.6rem; } body[data-skin="desert"] #mdAlt b { font-size: 1.6rem; color: #fff; }
+body[data-skin="desert"] #mdHead { display: block; margin-top: .1rem; font-size: 1.24rem; font-weight: 600; color: var(--gold); white-space: nowrap; }
+body[data-skin="desert"] #home > .w-clock { padding-bottom: 2.9rem; --clock-size: 4.5rem; } body[data-skin="desert"] .cl-next { margin-top: .3rem; font-size: 1.16rem; } body[data-skin="desert"] .cl-next .num { font-size: 1.32rem; }
+body[data-skin="desert"] #ckPr::after { content: ""; position: absolute; z-index: 2; left: 50%; top: -.1rem; margin-left: -.75rem; border: .75rem solid transparent; border-bottom: 0; border-top: 1.15rem solid #fff; }
+
+/* their cards in Settings */
+.sk-prev.p-sport i, .sk-prev.p-desert i, .sk-prev.p-city i, .sk-prev.p-eco i { display: none; }
+.sk-prev.p-sport { background: #07080a url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke-width='15' stroke-dasharray='3.4 2.2'%3E%3Ccircle cx='52' cy='50' r='34' stroke='%23272d33'/%3E%3Cpath d='M28 74A34 34 0 1 1 84 38' stroke='%23ff6a1a'/%3E%3Ccircle cx='188' cy='50' r='34' stroke='%23272d33'/%3E%3Cpath d='M164 74A34 34 0 0 1 188 16' stroke='%237fd0ff'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat; }
+.sk-prev.p-desert { background: #0b0804 url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke-width='14' stroke-dasharray='6 3'%3E%3Ccircle cx='52' cy='50' r='34' stroke='%23382c19'/%3E%3Cpath d='M28 74A34 34 0 0 1 66 19' stroke='%23f0a63a'/%3E%3C/g%3E%3Ccircle cx='188' cy='50' r='36' fill='none' stroke='%23f0cf8c' stroke-width='5' stroke-dasharray='1.6 4.680'/%3E%3Cpath d='M188 22l8 30h-16z' fill='%23ff5a38'/%3E%3Cpath d='M188 78l8-26h-16z' fill='%23ffe9bf'/%3E%3C/svg%3E") center / cover no-repeat; }
+.sk-prev.p-city { background: #060914 url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke-width='13' stroke-dasharray='1.700 1.900'%3E%3Ccircle cx='52' cy='50' r='34' stroke='%23232d4a'/%3E%3Cpath d='M28 74A34 34 0 0 1 72 23' stroke='%234fa6ff'/%3E%3Ccircle cx='188' cy='50' r='34' stroke='%23232d4a'/%3E%3Cpath d='M164 74A34 34 0 0 1 188 16' stroke='%23a98cff'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat; }
+.sk-prev.p-eco { background: #050b08 url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke-width='15' stroke-linecap='round' stroke-dasharray='.1 7.600'%3E%3Ccircle cx='52' cy='50' r='34' stroke='%23213228' stroke-width='6.500'/%3E%3Cpath d='M28 74A34 34 0 0 1 76 26' stroke='%234fdc84' stroke-width='7'/%3E%3Ccircle cx='188' cy='50' r='34' stroke='%23213228' stroke-width='6.500'/%3E%3Cpath d='M164 74A34 34 0 0 1 188 16' stroke='%239cf0d4' stroke-width='7'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat; }
+
+@media (max-aspect-ratio: 1/1) {
+  .tb-glow { width: 70vw; height: 70vw; top: -12vw; left: -12vw; } .tb-glow.ice { left: auto; right: -12vw; }
+  body[data-fam="turbine"] #mdBar { width: 17rem; margin-left: -8.5rem; } #mdBar button span { display: none; } #mdBar button .ic { margin: 0; } #mdFlag.on { top: 58vw; }
+}

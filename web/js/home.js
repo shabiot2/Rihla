@@ -619,6 +619,7 @@
     'rihla:car': { l: 'سيارتي', ic: 'car', go: function () { App.panels.open('car'); } },
     'rihla:apps': { l: 'الكل', ic: 'apps', go: function () { App.panels.open('apps'); } }
   };
+  H.builtin = BUILTIN;              // an edition may add its own pages, or take one away
   function installed() { return App.Native.has ? App.system.apps() : []; }
   function defaults() {
     var apps = installed(), has = function (p) { return apps.some(function (a) { return a.p === p; }); };

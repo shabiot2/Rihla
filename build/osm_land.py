@@ -13,6 +13,7 @@ put: every tile learns its own coast: "w": 1, and areas 59 (our land) and 60 (th
 import json
 import math
 import os
+import re
 import sys
 
 WORLD = 256 * (1 << 17)
@@ -97,6 +98,19 @@ def put(d, tiles, base):
     def load(f):
         return json.load(open(os.path.join(d, f), encoding='utf-8'))
 
+    def clean(n):                              # «King Fahd Hospital (952 patient)»: the note goes, the name stays
+        m = re.sub(r'\s*\([^()]*\d[^()]*\)', '', n).strip()
+        return m or n
+
+    for f, i in (('search.json', 0), ('pois.json', 3)):
+        path = os.path.join(tiles, f)
+        if os.path.exists(path):
+            e = json.load(open(path, encoding='utf-8'))
+            for x in e:
+                x[i] = clean(x[i])
+            with open(path, 'w', encoding='utf-8') as o:
+                json.dump(e, o, ensure_ascii=False, separators=(',', ':'))
+
     def world(a):
         lon, lat = a[:, 0], np.radians(a[:, 1])
         return np.column_stack([(lon + 180) / 360 * WORLD, (.5 - np.log((1 + np.sin(lat)) / (1 - np.sin(lat))) / (4 * math.pi)) * WORLD])
@@ -130,12 +144,14 @@ def put(d, tiles, base):
         return out
 
     own, other = area(load('own.json')), area(load('other.json'))
+    wide = area(load('wide.json'))
+    far = [x.difference(unary_union([p.simplify(300) for p in own if p.area > 1e6]).buffer(1900)) for x in wide]      # the rest of the region, for the far tiles
     made = kept = 0
     for lv, q in LEVELS.items():
         s, tol = WORLD / (1 << lv), TOL[lv]
         sets = []
         for c, g, t in ((OWN, own, tol), (OTHER, other, max(tol, 30))):
-            ps = [p for x in g for p in polys(x.simplify(t)) if p.area > (t * 1.5) ** 2]
+            ps = [p for x in (g + far if c == OTHER and lv < 10 else g) for p in polys(x.simplify(t)) if p.area > (t * 1.5) ** 2]
             sets.append((c, ps, STRtree(ps)))
         near = set()
         for p in sets[0][1]:                    # the tiles our land touches, and one more around them
@@ -156,6 +172,7 @@ def put(d, tiles, base):
                 made += 1
                 os.makedirs(os.path.dirname(path), exist_ok=True)
             t['a'] = [turned(a) for a in t['a'] if a[0] not in (OWN, OTHER)]
+            t['n'] = [clean(n) for n in t['n']]
             b = (tx * s - m, ty * s - m, tx * s + s + m, ty * s + s + m)
 
             def enc(r):
@@ -191,7 +208,7 @@ def put(d, tiles, base):
 
     raw = open(base, encoding='utf-8').read()
     k = json.loads(raw[raw.index('{'):raw.rindex('}') + 1])
-    k['land'] = [[delta(list(r.coords)[:-1]) for r in [p.exterior] + list(p.interiors)] for x in area(load('wide.json')) for p in polys(x)]
+    k['land'] = [[delta(list(r.coords)[:-1]) for r in [p.exterior] + list(p.interiors)] for x in wide for p in polys(x)]
     k['ksa'] = [delta(list(p.exterior.coords)[:-1]) for x in own for p in polys(x.simplify(500)) if p.area > 1.5e7]
     k['brd'] = [delta(l.coords) for l in (shapely.transform(LineString(c), world) for c in load('border.json')) if l.length > 2000]
     reg = [unary_union([shapely.make_valid(shapely.transform(Polygon(p[0]), world)) for p in r['p']]) for r in load('regions.json')]
