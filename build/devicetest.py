@@ -235,17 +235,7 @@ def main():
     check('the map is light by day, dark by night', p.js("(function(){var m=document.querySelector('.mp');return !m||m.classList.contains('dark')!==document.body.classList.contains('day')})()"))
     time.sleep(6)
     shot('3-home')
-    p.js("(function(){var b=document.getElementById('briefing');b&&b.classList.add('hidden')})()")
-    adb('shell', 'appops', 'set', 'com.android.shell', 'android:mock_location', 'allow')
-    r = [adb('shell', 'su', '2000', 'cmd', 'location', 'providers', *a) for a in (('add-test-provider', 'gps', '--supportsSpeed', '--supportsBearing'), ('set-test-provider-enabled', 'gps', 'true'))]
-    for i in range(6):
-        r.append(place(i))
-        time.sleep(1)
-    print('geo fix:', r, '|', ' '.join(x.strip() for x in adb('shell', 'dumpsys', 'location').splitlines() if re.search(r'last location|Location\[gps|enabled|rihla', x))[:600])
-    if int(adb('shell', 'getprop', 'ro.build.version.sdk')) >= 31:      # older emulators have no way in for a test position
-        check('a place from the GPS', p.wait('!!(App.loc&&App.loc.fix)', 20), p.js('JSON.stringify(App.loc.fix||null)'))
-    svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
-    check('the background service runs', '.Gps' in svc and 'isForeground=true' in svc, ' '.join(svc.split())[:200])
+    # the first card after the first-start pages: the activation code (it shows for 30 s), then the old app
     if p.js('!!(App.voice.locked&&App.voice.locked())'):
         check('asks for the activation code', p.wait("/رقم التفعيل/.test(document.getElementById('reminder').innerText)&&!document.getElementById('reminder').classList.contains('hidden')", 25))
         shot('4-code')
@@ -272,6 +262,18 @@ def main():
         check('the old app is gone, the new one stays', OLD not in packages() and APP in packages())
         check('رحلة noticed', p.wait('App.system.old===false', 15), p.js("document.getElementById('toast').textContent"))
         time.sleep(1)
+    p.js('App.panels.close()')
+    time.sleep(1)
+    adb('shell', 'appops', 'set', 'com.android.shell', 'android:mock_location', 'allow')
+    r = [adb('shell', 'su', '2000', 'cmd', 'location', 'providers', *a) for a in (('add-test-provider', 'gps', '--supportsSpeed', '--supportsBearing'), ('set-test-provider-enabled', 'gps', 'true'))]
+    for i in range(6):
+        r.append(place(i))
+        time.sleep(1)
+    print('geo fix:', r, '|', ' '.join(x.strip() for x in adb('shell', 'dumpsys', 'location').splitlines() if re.search(r'last location|Location\[gps|enabled|rihla', x))[:600])
+    if int(adb('shell', 'getprop', 'ro.build.version.sdk')) >= 31:      # older emulators have no way in for a test position
+        check('a place from the GPS', p.wait('!!(App.loc&&App.loc.fix)', 20), p.js('JSON.stringify(App.loc.fix||null)'))
+    svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
+    check('the background service runs', '.Gps' in svc and 'isForeground=true' in svc, ' '.join(svc.split())[:200])
     p.js('App.panels.close()')
     time.sleep(2)
     shot('8-after')
