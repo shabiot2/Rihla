@@ -287,7 +287,9 @@ def main():
     check('the dash cam sees a camera', cams.startswith('[{'), cams)
     r = p.js("App.Native.call('cam','on|0|0|20000|800000000|test')")
     check('the dash cam starts', r == '1', r)
-    time.sleep(70)
+    for _ in range(7):                   # a word to the page every 10 s keeps the DevTools line open
+        time.sleep(10)
+        p.js('1')
     st = p.js("App.Native.call('cam','st')") or ''
     ls = p.js("App.Native.call('ls', App.Native.call('cam','dir') + '/clips')") or '[]'
     try:
