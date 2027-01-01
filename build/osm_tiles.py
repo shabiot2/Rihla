@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """osm_tiles.py — the detailed desert map of رحلة لايت, from OpenStreetMap (© OpenStreetMap contributors, ODbL).
 
-    python3 build/osm_tiles.py --border ksa.geojson          # the Kingdom's border (from web/data/ksa.js) for osmium
-    python3 build/osm_tiles.py saudi.osm.pbf lite/map        # the tiles (needs: pip install osmium)
+    python3 build/osm_tiles.py saudi.osm.pbf lite/map        # the tiles (needs: pip install osmium); then build/osm_land.py
+                                                             # gives each its coast (.github/workflows/mapdata.yml runs both)
 
 Everything a desert trip needs, in three levels of detail so a weak head unit draws only what it shows:
   6/x/y.json   whole country (z5.5–8): main roads, the long wadis, big sand, water, cities and towns
@@ -44,6 +44,16 @@ def my(lat):
 
 def nm(t):
     return (t.get('name:ar') or t.get('name') or t.get('name:en') or '').strip()
+
+
+def road_name(t, c):
+    """A main road without a name goes by its number: طريق 80."""
+    name = nm(t)
+    if not name and c <= 4:
+        ref = (t.get('ref') or '').split(';')[0].strip()
+        if ref and len(ref) <= 6:
+            name = 'طريق ' + ref
+    return name
 
 
 def line_class(t):
@@ -436,7 +446,7 @@ def run(src, out):
                 return
             if len(pts) < 2:
                 return
-            name, ln, meta = nm(w.tags), length(pts), road_meta(w.tags, c)
+            name, ln, meta = road_name(w.tags, c) if c <= 8 else nm(w.tags), length(pts), road_meta(w.tags, c)
             stats[c] = stats.get(c, 0) + 1
             lv = line_level(c, name, ln)
             for L in LEVELS:
@@ -483,32 +493,5 @@ def run(src, out):
     print('search: %d names, pois: %d' % (len(names), len(pois)), flush=True)
 
 
-def border(dest):
-    """The Kingdom's outline from web/data/ksa.js as GeoJSON, a little wider, for osmium extract."""
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    raw = open(os.path.join(root, 'web', 'data', 'ksa.js'), encoding='utf-8').read()
-    d = json.loads(raw[raw.index('{'):raw.rindex('}') + 1])
-    q = 1 << d['Q']
-    polys = []
-    for delta in d['ksa']:
-        x = y = 0
-        ring = []
-        for i in range(0, len(delta), 2):
-            x += delta[i]
-            y += delta[i + 1]
-            n = math.pi - 2 * math.pi * (y / q) / 256
-            ring.append([round((x / q) / 256 * 360 - 180, 5), round(math.degrees(math.atan(math.sinh(n))), 5)])
-        if ring[0] != ring[-1]:
-            ring.append(ring[0])
-        if len(ring) >= 4:
-            polys.append([ring])
-    with open(dest, 'w') as f:
-        json.dump({'type': 'Feature', 'properties': {}, 'geometry': {'type': 'MultiPolygon', 'coordinates': polys}}, f)
-    print('border: %d rings' % len(polys))
-
-
 if __name__ == '__main__':
-    if sys.argv[1] == '--border':
-        border(sys.argv[2])
-    else:
-        run(sys.argv[1], sys.argv[2])
+    run(sys.argv[1], sys.argv[2])

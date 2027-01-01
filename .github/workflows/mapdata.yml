@@ -1,10 +1,11 @@
-# خريطة البر التفصيلية لرحلة لايت من OpenStreetMap: الطرق والدروب والأودية والشعبان والقرى والآبار والمحطات…
-# تنزّل بيانات المملكة، تقصّها على حدودها، وتصنع البلاطات في lite/map وترفعها (build/osm_tiles.py)
+# خريطة البر التفصيلية من OpenStreetMap: الطرق والدروب والأودية والشعبان والقرى والآبار والمحطات، والساحل والجزر والحدود…
+# تنزّل بيانات المملكة كاملة، تقصّها على حدودها الرسمية بالبحر والجزر، وتصنع البلاطات في lite/map وترفعها
+# (build/osm_tiles.py ثم build/osm_land.py)
 name: Lite map data
 on:
   push:
     branches: [main]
-    paths: ['build/osm_tiles.py', '.github/workflows/mapdata.yml']
+    paths: ['build/osm_tiles.py', 'build/osm_land.py', '.github/workflows/mapdata.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,20 +17,35 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tools
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
-          pip install -q osmium numpy
-          python3 build/osm_tiles.py --border ksa.geojson
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool gdal-bin
+          pip install -q osmium numpy shapely
+          mkdir src
       - name: Saudi Arabia from OpenStreetMap
         run: |
           if curl -fsSL --retry 3 -o ksa.osm.pbf https://download.openstreetmap.fr/extracts/asia/saudi_arabia-latest.osm.pbf; then
             echo "from openstreetmap.fr"
           else
-            curl -fsSL --retry 3 -o gcc.osm.pbf https://download.geofabrik.de/asia/gcc-states-latest.osm.pbf
-            osmium extract -p ksa.geojson -s smart gcc.osm.pbf -o ksa.osm.pbf
-            rm gcc.osm.pbf
+            curl -fsSL --retry 3 -o ksa.osm.pbf https://download.geofabrik.de/asia/gcc-states-latest.osm.pbf
           fi
-          ls -la *.pbf
-          osmium extract -p ksa.geojson -s smart ksa.osm.pbf -o inside.osm.pbf --overwrite
+          ls -la ksa.osm.pbf; osmium fileinfo -e -g data.timestamp.last ksa.osm.pbf
+          osmium tags-filter ksa.osm.pbf r/ISO3166-1=SA r/ISO3166-1:alpha2=SA -o sa.osm.pbf --overwrite
+          osmium export sa.osm.pbf --geometry-types=polygon -f geojson -o src/sa.geojson --overwrite
+          osmium tags-filter ksa.osm.pbf r/admin_level=4 -o r4.osm.pbf --overwrite
+          osmium export r4.osm.pbf --geometry-types=polygon -f geojson -o src/r4.geojson --overwrite
+          curl -fsSL --retry 2 -o src/sa2.geojson "https://polygons.openstreetmap.fr/get_geojson.py?id=307584&params=0" || true
+      - name: Coast, islands and border
+        run: |
+          curl -fsSL --retry 3 -o land.zip https://osmdata.openstreetmap.de/download/land-polygons-split-4326.zip
+          unzip -q land.zip && rm land.zip
+          ogr2ogr -f GeoJSON src/near.geojson land-polygons-split-4326/land_polygons.shp -spat 33.4 14.4 57.2 33.6 -clipsrc 33.4 14.4 57.2 33.6
+          curl -fsSL --retry 3 -o s.zip https://osmdata.openstreetmap.de/download/simplified-land-polygons-complete-3857.zip
+          unzip -q s.zip && rm s.zip
+          ogr2ogr -f GeoJSON src/wide.geojson simplified-land-polygons-complete-3857/simplified_land_polygons.shp -t_srs EPSG:4326 -clipdst 20 4 68 44
+          rm -rf land-polygons-split-4326 simplified-land-polygons-complete-3857
+          python3 build/osm_land.py cut src
+      - name: The map's data
+        run: |
+          osmium extract -p src/ksa.geojson -s smart ksa.osm.pbf -o inside.osm.pbf --overwrite
           osmium tags-filter inside.osm.pbf nw/highway nw/waterway nwr/natural w/railway nw/aeroway wr/landuse wr/leisure \
             wr/water n/place nw/amenity=fuel,place_of_worship,hospital,clinic,doctors,police nw/man_made=water_well \
             nw/tourism=camp_site,caravan_site,viewpoint,attraction,museum nw/historic -o map.osm.pbf --overwrite
@@ -38,14 +54,15 @@ jobs:
         run: |
           rm -rf lite/map
           python3 build/osm_tiles.py map.osm.pbf lite/map
+          python3 build/osm_land.py put src lite/map lite/js/ksamap.js
           du -sh lite/map; find lite/map -type f | wc -l
       - name: Commit the tiles
         run: |
           size=$(du -sm lite/map | cut -f1)
           if [ "$size" -gt 260 ]; then echo "the tiles are ${size} MB: too big to commit, tune osm_tiles.py"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A lite/map
+          git config user.name "shabiot2"
+          git config user.email "shabiot2@users.noreply.github.com"
+          git add -A lite/map lite/js/ksamap.js
           git diff --cached --quiet && { echo "no change"; exit 0; }
-          git commit -q -m "خريطة البر: بيانات OpenStreetMap (${size} MB)"
+          git commit -q -m "خريطة المملكة كاملة من OpenStreetMap، بساحلها وجزرها وحدودها (${size} MB)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
