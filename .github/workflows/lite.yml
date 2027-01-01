@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   kitkat:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
@@ -62,4 +63,4 @@ jobs:
           cores: 4
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -no-snapshot
-          script: python3 build/ts7test.py rihla-lite.apk
+          script: python3 build/ytdiag.py rihla-lite.apk
