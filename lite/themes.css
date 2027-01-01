@@ -54,6 +54,8 @@ html.th-lc .row.on { color: #7FC8FF; }
 html.th-lc .set { border-bottom: 1px solid #1C2026; }
 html.th-lc .seg button { border: 1px solid #2C333C; color: #9BA6B2; }
 html.th-lc .seg button.on { background: #7FC8FF; border-color: #7FC8FF; color: #0B0D10; }
+html.th-lc .ap img, html.th-lc .ap .ph { background: #171B20; }
+html.th-lc .ap small { color: #F2F5F8; }
 html.th-lc .note { color: #9BA6B2; }
 html.th-lc .brand { color: #56606B; }
 html.th-lc .screen { background: #0B0D10; }
@@ -118,6 +120,11 @@ html.th-lc .dc-note { color: #9BA6B2; }
 html.th-lc .dc-bar { background: #0B0D10; }
 html.th-lc .dc-bar small { color: #7FC8FF; }
 html.th-lc .dc-bar button { background: #1F242B; }
+html.th-lc #views button { background: #171B20; color: #9BA6B2; }
+html.th-lc #app #views .on { color: #7FC8FF; border: 2px solid #7FC8FF; }
+html.th-lc #app.land ~ #tvScr .tv-bar { background: #171B20; }
+html.th-lc #ytBar .acts button { background: #1F242B; }
+html.th-lc .vid.on .lbl { color: #7FC8FF; }
 html.th-desert { background: #0B0F1E; }
 html.th-desert body { color: #F3EEE3; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-desert small { color: #A9A6B8; }
@@ -173,6 +180,8 @@ html.th-desert .row.on { color: #F0B65A; }
 html.th-desert .set { border-bottom: 1px solid #1B2238; }
 html.th-desert .seg button { border: 1px solid #2A3352; color: #A9A6B8; }
 html.th-desert .seg button.on { background: #F0B65A; border-color: #F0B65A; color: #0B0F1E; }
+html.th-desert .ap img, html.th-desert .ap .ph { background: #161C30; }
+html.th-desert .ap small { color: #F3EEE3; }
 html.th-desert .note { color: #A9A6B8; }
 html.th-desert .brand { color: #5F5E7A; }
 html.th-desert .screen { background: #0B0F1E; }
@@ -237,6 +246,11 @@ html.th-desert .dc-note { color: #A9A6B8; }
 html.th-desert .dc-bar { background: #0B0F1E; }
 html.th-desert .dc-bar small { color: #F0B65A; }
 html.th-desert .dc-bar button { background: #1E2640; }
+html.th-desert #views button { background: #161C30; color: #A9A6B8; }
+html.th-desert #app #views .on { color: #F0B65A; border: 2px solid #F0B65A; }
+html.th-desert #app.land ~ #tvScr .tv-bar { background: #161C30; }
+html.th-desert #ytBar .acts button { background: #1E2640; }
+html.th-desert .vid.on .lbl { color: #F0B65A; }
 html.th-carbon { background: #0C0C0D; }
 html.th-carbon body { color: #F4F4F5; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-carbon small { color: #A2A2A8; }
@@ -292,6 +306,8 @@ html.th-carbon .row.on { color: #FF453A; }
 html.th-carbon .set { border-bottom: 1px solid #1D1D20; }
 html.th-carbon .seg button { border: 1px solid #2F2F33; color: #A2A2A8; }
 html.th-carbon .seg button.on { background: #FF453A; border-color: #FF453A; color: #0C0C0D; }
+html.th-carbon .ap img, html.th-carbon .ap .ph { background: #18181A; }
+html.th-carbon .ap small { color: #F4F4F5; }
 html.th-carbon .note { color: #A2A2A8; }
 html.th-carbon .brand { color: #5C5C62; }
 html.th-carbon .screen { background: #0C0C0D; }
@@ -356,6 +372,11 @@ html.th-carbon .dc-note { color: #A2A2A8; }
 html.th-carbon .dc-bar { background: #0C0C0D; }
 html.th-carbon .dc-bar small { color: #FF453A; }
 html.th-carbon .dc-bar button { background: #222225; }
+html.th-carbon #views button { background: #18181A; color: #A2A2A8; }
+html.th-carbon #app #views .on { color: #FF453A; border: 2px solid #FF453A; }
+html.th-carbon #app.land ~ #tvScr .tv-bar { background: #18181A; }
+html.th-carbon #ytBar .acts button { background: #222225; }
+html.th-carbon .vid.on .lbl { color: #FF453A; }
 html.th-wood { background: #120D09; }
 html.th-wood body { color: #F3E9DA; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-wood small { color: #BFA98C; }
@@ -411,6 +432,8 @@ html.th-wood .row.on { color: #D8B27A; }
 html.th-wood .set { border-bottom: 1px solid #281C12; }
 html.th-wood .seg button { border: 1px solid #3C2C1E; color: #BFA98C; }
 html.th-wood .seg button.on { background: #D8B27A; border-color: #D8B27A; color: #120D09; }
+html.th-wood .ap img, html.th-wood .ap .ph { background: #22180F; }
+html.th-wood .ap small { color: #F3E9DA; }
 html.th-wood .note { color: #BFA98C; }
 html.th-wood .brand { color: #74644F; }
 html.th-wood .screen { background: #120D09; }
@@ -475,6 +498,11 @@ html.th-wood .dc-note { color: #BFA98C; }
 html.th-wood .dc-bar { background: #120D09; }
 html.th-wood .dc-bar small { color: #D8B27A; }
 html.th-wood .dc-bar button { background: #2D2015; }
+html.th-wood #views button { background: #22180F; color: #BFA98C; }
+html.th-wood #app #views .on { color: #D8B27A; border: 2px solid #D8B27A; }
+html.th-wood #app.land ~ #tvScr .tv-bar { background: #22180F; }
+html.th-wood #ytBar .acts button { background: #2D2015; }
+html.th-wood .vid.on .lbl { color: #D8B27A; }
 html.th-sand { background: #15100A; }
 html.th-sand body { color: #F4ECDF; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-sand small { color: #B6A68C; }
@@ -530,6 +558,8 @@ html.th-sand .row.on { color: #E8B460; }
 html.th-sand .set { border-bottom: 1px solid #2B2117; }
 html.th-sand .seg button { border: 1px solid #3D3022; color: #B6A68C; }
 html.th-sand .seg button.on { background: #E8B460; border-color: #E8B460; color: #15100A; }
+html.th-sand .ap img, html.th-sand .ap .ph { background: #271E14; }
+html.th-sand .ap small { color: #F4ECDF; }
 html.th-sand .note { color: #B6A68C; }
 html.th-sand .brand { color: #6E604B; }
 html.th-sand .screen { background: #15100A; }
@@ -594,6 +624,11 @@ html.th-sand .dc-note { color: #B6A68C; }
 html.th-sand .dc-bar { background: #15100A; }
 html.th-sand .dc-bar small { color: #E8B460; }
 html.th-sand .dc-bar button { background: #30251A; }
+html.th-sand #views button { background: #271E14; color: #B6A68C; }
+html.th-sand #app #views .on { color: #E8B460; border: 2px solid #E8B460; }
+html.th-sand #app.land ~ #tvScr .tv-bar { background: #271E14; }
+html.th-sand #ytBar .acts button { background: #30251A; }
+html.th-sand .vid.on .lbl { color: #E8B460; }
 html.th-sea { background: #061219; }
 html.th-sea body { color: #E6F3F7; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-sea small { color: #8EB2C2; }
@@ -649,6 +684,8 @@ html.th-sea .row.on { color: #3FD0C9; }
 html.th-sea .set { border-bottom: 1px solid #132A3B; }
 html.th-sea .seg button { border: 1px solid #1E3D52; color: #8EB2C2; }
 html.th-sea .seg button.on { background: #3FD0C9; border-color: #3FD0C9; color: #061219; }
+html.th-sea .ap img, html.th-sea .ap .ph { background: #0F2331; }
+html.th-sea .ap small { color: #E6F3F7; }
 html.th-sea .note { color: #8EB2C2; }
 html.th-sea .brand { color: #4B6A78; }
 html.th-sea .screen { background: #061219; }
@@ -713,6 +750,11 @@ html.th-sea .dc-note { color: #8EB2C2; }
 html.th-sea .dc-bar { background: #061219; }
 html.th-sea .dc-bar small { color: #3FD0C9; }
 html.th-sea .dc-bar button { background: #143246; }
+html.th-sea #views button { background: #0F2331; color: #8EB2C2; }
+html.th-sea #app #views .on { color: #3FD0C9; border: 2px solid #3FD0C9; }
+html.th-sea #app.land ~ #tvScr .tv-bar { background: #0F2331; }
+html.th-sea #ytBar .acts button { background: #143246; }
+html.th-sea .vid.on .lbl { color: #3FD0C9; }
 html.th-palm { background: #08130E; }
 html.th-palm body { color: #EAF3EC; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-palm small { color: #97B19F; }
@@ -768,6 +810,8 @@ html.th-palm .row.on { color: #D9B44A; }
 html.th-palm .set { border-bottom: 1px solid #152D20; }
 html.th-palm .seg button { border: 1px solid #214030; color: #97B19F; }
 html.th-palm .seg button.on { background: #D9B44A; border-color: #D9B44A; color: #08130E; }
+html.th-palm .ap img, html.th-palm .ap .ph { background: #11261A; }
+html.th-palm .ap small { color: #EAF3EC; }
 html.th-palm .note { color: #97B19F; }
 html.th-palm .brand { color: #516A57; }
 html.th-palm .screen { background: #08130E; }
@@ -832,6 +876,11 @@ html.th-palm .dc-note { color: #97B19F; }
 html.th-palm .dc-bar { background: #08130E; }
 html.th-palm .dc-bar small { color: #D9B44A; }
 html.th-palm .dc-bar button { background: #193524; }
+html.th-palm #views button { background: #11261A; color: #97B19F; }
+html.th-palm #app #views .on { color: #D9B44A; border: 2px solid #D9B44A; }
+html.th-palm #app.land ~ #tvScr .tv-bar { background: #11261A; }
+html.th-palm #ytBar .acts button { background: #193524; }
+html.th-palm .vid.on .lbl { color: #D9B44A; }
 html.th-day { background: #EEF1F4; }
 html.th-day body { color: #101820; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-day small { color: #4F5D6E; }
@@ -887,6 +936,8 @@ html.th-day .row.on { color: #B86E00; }
 html.th-day .set { border-bottom: 1px solid #DCE2E9; }
 html.th-day .seg button { border: 1px solid #C3CCD6; color: #4F5D6E; }
 html.th-day .seg button.on { background: #B86E00; border-color: #B86E00; color: #EEF1F4; }
+html.th-day .ap img, html.th-day .ap .ph { background: #FFFFFF; }
+html.th-day .ap small { color: #101820; }
 html.th-day .note { color: #4F5D6E; }
 html.th-day .brand { color: #8E9AA8; }
 html.th-day .screen { background: #EEF1F4; }
@@ -951,3 +1002,8 @@ html.th-day .dc-note { color: #4F5D6E; }
 html.th-day .dc-bar { background: #EEF1F4; }
 html.th-day .dc-bar small { color: #B86E00; }
 html.th-day .dc-bar button { background: #E8ECF1; }
+html.th-day #views button { background: #FFFFFF; color: #4F5D6E; }
+html.th-day #app #views .on { color: #B86E00; border: 2px solid #B86E00; }
+html.th-day #app.land ~ #tvScr .tv-bar { background: #FFFFFF; }
+html.th-day #ytBar .acts button { background: #E8ECF1; }
+html.th-day .vid.on .lbl { color: #B86E00; }

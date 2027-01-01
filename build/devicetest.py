@@ -19,7 +19,7 @@ import time
 import urllib.request
 
 import websocket
-from PIL import Image
+from PIL import Image, ImageStat
 
 APP, OLD, MAIN = 'com.othio.rihla5', 'com.othio.rihla', 'com.carnav.camry.Main'     # 5.0 installs next to رحلة 4
 failed = []
@@ -51,6 +51,7 @@ def shot(name):
         for i in range(0, len(t), 4000):
             print('SHOT ' + t[i:i + 4000])
         print('SHOT-END', flush=True)
+    return im
 
 
 def why():
@@ -127,10 +128,12 @@ class Page:
                 if 'google' not in str(d.get('url')):          # Google's own map scripts on an old WebView are not ours
                     self.errors.append('%s %s:%s' % ((d.get('exception') or {}).get('description') or d.get('text'), d.get('url'), d.get('lineNumber')))
             if m.get('id') == self.n:
+                if 'error' in m:
+                    print('DevTools:', str(m['error'])[:200], flush=True)
                 return m.get('result', {})
 
     def js(self, e):
-        r = self.cmd('Runtime.evaluate', expression=e, returnByValue=True, awaitPromise=True)
+        r = self.cmd('Runtime.evaluate', expression=e, returnByValue=True)
         if 'exceptionDetails' in r:
             return 'JS ERROR ' + json.dumps(r['exceptionDetails'])[:200]
         return r.get('result', {}).get('value')
@@ -188,6 +191,61 @@ def settle():
 def place(i):
     return adb('shell', 'su', '2000', 'cmd', 'location', 'providers', 'set-test-provider-location', 'gps', '--location',
                '%.5f,%.5f' % (24.7136 + i * .0002, 46.6753 + i * .0002), '--accuracy', '5')
+
+
+def picture(p, call):
+    """One picture of camera 1 as the page gets it: (time|size, how much is in it), or (the answer, 0)."""
+    r = p.js(call % 'see|0') or ''
+    part = str(r).split('|', 2)
+    if len(part) < 3:
+        return str(r)[:160], 0
+    im = Image.open(io.BytesIO(base64.b64decode(part[2])))
+    return part[0] + ' ' + part[1] + ' %dx%d' % im.size, ImageStat.Stat(im.convert('L')).stddev[0]
+
+
+def camera_page(p, call, opening, closing, shots=True):
+    """The dash cam page: the picture of the camera while it records and when it does not, a clip in the page's player, and
+    the camera let go when the page closes. `call` is the shell's camera call with %s for its words."""
+    a = ('', 0)
+    for _ in range(20):                                   # the first call only asks for it
+        a = picture(p, call)
+        if a[1] > 5:
+            break
+        time.sleep(.5)
+    check('a picture while it records', a[1] > 5, a)
+    p.js(call % 'off')
+    time.sleep(3)
+    svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
+    check('the recorder stops when told', '.Cam}' not in svc and '.Cam ' not in svc, ' '.join(svc.split())[:300])
+    for _ in range(4):
+        picture(p, call)
+        time.sleep(.3)
+    a = picture(p, call)
+    check('the recorder lets the camera go', a[0] == '', a)
+    p.js(opening)
+    full = "(function(){var i=document.querySelector('.dc-live img');return !!i&&i.naturalWidth>100&&document.querySelector('.dc-wait').hidden})()"
+    ok = p.wait(full, 25)
+    check('the page shows the camera live', ok, p.js("(document.querySelector('.dc-wait')||{}).textContent+' | '+(document.querySelector('.dc-tag')||{}).textContent"))
+    a = picture(p, call)                                  # some emulators draw a still scene: the camera's own time tells
+    time.sleep(1.5)
+    b = picture(p, call)
+    check('new pictures keep coming', a[1] > 5 and b[1] > 5 and a[0].split()[0] != b[0].split()[0], (a, b))
+    print('unit line:', p.js("(document.querySelector('.dc-unit')||{}).textContent"))
+    if shots:
+        shot('cam-live')
+    for n in (0, 1):                                      # the last clip (it was cut by the stop) and a whole one
+        p.js("document.querySelectorAll('.dc-row')[%d].click()" % n)
+        time.sleep(1)
+        ok = p.wait("(function(){var v=document.querySelector('.dc-player video');return !!v&&v.readyState>=2&&v.videoWidth>100&&!document.querySelector('.dc-bad')})()", 20)
+        check('clip %d plays on the screen' % (n + 1), ok, p.js("(function(){var v=document.querySelector('.dc-player video'),b=document.querySelector('.dc-bad'),r=v&&v.getBoundingClientRect();return v?[v.src.slice(-26),v.readyState,v.videoWidth,v.videoHeight,Math.round(r.width),Math.round(r.height),v.error&&v.error.message,b&&b.textContent].join(' '):'no player'})()"))
+        if shots:
+            shot('cam-clip%d' % (n + 1))
+        p.js("var x=document.querySelector('.dc-player [data-p=\"x\"]');x&&x.click()")
+        time.sleep(1)
+    p.js(closing)
+    time.sleep(4)
+    a = picture(p, call)
+    check('the camera is let go when the page closes', a[0] == '', a)
 
 
 def packages():
@@ -311,7 +369,7 @@ def main():
     check('the dash cam records clip after clip', len(clips) >= 2, '%s | %s' % (st[:300], ls[:300]))
     svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
     check('the dash cam service is in front', '.Cam' in svc, ' '.join(svc.split())[:200])
-    p.js("App.Native.call('cam','off')")
+    camera_page(p, "App.Native.call('cam','%s')", "App.panels.open('cam')", "App.panels.close()")
     check('no page error', not p.errors, p.errors[:3])
     log = adb('logcat', '-d')
     bad = [x for x in log.splitlines() if re.search(r'FATAL EXCEPTION|VerifyError|ANR in %s|Process: %s' % (APP, APP), x)]

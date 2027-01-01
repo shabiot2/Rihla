@@ -26,6 +26,9 @@ SUPER = {
     'Landroid/view/ContextThemeWrapper;': 'Landroid/content/ContextWrapper;',
     'Landroid/content/ContextWrapper;': 'Landroid/content/Context;',
     'Landroid/webkit/WebView;': 'Landroid/widget/AbsoluteLayout;',
+    'Landroid/widget/FrameLayout$LayoutParams;': 'Landroid/view/ViewGroup$MarginLayoutParams;',
+    'Landroid/view/ViewGroup$MarginLayoutParams;': 'Landroid/view/ViewGroup$LayoutParams;',
+    'Landroid/view/ViewGroup$LayoutParams;': 'Ljava/lang/Object;',
     'Landroid/widget/AbsoluteLayout;': 'Landroid/view/ViewGroup;',
     'Landroid/view/ViewGroup;': 'Landroid/view/View;',
     'Landroid/webkit/JsPromptResult;': 'Landroid/webkit/JsResult;',
@@ -368,6 +371,20 @@ def verify(m, warnings):
             if arr[0] == 'R' and not arr[1].startswith('['):
                 bad('array-length of non-array')
             put(R0, I)
+        elif n in ('aget', 'aput'):
+            arr = need_ref(ins.regs[1])
+            need_int(ins.regs[2])
+            if arr[0] == 'R' and arr[1] not in ('[I', '[F'):
+                bad('%s on %s' % (n, arr[1]))
+            isf = arr[0] == 'R' and arr[1] == '[F'
+            if n == 'aget':
+                put(R0, F if isf else I)
+            elif isf:
+                need_float(R0)
+            else:
+                need_int(R0)
+        elif n in ('sput', 'sput-object'):
+            need_arg(R0, ins.ref[2])
         elif n == 'aget-object':
             arr = need_ref(ins.regs[1])
             need_int(ins.regs[2])
@@ -558,12 +575,13 @@ def disasm(dexbytes):
         inf, o = _uleb(b, o)
         dm, o = _uleb(b, o)
         vm, o = _uleb(b, o)
-        fi = 0
-        for _ in range(sf + inf):
-            d, o = _uleb(b, o)
-            fl, o = _uleb(b, o)
-            fi += d
-            out.append('  .field %s flags=%x' % (fields[fi], fl))
+        for cnt in (sf, inf):
+            fi = 0
+            for _ in range(cnt):
+                d, o = _uleb(b, o)
+                fl, o = _uleb(b, o)
+                fi += d
+                out.append('  .field %s flags=%x' % (fields[fi], fl))
         for cnt in (dm, vm):
             mi = 0
             for _ in range(cnt):

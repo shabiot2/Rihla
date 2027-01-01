@@ -178,6 +178,11 @@ html.gz-opti #speed small { font-size: 2.1rem; margin-top: 0; }
 .seg button { min-width: 12rem; font-size: 2.8rem; padding: 1.2rem 2.2rem; margin: 0 0 1rem 1.2rem; border: 1px solid #263344;
   border-radius: 1.6rem; color: #8D9AAB; }
 .seg button.on { background: #F4B23E; border-color: #F4B23E; color: #0A0F16; font-weight: 600; }
+.grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; padding-top: 1.6rem; }
+.ap { width: 14.28%; padding: 1.6rem .6rem; text-align: center; box-sizing: border-box; }
+.ap img, .ap .ph { display: block; width: 9.6rem; height: 9.6rem; margin: 0 auto 1rem; border-radius: 2rem; background: #16202B; }
+.ap img { background: none; }
+.ap small { display: block; font-size: 2.3rem; line-height: 1.3; height: 2.6em; overflow: hidden; color: #EEF2F6; }
 .note { font-size: 2.5rem; color: #8D9AAB; padding: 3rem 0; line-height: 1.6; }
 .brand { text-align: center; color: #4C5868; font-size: 2.4rem; letter-spacing: .3em; padding-top: 4rem; }
 
@@ -329,6 +334,14 @@ html.gz-opti #speed small { font-size: 2.1rem; margin-top: 0; }
 #camDot { color: #FF5B4F; font-size: 2.2rem; font-weight: 600; margin-left: 1.6rem; white-space: nowrap; }
 #camDot i { display: inline-block; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #FF3B30; margin-left: .6rem; vertical-align: middle; }
 #feat span { font-size: 2.1rem; }
+.dc-live { position: relative; width: 100%; height: 0; padding-bottom: 56.25%; margin-top: 1.2rem; border-radius: 2.4rem; overflow: hidden; background: #05080C; }
+.dc-live img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.dc-wait { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 22% 3rem 0; text-align: center; line-height: 1.6; background: rgba(5,8,12,.72); color: #FFFFFF; font-size: 2.6rem; }
+.dc-wait[hidden], .dc-live img[hidden] { display: none; }
+.dc-tag { position: absolute; top: 1.4rem; right: 1.4rem; padding: .5rem 1.6rem; border-radius: 2rem; background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 2.1rem; }
+.dc-views { margin-top: 1.6rem; }
+.dc-unit { margin-top: 3rem; font-size: 2rem; word-wrap: break-word; }
+.dc-bad { position: absolute; left: 10%; right: 10%; top: 36%; text-align: center; color: #FFFFFF; font-size: 2.8rem; line-height: 1.7; }
 .dc-st { padding: 2rem 2.4rem; border-radius: 2.4rem; background: #18222E; margin-top: 1.2rem; }
 .dc-st b { display: block; font-size: 3.4rem; line-height: 1.3; }
 .dc-st small { display: block; margin-top: .6rem; line-height: 1.5; }
@@ -369,12 +382,112 @@ html.gz-opti #speed small { font-size: 2.1rem; margin-top: 0; }
 }
 /* a wide screen with the live map: the map on the left half, everything else on the right */
 #app.land { max-width: none; position: relative; padding-left: 52%; }
-#app.land #homeMap { position: absolute; left: 2rem; top: 2rem; bottom: 2rem; width: 49%; margin: 0; min-height: 0; }
+#app.land #homeMap, #app.land #drive, #app.land #camHome { position: absolute; left: 2rem; top: 2rem; bottom: 13rem; width: 49%; margin: 0; min-height: 0; }
+/* what the left half shows: three tabs under it */
+#views { display: none; }
+#app.land #views { position: absolute; left: 2rem; bottom: 2rem; width: 49%; height: 9.6rem; display: -webkit-flex; display: flex; }
+#views button { -webkit-flex: 1; flex: 1; margin-left: 1.4rem; border-radius: 2.4rem; background: #16202B; color: #8D9AAB; font-size: 3.1rem; white-space: nowrap; box-sizing: border-box; }
+#views button:last-child { margin-left: 0; }
+#views i { display: inline-block; width: 4.4rem; height: 4.4rem; margin-left: 1.2rem; vertical-align: middle; }
+#views i svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+#views span { vertical-align: middle; }
+#app #views .on { color: #F4B23E; border: 2px solid #F4B23E; font-weight: 600; }
+/* the gauges: the dial as big as the half takes, the trip in one line under it */
+#app.land #drive { -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: space-around; justify-content: space-around; }
+#app.land #gauge { width: 76rem; height: 76rem; }
+#app.land #speed { padding-top: 3rem; }
+#app.land #spd { font-size: 29rem; }
+#app.land #speed small { font-size: 4.4rem; }
+html.gz-opti #app.land #speed { padding-top: 39rem; }
+html.gz-opti #app.land #spd { font-size: 13.4rem; }
+html.gz-opti #app.land #speed small { font-size: 3.4rem; }
+#app.land #trip { -webkit-flex: none; flex: none; width: 100%; margin: 0; -webkit-flex-wrap: nowrap; flex-wrap: nowrap; -webkit-align-items: center; align-items: center; }
+#app.land .t { width: auto; -webkit-flex: 1; flex: 1; padding: 0; border: 0; text-align: center; }
+#app.land .t small { font-size: 2.7rem; }
+#app.land .t b { font-size: 5.2rem; }
+#app.land #trip .suv, #app.land #tReset { display: none; }
+/* the camera: its picture, then the state and the buttons */
+#app.land #camHome { overflow: hidden; }
+#camHome .dc, #camHome .dc-top { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; height: 100%; }
+#camHome .dc-live { -webkit-flex: 1 1 auto; flex: 1 1 auto; height: auto; max-height: 27.56vw; padding: 0; margin-top: 0; }      /* 16:9 when there is room */
+#camHome .dc-live img { object-fit: contain; }
+#camHome .dc-side { -webkit-flex: none; flex: none; }
+#camHome .dc-st { padding: 1.6rem 2.4rem; }
+#camHome .dc-pill { padding: 1.5rem 2.8rem; font-size: 2.9rem; }
+#camHome .dc-acts { margin-top: 1.2rem; }
+#camHome .dc-acts button { font-size: 3.2rem; padding: 2.8rem 0; }
+#camHome .dc-acts button:last-child { margin-left: 0; }
 #app.land #prayer { margin-top: 1.4rem; }
-#app.land #road { height: 14rem; }
 #app.land #hmClock { display: none; }
-#app.land #clock[hidden] { display: block !important; margin: 1.6rem 0 .6rem; }
+#app.land #clock, #app.land #clock[hidden] { display: block !important; margin: 1.6rem 0 .6rem; }
 #app.land #hm { font-size: 19rem; }
+
+/* the features as six big buttons in two rows (lite.js gives them the height that is left), the radio, then the apps in a row */
+#feat [data-f="apps"], #app.land #feat [data-f="cam"] { display: none; }      /* the camera has its own tab there */
+#app.land #feat [data-f="apps"] { display: block; }
+#app.land #feat { -webkit-flex-wrap: wrap; flex-wrap: wrap; margin-top: 1rem; }
+#app.land #setBtn { -webkit-align-self: center; align-self: center; }
+#app.land #feat button { -webkit-flex: none; flex: none; width: 30%; width: calc(33.33% - 1.5rem); height: 12rem; margin: 1rem .7rem 0; box-sizing: border-box; }
+#app.land #feat i { width: 6rem; height: 6rem; margin: 1.1rem auto .2rem; }
+#app.land #feat span { font-size: 3.2rem; }
+/* 1rem is small here (half the width over 100): the small words a size up, so they read from the seat */
+#app.land #top { font-size: 2.9rem; }
+#app.land #pNext small, #app.land #rInfo small { font-size: 2.8rem; }
+#app.land #qibla small { font-size: 2.4rem; }
+#app.land #miles .n { font-size: 2.9rem; }
+#app.land #miles .v { font-size: 4rem; }
+#app.land #road { height: 14.6rem; }
+#app.land #rInfo b { font-size: 3.7rem; }
+#app.land ~ .sheet { zoom: 1.2; }
+/* the TV: the picture on the left half, the channels beside it */
+#app.land ~ #tvScr .tv-tabs, #app.land ~ #tvScr .tv-tools, #app.land ~ #tvScr #tvList { margin-left: 51%; }
+#app.land ~ #tvScr #tvBox { position: absolute; left: 2rem; top: 13rem; width: 49%; height: 35vw; border-radius: 1rem; overflow: hidden; }
+#app.land ~ #tvScr #tvV { height: 27.56vw; }
+#app.land ~ #tvScr .tv-msg { padding-top: 20rem; }
+#app.land ~ #tvScr .tv-bar { height: 7.44vw; padding-top: 0; padding-bottom: 0; background: #16202B; }
+#app.land ~ #tvScr .tv-bar .mini-b { font-size: 2.8rem; }
+#app.land ~ #tvScr #tvBox.fs { position: fixed; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; border-radius: 0; }
+#app.land ~ #tvScr #tvBox.fs #tvV { height: 100%; }
+#app.land ~ #tvScr .row { font-size: 3.4rem; }
+/* YouTube inside the app: the video on the left half (the shell lays it over #ytBox), its name and buttons under it, the list beside */
+#app.land ~ #ytScr .vid .lbl { font-size: 3.1rem; }
+#app.land ~ #ytScr .vid small { font-size: 2.6rem; }
+#app.land ~ #ytScr .field, #app.land ~ #ytScr .pill { font-size: 3.1rem; }
+#app.land ~ #ytScr .yt-chips button { font-size: 2.9rem; }
+#ytScr.on .yt-bar, #ytScr.on .yt-chips, #ytScr.on #ytList { margin-left: 51%; }
+#ytScr.on .vid img { width: 23rem; height: 12.94rem; }
+#ytNow { position: absolute; left: 2rem; top: 13rem; width: 49%; }
+#ytBox { width: 100%; height: 0; padding-bottom: 56.25%; background: #000000; border-radius: 1rem; }
+#ytT { display: block; max-height: 2.7em; overflow: hidden; margin: 1.6rem .6rem 0; font-size: 3.2rem; line-height: 1.35; }
+#ytBar .acts { display: -webkit-flex; display: flex; margin: 1.6rem 0; }
+#ytBar .acts button { -webkit-flex: 1; flex: 1; margin-left: 1.4rem; height: 10rem; border-radius: 2.4rem; background: #1B2633; font-size: 3.2rem; }
+#ytBar .acts button:last-child { margin-left: 0; }
+#ytBar .ghost { font-size: 2.7rem; padding: 1.3rem 3rem; }
+.vid.on .lbl { color: #F4B23E; }
+#ytScr.big #ytNow { position: fixed; left: 0; top: 0; right: 0; bottom: 0; width: auto; z-index: 3; background: #000000; }
+#ytScr.big #ytBox { position: absolute; left: 0; top: 0; right: 0; bottom: 12rem; width: auto; height: auto; padding: 0; border-radius: 0; }
+#ytScr.big #ytBar { position: absolute; left: 2rem; right: 2rem; bottom: 1rem; height: 10rem; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+#ytScr.big #ytT { -webkit-flex: 1; flex: 1; margin: 0 1rem; max-height: 1.35em; white-space: nowrap; text-overflow: ellipsis; color: #FFFFFF; }
+#ytScr.big .acts { margin: 0; width: 72rem; -webkit-flex: none; flex: none; }
+#ytScr.big .ghost { display: none; }
+#ytScr.on ~ #toast { left: 54%; right: 3rem; }
+#app.land ~ #toast { font-size: 3.6rem; }
+#app.land #dock { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+#app.land #radio { -webkit-flex: none; flex: none; width: 100%; }
+#app.land #apps { width: 100%; margin: 1.6rem 0 0; }
+#app.land .app { width: 13.6rem; height: 11rem; margin: 0 0 0 2rem; line-height: 11rem; }
+#app.land .app:last-child { margin-left: 0; }
+#app.land .app img { width: 7.6rem; height: 7.6rem; margin-top: 1.7rem; }
+#app.land .app.add { line-height: 10.4rem; }
+/* sheets and full pages take the whole wide screen */
+#app.land ~ .sheet, #app.land ~ .screen { max-width: none; }
+#app.land ~ .sheet .sh-body { padding: 0 4rem 4rem; }
+#app.land ~ .sheet .sh-head { padding: 1.8rem 4rem 1.4rem; }
+#app.land ~ .sheet .dc-top { display: -webkit-flex; display: flex; }
+#app.land ~ .sheet .dc-live { -webkit-flex: none; flex: none; width: 88rem; padding-bottom: 49.5rem; margin-left: 3rem; }
+#app.land ~ .sheet .dc-side { -webkit-flex: 1; flex: 1; min-width: 0; }
+#app.land ~ .sheet .dc-side .dc-acts { display: block; }
+#app.land ~ .sheet .dc-side .dc-acts button { display: block; width: 100%; margin: 0 0 1.6rem; padding: 2.4rem 0; }
 
 @media (orientation: landscape) {
   #app { padding-top: 1rem; padding-bottom: 1rem; }

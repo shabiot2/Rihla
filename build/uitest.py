@@ -25,6 +25,21 @@ window.prompt = function (cmd, arg) {
     if (/^on[|]/.test(arg)) { cam.on = 1; arg.split('|')[1].split(',').forEach(function (i) { cam['s' + i] = Date.now() + ' rec 20261224_141000_c' + i + '.mp4'; }); return '1'; }
     if (arg === 'off') { cam.on = 0; return '1'; }
     if (arg === 'keep') return '2';
+    if (/^look/.test(arg)) { cam.look = arg === 'look|off' ? -1 : +arg.slice(5); return '1'; }
+    if (/^see/.test(arg)) {                 // a road, drawn: what the shell's camera would show
+      var si = +arg.slice(4);
+      if (window.__camWhy) return '!' + window.__camWhy;
+      if (cam.look !== si && !(cam.on && cam['s' + si])) return '';
+      var cv = document.createElement('canvas'), x = cv.getContext('2d'), tk = Date.now();
+      cv.width = 640; cv.height = 360;
+      if (!window.__camDark) {
+        x.fillStyle = si ? '#6d7f8c' : '#8fc3ea'; x.fillRect(0, 0, 640, 200);
+        x.fillStyle = '#4b4f52'; x.beginPath(); x.moveTo(250, 200); x.lineTo(390, 200); x.lineTo(760, 360); x.lineTo(-120, 360); x.fill();
+        x.fillStyle = '#c9b48a'; x.fillRect(0, 190, 640, 12);
+        x.fillStyle = '#fff'; for (var q = 0; q < 5; q++) x.fillRect(316, 210 + ((q * 34 + tk / 20) % 150), 8, 16);
+      }
+      return tk + '000|1280x720|' + cv.toDataURL('image/jpeg', .7).split(',')[1];
+    }
     return '0';
   }
   if (cmd === 'ls' && /DCIM[/]Rihla/.test(arg)) {

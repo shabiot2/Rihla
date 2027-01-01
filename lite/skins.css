@@ -3,7 +3,7 @@
 
 /* لاند كروزر: graphite, brushed tiles with a chrome edge, ice-white light */
 html.th-lc #app { background: linear-gradient(180deg, #12161B 0%, #0B0D10 34%, #0B0D10 100%); }
-html.th-lc #feat button, html.th-lc .round, html.th-lc .app {
+html.th-lc #feat button, html.th-lc #views button, html.th-lc .round, html.th-lc .app {
   background-image: linear-gradient(180deg, #252B33 0%, #171B20 55%, #13161A 100%);
   border: 1px solid #2E353E; box-shadow: inset 0 1px 0 rgba(255,255,255,.07); box-sizing: border-box; }
 html.th-lc #rPlay.on { background-image: none; border-color: #7FC8FF; }
@@ -27,13 +27,13 @@ html.th-carbon body {
     linear-gradient(45deg, #131315 25%, transparent 25%, transparent 75%, #131315 75%);
   background-size: 8px 8px; background-position: 0 0, 4px 4px; }
 html.th-carbon #app { background: rgba(12,12,13,.55); }
-html.th-carbon #feat button, html.th-carbon .round, html.th-carbon .app {
+html.th-carbon #feat button, html.th-carbon #views button, html.th-carbon .round, html.th-carbon .app {
   background-image: linear-gradient(180deg, #232326, #161618); border: 1px solid #333338; box-sizing: border-box; }
 html.th-carbon #feat i { color: #FF453A; }
 
 /* خشب: the walnut and beige leather of a luxury cabin, chrome edges */
 html.th-wood #app { background: linear-gradient(180deg, #1A130C 0%, #120D09 40%); }
-html.th-wood #feat button, html.th-wood .round, html.th-wood .app {
+html.th-wood #feat button, html.th-wood #views button, html.th-wood .round, html.th-wood .app {
   background-image: repeating-linear-gradient(97deg, rgba(255,235,200,.035) 0, rgba(255,235,200,.035) 2px, transparent 2px, transparent 7px),
     linear-gradient(180deg, #3B2918 0%, #24180E 100%);
   border: 1px solid #6E5A43; box-sizing: border-box; }

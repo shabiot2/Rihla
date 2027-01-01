@@ -40,7 +40,7 @@ APP_NAME = 'رحلة 5'         # not just «رحلة»: until the old app is re
 CERTS = {'com.othio.rihla': 'F5B98877E80810D44D3521AD341FE7955F16C806A1022707FF48C7C10097D4CE',
          'com.othio.rihla5': '7EBE4110C51D5674',
          'com.othio.rihla.lite': '7EBE4110C51D5674'}
-VERSION_CODE, VERSION_NAME = 52, '5.2.0'
+VERSION_CODE, VERSION_NAME = 53, '5.3.0'
 # خريطة البر of رحلة لايت inside رحلة 5: the same engine and tiles, copied in from lite/ (asset path <- lite path)
 LITE_MAP = [('js/omapcore.js', 'js/map.js'), ('js/ksamap.js', 'js/ksamap.js'), ('js/ksadis.js', 'js/ksadis.js'),
             ('js/deserts.js', 'js/deserts.js'), ('js/dashcam.js', 'js/dashcam.js'), ('map', 'map')]
@@ -53,7 +53,7 @@ LITE = '--lite' in sys.argv
 if LITE:
     APP_ID = app_code.APP_ID = 'com.othio.rihla.lite'
     WEB, APP_NAME, MIN_SDK, APK_NAME = os.path.join(ROOT, 'lite'), 'رحلة لايت', 19, 'RihlaLite.apk'
-    VERSION_CODE, VERSION_NAME = 9, '1.6.0'
+    VERSION_CODE, VERSION_NAME = 10, '1.7.0'
     LITE_MAP = []
 PUBLISHED_CERT = CERTS[APP_ID]
 ICON_DENSITIES = [('mdpi', 160), ('hdpi', 240), ('xhdpi', 320), ('xxhdpi', 480), ('xxxhdpi', 640)]
@@ -90,6 +90,7 @@ def make_dex():
     for w in warnings:
         log('  verifier note:', w)
     data = build_dex(classes)
+    assert b'APP_ID' not in data, 'a placeholder was left in the code'
     text = dexcheck.disasm(data)
     with open(os.path.join(OUT, 'classes.disasm.txt'), 'w') as f:
         f.write(text)

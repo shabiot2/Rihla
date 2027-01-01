@@ -188,7 +188,7 @@ class Method:
             elif name == 'const-string':
                 m = re.match(r'^(\w+)\s*,\s*"(.*)"$', rest)
                 ins.regs = [R(m.group(1))]
-                ins.kind, ins.ref = 'string', m.group(2).replace('\\"', '"')
+                ins.kind, ins.ref = 'string', m.group(2).replace('\\"', '"').replace('\\n', '\n')
             else:
                 ops = [x.strip() for x in rest.split(',')] if rest else []
                 if fmt == '10x':
@@ -467,16 +467,18 @@ def build_dex(classes):
     cd_sec, cd_offs = pos(), {}
     for c in classes:
         cd_offs[c.name] = pos()
-        inst = sorted((fidx[(c.name, n, t)], fl) for n, t, fl in c.fields)
+        stat = sorted((fidx[(c.name, n, t)], fl) for n, t, fl in c.fields if fl & ACC_STATIC)
+        inst = sorted((fidx[(c.name, n, t)], fl) for n, t, fl in c.fields if not fl & ACC_STATIC)
         direct = [m for m in c.methods if m.name in ('<init>', '<clinit>') or m.flags & (ACC_STATIC | ACC_PRIVATE)]
         virtual = [m for m in c.methods if m not in direct]
         direct.sort(key=lambda m: midx[m.key])
         virtual.sort(key=lambda m: midx[m.key])
-        b = uleb128(0) + uleb128(len(inst)) + uleb128(len(direct)) + uleb128(len(virtual))
-        prev = 0
-        for fi, fl in inst:
-            b += uleb128(fi - prev) + uleb128(fl)
-            prev = fi
+        b = uleb128(len(stat)) + uleb128(len(inst)) + uleb128(len(direct)) + uleb128(len(virtual))
+        for group in (stat, inst):
+            prev = 0
+            for fi, fl in group:
+                b += uleb128(fi - prev) + uleb128(fl)
+                prev = fi
         for group in (direct, virtual):
             prev = None
             for m in group:

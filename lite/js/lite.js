@@ -3,14 +3,14 @@
    The desert map (map.js, loaded when first opened) and the TV (tv.js) hang on the shared object L. */
 (function () {
   'use strict';
-  var VERSION = '1.6.0';
+  var VERSION = '1.7.0';
   function $(id) { return document.getElementById(id); }
   function each(a, f) { for (var i = 0; i < a.length; i++) f(a[i], i); }
   function load(k, d) { try { var v = localStorage.getItem('lite.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem('lite.' + k, JSON.stringify(v)); } catch (e) { /* full */ } }
   function on(el, ev, f) { el.addEventListener(ev, f, false); }
 
-  var DEF = { limit: 120, beep: 1, adhan: 1, voice: 1, h12: 1, ar: 0, full: 0, gap: 0, hadj: 0, rec: 1, theme: 'lc', home: 'map', mapc: 'auto' };
+  var DEF = { limit: 120, beep: 1, adhan: 1, voice: 1, h12: 1, ar: 0, full: 0, gap: 0, hadj: 0, rec: 1, theme: 'lc', home: 'map', mapc: 'auto', boot: 0 };
   var S = load('set', {}), k;
   for (k in DEF) if (!(k in S)) S[k] = DEF[k];
   if (!S.v13) { S.theme = 'lc'; S.v13 = 1; save('set', S); }      // 1.3: the Land Cruiser look for everyone once
@@ -49,10 +49,22 @@
     var h = window.innerHeight, w = window.innerWidth, gap = [0, 0.1, 0.16][S.gap] || 0;
     $('app').style.paddingBottom = gap ? Math.round(h * gap) + 'px' : '';
     var tall = window.matchMedia && window.matchMedia('(max-aspect-ratio: 4/5)').matches;    // the bigger clock and gauge
-    var land = S.home === 'map' && w > h * 1.15;                 // a wide screen: the live map on one half, the rest beside it
-    $('app').className = land ? 'land' : '';
-    document.documentElement.style.fontSize = (land ? Math.min(w * 0.5 / 100, h * (1 - gap) / 68) :
+    var land = w > h * 1.15;       // a wide screen: the map, the gauges or the camera on one half, the rest beside it
+    $('app').className = land ? 'land v-' + S.home : '';
+    document.documentElement.style.fontSize = (land ? Math.min(w * 0.5 / 100, h * (1 - gap) / 113) :      // 113: what the right half needs, with the unit's own bars on
       Math.min(w / 100, h * (1 - gap) / (tall ? 134 : 124))).toFixed(2) + 'px';
+    spread();
+  }
+  // a wide screen: the height that is left goes to the feature buttons, so the column is full and they are easy to hit
+  function wide() { return /\bland\b/.test($('app').className); }
+  function spread() {
+    var app = $('app'), b = $('feat').getElementsByTagName('button'), i;
+    for (i = 0; i < b.length; i++) { b[i].style.height = b[i].style.paddingTop = ''; }
+    if (!wide()) return;
+    var rem = parseFloat(document.documentElement.style.fontSize), pad = parseFloat(getComputedStyle(app).paddingBottom) || 0;
+    var free = app.getBoundingClientRect().bottom - pad - $('dock').getBoundingClientRect().bottom, h = b[0].offsetHeight;
+    var add = Math.max(0, Math.min(free / 2 - 1, 12 * rem));
+    for (i = 0; i < b.length; i++) { b[i].style.height = Math.round(h + add) + 'px'; b[i].style.paddingTop = Math.round(add / 2) + 'px'; }
   }
 
   // ---------- numbers, times and dates ----------
@@ -234,13 +246,14 @@
     $('aName').textContent = pname(i, now);
     $('aTime').textContent = hm(new Date(P.t[i])) + ' ' + ap(new Date(P.t[i]));
     $('alert').hidden = false;
+    if (L.yt) L.yt.cover(true);
     duck(true);
     sfx('chime');
     if (S.voice && N.has) setTimeout(function () { N.call('tts', 'حان الآن وقت صلاة ' + pname(i, now)); }, 1800);
     clearTimeout(alertT);
     alertT = setTimeout(closeAlert, 90000);
   }
-  function closeAlert() { $('alert').hidden = true; duck(false); }
+  function closeAlert() { $('alert').hidden = true; duck(false); if (L.yt) L.yt.cover(false); }
 
   // ---------- clock ----------
   var lastMin = -1;
@@ -451,23 +464,43 @@
   function duck(down) { if (R.au) try { R.au.volume = down ? 0.15 : 1; } catch (e) { /* fixed volume */ } }
 
   // ---------- apps on the dock ----------
-  var favs = load('apps', []), icons = load('icons', {});
+  var favs = load('apps', null), icons = load('icons', {});
+  function maxApps() { return wide() ? 6 : 3; }      // a wide screen has a row of its own for them
   function icon(p) {
     if (icons[p]) return icons[p];
     var r = N.call('icon', p);
     if (r && r !== 'ERR' && r.length > 50) { icons[p] = 'data:image/png;base64,' + r; return icons[p]; }
     return '';
   }
-  var MAXAPPS = 3;
-  if (favs.length > MAXAPPS) favs = favs.slice(0, MAXAPPS);
+  // the first start: the unit's own radio, Bluetooth, maps, music and settings, whatever it calls them (YouTube plays in the app itself)
+  function firstApps() {
+    var list = [], got = [];
+    try { list = JSON.parse(N.call('apps') || '[]') || []; } catch (e) { list = []; }
+    each([/radio|راديو|المذياع|مذياع/i, /bluetooth|بلوتوث|\.bt$|^BT\b/i, /\bmaps\b|خرائط/i, /music|موسيقى/i, /^(settings|الإعدادات|الضبط)$/i], function (re) {
+      for (var i = 0; i < list.length && got.length < maxApps(); i++) {
+        var a = list[i], l = String(a.l || a.p || '');
+        if (!a.p || a.p.indexOf('com.othio.rihla') === 0 || !(re.test(l) || re.test(a.p))) continue;
+        for (var j = 0, old = false; j < got.length; j++) if (got[j].p === a.p) old = true;
+        if (old) continue;
+        got.push({ p: a.p, l: l });
+        icon(a.p);
+        return;
+      }
+    });
+    if (got.length) { save('apps', got); save('icons', icons); }
+    return got;
+  }
   function dockApps() {
-    var el = $('apps'), html = '';
+    var el = $('apps'), html = '', max = maxApps();
+    if (!favs) favs = N.has ? firstApps() : [];
     each(favs, function (a, i) {
+      if (i >= max) return;
       var src = icons[a.p] || '';
       html += '<button class="app" data-i="' + i + '">' + (src ? '<img src="' + src + '" alt="">' : '<b>' + a.l.charAt(0) + '</b>') + '</button>';
     });
-    if (favs.length < MAXAPPS) html += '<button class="app add" data-add="1" aria-label="أضف تطبيق">+</button>';
+    if (favs.length < max) html += '<button class="app add" data-add="1" aria-label="أضف تطبيق">+</button>';
     el.innerHTML = html;
+    spread();
   }
   function launch(a) {
     if (!N.has) { toast('تفتح التطبيقات من الشاشة نفسها'); return; }
@@ -479,7 +512,7 @@
     var seen = {}, apps = [];
     each(list, function (a) { if (a.p && !seen[a.p] && a.p.indexOf('com.othio.rihla') !== 0) { seen[a.p] = 1; apps.push({ p: a.p, l: String(a.l || a.p) }); } });
     apps.sort(function (a, b) { return a.l < b.l ? -1 : a.l > b.l ? 1 : 0; });
-    var html = apps.length ? '<p class="note">اختر حتى ثلاثة تطبيقات تظهر أسفل الشاشة.</p>' : '<p class="note">تظهر هنا تطبيقات الشاشة.</p>';
+    var html = apps.length ? '<p class="note">اختر حتى ' + (maxApps() === 6 ? 'ستة' : 'ثلاثة') + ' تطبيقات تظهر أسفل الشاشة.</p>' : '<p class="note">تظهر هنا تطبيقات الشاشة.</p>';
     each(apps, function (a, i) {
       var fav = isFav(a.p) >= 0;
       html += '<div class="row' + (fav ? ' on' : '') + '" data-i="' + i + '"><span class="ph" id="ic' + i + '"></span><span class="lbl">' +
@@ -488,7 +521,7 @@
     openSheet('التطبيقات', html, function (b) {
       var a = apps[+b.getAttribute('data-i')], j = isFav(a.p);
       if (j >= 0) favs.splice(j, 1);
-      else if (favs.length >= MAXAPPS) { toast('الشريط فيه ثلاثة تطبيقات. شيل واحد أول'); return; }
+      else if (favs.length >= maxApps()) { toast('الشريط فيه ' + (maxApps() === 6 ? 'ستة' : 'ثلاثة') + ' تطبيقات. شيل واحد أول'); return; }
       else { favs.push(a); icon(a.p); save('icons', icons); }
       save('apps', favs);
       b.className = 'row' + (j >= 0 ? '' : ' on');
@@ -517,7 +550,10 @@
     sheetTap = tap;
     $('sheet').hidden = false;
   }
-  function closeSheet() { $('sheet').hidden = true; sheetTap = null; $('shBody').innerHTML = ''; }
+  function closeSheet() {
+    $('sheet').hidden = true; sheetTap = null; $('shBody').innerHTML = '';
+    if (view() === 'cam') camHome(true);                  // the camera's own page had the picture
+  }
   function stationSheet() {
     var html = '';
     each(ST, function (s, i) {
@@ -527,7 +563,8 @@
     openSheet('الإذاعات', html, function (b) { rPick(+b.getAttribute('data-i')); closeSheet(); });
   }
   var SETS = [
-    ['home', 'الشاشة الرئيسية', [['map', 'خريطة حية'], ['gauge', 'عداد السرعة']]],
+    ['home', 'الشاشة الرئيسية', [['map', 'خريطة حية'], ['gauge', 'عداد السرعة'], ['cam', 'الكاميرا']]],
+    ['boot', 'يفتح مع تشغيل السيارة', [[1, 'تشغيل'], [0, 'إيقاف']]],
     ['mapc', 'ألوان الخريطة', [['auto', 'نهار وليل'], ['day', 'نهاري دائماً'], ['night', 'ليلي دائماً']]],
     ['theme', 'الثيم', [['lc', 'لاند كروزر'], ['night', 'ليل'], ['desert', 'ليل البر'], ['sand', 'رمل'], ['sea', 'بحر'], ['palm', 'نخيل'],
       ['carbon', 'كربون'], ['wood', 'خشب'], ['day', 'نهار']]],
@@ -542,11 +579,14 @@
     ['full', 'ملء الشاشة', [[0, 'إيقاف'], [1, 'تشغيل']]],
     ['gap', 'مسافة فوق شريط المكيف', [[0, 'بدون'], [1, 'صغيرة'], [2, 'كبيرة']]]
   ];
+  var SDK = +(/SDK (\d+)/.exec(navigator.userAgent) || [0, 0])[1];       // the real version (the shell adds it), not the one a unit claims
   function settingsSheet() {
     var html = '';
     each(SETS, function (s) {
+      if (s[0] === 'boot' && SDK >= 29) return;             // Android 10 and up keeps apps from opening by themselves
       html += '<div class="set"><span>' + s[1] + '</span><div class="seg">';
       each(s[2], function (o) {
+        if (o[0] === 'cam' && !wide()) return;            // the camera beside the clock: wide screens only
         var cls = (s[0] === 'theme' ? 'thm t-' + o[0] : '') + (S[s[0]] === o[0] ? ' on' : '');
         html += '<button data-k="' + s[0] + '" data-v="' + o[0] + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + o[1] + '</button>';
       });
@@ -561,17 +601,29 @@
       var val = b.getAttribute('data-v');
       S[key] = isNaN(+val) ? val : +val;
       save('set', S);
+      if (key === 'boot' && N.has) N.call('cam', 'open|' + S.boot);
       each(b.parentNode.children, function (x) { x.className = x.className.replace(/\s*\bon\b/g, '') + (x === b ? ' on' : ''); });
       applySettings();
     });
   }
+  // what the home screen shows: the map, the gauges, or (on a wide screen) the camera
+  function view() { return S.home === 'gauge' ? 'gauge' : S.home === 'cam' && wide() ? 'cam' : 'map'; }
+  function camHome(onIt) {
+    $('camHome').hidden = !onIt;
+    if (!DC || !N.has) return;
+    if (onIt && !scr) { DC.render($('camHome'), true); return; }
+    $('camHome').innerHTML = '';
+    if ($('sheet').hidden) DC.close();
+  }
   function applySettings() {
     lastMin = -1; P.key = '';
     var th = S.theme || 'lc';
-    var mapHome = S.home === 'map';
+    fit();
+    var v = view(), mapHome = v === 'map';
     document.documentElement.className = (th !== 'night' ? 'th-' + th : '') + (/^(lc|carbon|wood)$/.test(th) ? ' gz-opti' : '') +
       (mapHome ? ' home-map' : '');
-    $('homeMap').hidden = !mapHome; $('clock').hidden = mapHome; $('drive').hidden = mapHome;
+    $('homeMap').hidden = !mapHome; $('clock').hidden = mapHome; $('drive').hidden = v !== 'gauge';
+    each($('views').children, function (b) { b.className = b.getAttribute('data-w') === v ? 'on' : ''; });
     limitShow();
     ticks();
     fit();
@@ -579,6 +631,7 @@
     if (G.last) { speedShow(G.last.spd); tripShow(); } else { speedShow(0); tripShow(); }
     rShow();
     homeMap(mapHome);
+    camHome(v === 'cam');
     if (L.map) L.map.retheme();
   }
   // ---------- the live map on the home screen (the same map as the full screen, one canvas moved between them) ----------
@@ -621,6 +674,8 @@
     tire: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM11 5.3h2v2.2h-2zm0 11.2h2v2.2h-2zM5.3 11h2.2v2H5.3zm11.2 0h2.2v2h-2.2z"/></svg>',
     tent: '<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zm0 5.2L17.6 18H13v-5h-2v5H6.4z"/><path d="M1 21h22v1.5H1z"/></svg>',
     cam: '<svg viewBox="0 0 24 24"><path d="M4 7h3l2-2.5h6L17 7h3a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7zm8 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>',
+    apps: '<svg viewBox="0 0 24 24"><path d="M4 4h4.5v4.5H4zm5.8 0h4.4v4.5H9.8zm5.7 0H20v4.5h-4.5zM4 9.8h4.5v4.4H4zm5.8 0h4.4v4.4H9.8zm5.7 0H20v4.4h-4.5zM4 15.5h4.5V20H4zm5.8 0h4.4V20H9.8zm5.7 0H20V20h-4.5z"/></svg>',
+    dial: '<svg viewBox="0 0 24 24"><path d="M12 3.5a10 10 0 0 0-8 16h2.6a8 8 0 1 1 10.8 0H20a10 10 0 0 0-8-16z"/><path d="M16.9 8.2 13.6 14a2 2 0 1 1-1.5-1.2z"/></svg>',
     gear: '<svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>'
   };
 
@@ -653,11 +708,24 @@
   on($('setBtn'), 'click', settingsSheet);
   on($('tReset'), 'click', resetTrip);
   on($('aOk'), 'click', closeAlert);
-  on(window, 'resize', fit);
+  on(window, 'resize', function () {
+    var was = wide();
+    fit();
+    if (was !== wide()) applySettings();
+    dockApps();
+  });
+  // a wide screen: one touch changes what its left half shows, and it stays so
+  on($('views'), 'click', function (e) {
+    var b = closest(e.target, function (x) { return x.getAttribute && x.getAttribute('data-w'); });
+    if (!b || b.getAttribute('data-w') === view()) return;
+    S.home = b.getAttribute('data-w');
+    save('set', S);
+    applySettings();
+  });
   window.onBackKey = function () {
     if (!$('alert').hidden) { closeAlert(); return; }
     if (!$('sheet').hidden) { closeSheet(); return; }
-    if (scr) { if (scr === 'tv' && L.tv && L.tv.back()) return; closeScreen(); return; }
+    if (scr) { if (scr === 'tv' && L.tv && L.tv.back() || scr === 'yt' && L.yt.back()) return; closeScreen(); return; }
     N.call('home');
   };
   // keys (a keyboard on the unit, and the tests): M map, T TV, P play the first channel, C the dash cam, R records / stops, Esc back
@@ -684,6 +752,7 @@
     if (scr === name) return;
     if (scr) closeScreen();
     scr = name;
+    if (view() === 'cam' && DC) DC.close();                 // the camera rests under a full page
     $(name + 'Scr').hidden = false;
     if (L.map && name !== 'map') L.map.pause(true);          // the home map rests under the TV and YouTube
     if (name === 'tv') { L.tv.open(); return; }
@@ -699,6 +768,7 @@
     scr = '';
     lastMin = -1;
     if (L.map) L.map.pause(false);
+    if (view() === 'cam') camHome(true);
   }
   each(document.querySelectorAll('[data-close]'), function (b) { on(b, 'click', closeScreen); });
   on($('where'), 'click', function (e) { if (e.target.id !== 'setBtn') openScreen('map'); });
@@ -792,6 +862,21 @@
       if (k >= apps.length || $('sheet').hidden) return;
       var src = icon(apps[k].p), ph = $('pk' + k);
       if (src && ph) { var im = document.createElement('img'); im.src = src; ph.parentNode.replaceChild(im, ph); }
+      k++; setTimeout(next, 15);
+    })();
+  }
+  // every app on the unit, to open (a button of the wide home screen)
+  function drawer() {
+    if (!N.has) { toast('تفتح التطبيقات من الشاشة نفسها'); return; }
+    var apps = appList(), html = '<div class="grid">';
+    each(apps, function (a, i) { html += '<button class="ap" data-i="' + i + '"><span class="ph" id="dr' + i + '"></span><small>' + esc(a.l) + '</small></button>'; });
+    openSheet('تطبيقات الشاشة', html + '</div>', function (b) { var a = apps[+b.getAttribute('data-i')]; if (a) { closeSheet(); launch(a); } });
+    var k = 0;
+    (function next() {
+      var ph = $('dr' + k);
+      if (k >= apps.length || !ph) return;
+      var src = icon(apps[k].p);
+      if (src) { var im = document.createElement('img'); im.src = src; ph.parentNode.replaceChild(im, ph); }
       k++; setTimeout(next, 15);
     })();
   }
@@ -892,11 +977,13 @@
     else if (f === 'tpms') tires(false);
     else if (f === 'trips') tripsSheet();
     else if (f === 'cam') camSheet();
+    else if (f === 'apps') drawer();
   });
   // ---------- داش كام (js/dashcam.js, the same as رحلة 5's): the cameras record the road non-stop ----------
   var DC = window.DashCam ? window.DashCam({ call: function (c, a) { return L.N.has ? L.N.call(c, a) : ''; },
     toast: function (t) { L.toast(t); }, load: function (k, d) { return L.load(k, d); }, save: function (k, v) { L.save(k, v); },
-    dg: function (x) { return L.dg(x); }, esc: function (x) { return L.esc(x); } }) : null;
+    dg: function (x) { return L.dg(x); }, esc: function (x) { return L.esc(x); }, page: camSheet,
+    about: function () { var m = /Android ([\d.]+)/.exec(navigator.userAgent); return (m ? 'أندرويد ' + L.dg(m[1]) + ' — ' : '') + 'لايت ' + L.dg(VERSION); } }) : null;
   function camSheet() {
     if (!DC) return;
     if (!L.N.has) { L.toast('الداش كام يشتغل في شاشة السيارة'); return; }
@@ -916,7 +1003,7 @@
 
   // ---------- shared with map.js and tv.js ----------
   L.G = G; L.dist = dist; L.bearing = bearing; L.dg = dg; L.toast = toast; L.openSheet = openSheet;
-  L.closeSheet = closeSheet; L.esc = esc; L.radioStop = function () { if (R.on) rStop(); }; L.onFix = [];
+  L.closeSheet = closeSheet; L.esc = esc; L.wide = wide; L.radioStop = function () { if (R.on) rStop(); }; L.onFix = [];
   if (DC) L.onFix.push(function (f) { DC.fix(f); });      // hard braking keeps the dash cam's clips
   L.home = function () { return { lat: loc.lat, lon: loc.lon }; };
   L.isDay = function () { var t = P.t, n = Date.now(); return !!t && n >= t[1] && n < t[4]; };      // between sunrise and maghrib
@@ -925,7 +1012,7 @@
 
   // ---------- start ----------
   $('rNext').innerHTML = ICON.next;
-  each(document.querySelectorAll('#feat [data-ic]'), function (el) { el.innerHTML = ICON[el.getAttribute('data-ic')]; });
+  each(document.querySelectorAll('#feat [data-ic], #views [data-ic]'), function (el) { el.innerHTML = ICON[el.getAttribute('data-ic')]; });
   wxShow();
   setTimeout(function () { weather(false); }, 4000);
   var ytb = load('ytBack', null);           // back from a YouTube video: the list again
@@ -939,5 +1026,6 @@
   applySettings();
   dockApps();
   tick();
+  setTimeout(spread, 700);                  // once the fonts and the prayer line are in
   setTimeout(webGps, N.has ? 20000 : 0);
 })();

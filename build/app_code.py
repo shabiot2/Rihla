@@ -49,6 +49,7 @@ def build_classes():
     main = ClassDef(MAIN, ACT, ['Landroid/location/LocationListener;',
                                 'Landroid/speech/tts/TextToSpeech$OnInitListener;'])
     main.field('wv', 'Landroid/webkit/WebView;')
+    main.field('tb', 'Landroid/webkit/WebView;')    # the video's own page over a part of the screen (YouTube on a wide unit)
     main.field('lm', 'Landroid/location/LocationManager;')
     main.field('tts', 'Landroid/speech/tts/TextToSpeech;')
     main.field('tq', 'Ljava/lang/String;')      # what to say once the engine is up (the first words used to be lost)
@@ -93,10 +94,14 @@ def build_classes():
         :mix21
         const/16 v3, 100
         invoke-virtual {v1, v3}, Landroid/webkit/WebSettings;->setTextZoom(I)V
+        const/4 v3, 1
+        invoke-virtual {v1, v3}, Landroid/webkit/WebSettings;->setMinimumFontSize(I)V
+        invoke-virtual {v1, v3}, Landroid/webkit/WebSettings;->setMinimumLogicalFontSize(I)V
         new-instance v3, Ljava/lang/StringBuilder;
         invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
         invoke-virtual {v1}, Landroid/webkit/WebSettings;->getUserAgentString()Ljava/lang/String;
         move-result-object v4
+        sput-object v4, Lcom/carnav/camry/Tube;->ua:Ljava/lang/String;
         invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
         const-string v4, " CamryNav/3.0 (Android head unit; SDK "
         invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -152,6 +157,12 @@ def build_classes():
 
     main.method('onResume', [], 'V', 2, '''
         invoke-super {p0}, Landroid/app/Activity;->onResume()V
+        const/4 v0, 0
+        iput v0, p0, Lcom/carnav/camry/Main;->pz:I
+        iget-object v0, p0, Lcom/carnav/camry/Main;->tb:Landroid/webkit/WebView;
+        if-eqz v0, :novideo
+        invoke-virtual {v0}, Landroid/webkit/WebView;->onResume()V
+        :novideo
         invoke-virtual {p0}, Lcom/carnav/camry/Main;->startLoc()V
         const-string v0, "window.onAppResume&&onAppResume()"
         invoke-virtual {p0, v0}, Lcom/carnav/camry/Main;->js(Ljava/lang/String;)V
@@ -202,6 +213,109 @@ def build_classes():
         const-string v3, "https://com.othio.rihla.lite/"
         invoke-virtual {v0, v2, v3}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
         invoke-virtual {v1, p1, v0}, Landroid/webkit/WebView;->loadUrl(Ljava/lang/String;Ljava/util/Map;)V
+        const-string v0, "1"
+        return-object v0
+    ''')
+
+    # a video beside the page: its own WebView over the rectangle the page gives (the unit's pixels, from the top left).
+    #   "x,y,w,h|https://…" opens it there, "x,y,w,h" moves it, "hide" / "show" (it pauses meanwhile), "off" removes it
+    main.method('tube', [STR], STR, 11, '''
+        iget-object v0, p0, Lcom/carnav/camry/Main;->tb:Landroid/webkit/WebView;
+        const-string v1, "off"
+        invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+        move-result v1
+        if-eqz v1, :hide
+        if-eqz v0, :done
+        invoke-virtual {v0}, Landroid/webkit/WebView;->getParent()Landroid/view/ViewParent;
+        move-result-object v1
+        check-cast v1, Landroid/view/ViewGroup;
+        invoke-virtual {v1, v0}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
+        invoke-virtual {v0}, Landroid/webkit/WebView;->destroy()V
+        const/4 v0, 0
+        iput-object v0, p0, Lcom/carnav/camry/Main;->tb:Landroid/webkit/WebView;
+        goto :done
+        :hide
+        const-string v1, "hide"
+        invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+        move-result v1
+        if-eqz v1, :show
+        if-eqz v0, :done
+        const/4 v1, 4
+        invoke-virtual {v0, v1}, Landroid/webkit/WebView;->setVisibility(I)V
+        invoke-virtual {v0}, Landroid/webkit/WebView;->onPause()V
+        goto :done
+        :show
+        const-string v1, "show"
+        invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+        move-result v1
+        if-eqz v1, :place
+        if-eqz v0, :done
+        const/4 v1, 0
+        invoke-virtual {v0, v1}, Landroid/webkit/WebView;->setVisibility(I)V
+        invoke-virtual {v0}, Landroid/webkit/WebView;->onResume()V
+        goto :done
+        :place
+        const/16 v1, 0x7c
+        invoke-virtual {p1, v1}, Ljava/lang/String;->indexOf(I)I
+        move-result v1
+        move-object v2, p1
+        const/4 v3, 0
+        if-ltz v1, :rect
+        const/4 v4, 0
+        invoke-virtual {p1, v4, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+        move-result-object v2
+        add-int/lit8 v1, v1, 1
+        invoke-virtual {p1, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+        move-result-object v3
+        :rect
+        invoke-static {v2}, Lcom/carnav/camry/Eye;->ints(Ljava/lang/String;)[I
+        move-result-object v2
+        new-instance v5, Landroid/widget/FrameLayout$LayoutParams;
+        const/4 v4, 2
+        aget v6, v2, v4
+        const/4 v4, 3
+        aget v7, v2, v4
+        const/16 v8, 51
+        invoke-direct {v5, v6, v7, v8}, Landroid/widget/FrameLayout$LayoutParams;-><init>(III)V
+        const/4 v4, 0
+        aget v6, v2, v4
+        iput v6, v5, Landroid/view/ViewGroup$MarginLayoutParams;->leftMargin:I
+        const/4 v4, 1
+        aget v6, v2, v4
+        iput v6, v5, Landroid/view/ViewGroup$MarginLayoutParams;->topMargin:I
+        if-eqz v0, :make
+        invoke-virtual {v0, v5}, Landroid/webkit/WebView;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+        goto :placed
+        :make
+        if-eqz v3, :done
+        new-instance v0, Landroid/webkit/WebView;
+        invoke-direct {v0, p0}, Landroid/webkit/WebView;-><init>(Landroid/content/Context;)V
+        iput-object v0, p0, Lcom/carnav/camry/Main;->tb:Landroid/webkit/WebView;
+        const v6, 0xff000000
+        invoke-virtual {v0, v6}, Landroid/webkit/WebView;->setBackgroundColor(I)V
+        invoke-virtual {v0}, Landroid/webkit/WebView;->getSettings()Landroid/webkit/WebSettings;
+        move-result-object v6
+        const/4 v7, 1
+        invoke-virtual {v6, v7}, Landroid/webkit/WebSettings;->setJavaScriptEnabled(Z)V
+        invoke-virtual {v6, v7}, Landroid/webkit/WebSettings;->setDomStorageEnabled(Z)V
+        const/4 v7, 0
+        invoke-virtual {v6, v7}, Landroid/webkit/WebSettings;->setMediaPlaybackRequiresUserGesture(Z)V
+        new-instance v6, Lcom/carnav/camry/Tube;
+        invoke-direct {v6}, Lcom/carnav/camry/Tube;-><init>()V
+        invoke-virtual {v0, v6}, Landroid/webkit/WebView;->setWebViewClient(Landroid/webkit/WebViewClient;)V
+        new-instance v6, Lcom/carnav/camry/Face;
+        invoke-direct {v6}, Lcom/carnav/camry/Face;-><init>()V
+        invoke-virtual {v0, v6}, Landroid/webkit/WebView;->setWebChromeClient(Landroid/webkit/WebChromeClient;)V
+        invoke-virtual {p0, v0, v5}, Landroid/app/Activity;->addContentView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+        :placed
+        if-eqz v3, :done
+        new-instance v6, Ljava/util/HashMap;
+        invoke-direct {v6}, Ljava/util/HashMap;-><init>()V
+        const-string v7, "Referer"
+        const-string v8, "https://com.othio.rihla.lite/"
+        invoke-virtual {v6, v7, v8}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+        invoke-virtual {v0, v3, v6}, Landroid/webkit/WebView;->loadUrl(Ljava/lang/String;Ljava/util/Map;)V
+        :done
         const-string v0, "1"
         return-object v0
     ''')
@@ -375,7 +489,7 @@ def build_classes():
             ('wifi', True), ('bt', True), ('tts', True), ('vol', True), ('key', True), ('full', True),
             ('home', True), ('temp', True), ('sys', True), ('net', True), ('cache', True),
             ('radios', False), ('start', True), ('ls', True), ('perm', True), ('probe', True),
-            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True), ('del', True), ('video', True), ('web', True), ('cam', True)]
+            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True), ('del', True), ('video', True), ('web', True), ('cam', True), ('tube', True)]
     h = ['const-string v0, "ping"', S_EQ % ('v0', 'p1'), 'move-result v1', 'if-eqz v1, :c0',
          'const-string v0, "pong"', 'return-object v0']
     for k, (c, has_arg) in enumerate(cmds):
@@ -2154,15 +2268,26 @@ def build_classes():
         invoke-static {v3}, Lcom/carnav/camry/Sys;->serve(Ljava/io/File;)Landroid/webkit/WebResourceResponse;
         move-result-object v0
         return-object v0
-        :try_end
         :pass
-        const/4 v0, 0
+        invoke-interface {p2}, Landroid/webkit/WebResourceRequest;->getUrl()Landroid/net/Uri;
+        move-result-object v0
+        invoke-virtual {v0}, Landroid/net/Uri;->toString()Ljava/lang/String;
+        move-result-object v0
+        invoke-static {v0}, Lcom/carnav/camry/Tube;->embed(Ljava/lang/String;)Landroid/webkit/WebResourceResponse;
+        move-result-object v0
+        :try_end
         return-object v0
         :handler
         move-exception v0
         const/4 v0, 0
         return-object v0
         .catchall {:try_start .. :try_end} :handler
+    ''')
+    # the same for Android 4.4, which only knows this form
+    web.method('shouldInterceptRequest', ['Landroid/webkit/WebView;', STR], 'Landroid/webkit/WebResourceResponse;', 4, '''
+        invoke-static {p2}, Lcom/carnav/camry/Tube;->embed(Ljava/lang/String;)Landroid/webkit/WebResourceResponse;
+        move-result-object v0
+        return-object v0
     ''')
 
     # ---- Gnss: satellites seen / used by the head unit's GPS (API 24+) ----
@@ -2349,5 +2474,7 @@ def build_classes():
         const/4 v0, 1
         return v0
     ''')
+    from app_tube import tube_class, face_class, poster        # YouTube's player on old WebViews: Tube, Face
     from app_cam import cam_classes        # the dash cam: Cam (service), Rec (one camera), Boot, Main.cam
-    return [main, chrome, sys_, web, gnss, rcv, gps] + cam_classes(APP_ID, main)
+    poster(chrome)
+    return [main, chrome, sys_, web, gnss, rcv, gps, tube_class(), face_class()] + cam_classes(APP_ID, main)

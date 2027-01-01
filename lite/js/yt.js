@@ -14,7 +14,63 @@
     L.radioStop();
     L.N.call('web', url);
   }
-  function play(id) { open('https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3', id); }
+  // ---------- a wide screen: the video plays inside the page, on its left half, with the list beside it ----------
+  var now = null, big = false;
+  function split() { return L.wide() && L.N.has; }
+  function rect() {                // where the video goes, in the unit's own pixels
+    var r = $('ytBox').getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    return [r.left, r.top, r.width, r.height].map(function (x) { return Math.round(x * d); }).join(',');
+  }
+  function place() {
+    $('ytNow').hidden = !now;
+    $('ytScr').className = 'screen' + (now ? ' on' : '') + (now && big ? ' big' : '');
+    $('ytNow').querySelector('[data-y="big"]').textContent = big ? 'تصغير' : 'ملء الشاشة';
+  }
+  function show(id, url) {
+    var v = null;
+    each(items, function (x) { if (x.id === id) v = x; });
+    now = { id: id };
+    place();
+    $('ytT').textContent = v ? v.t : id ? '' : 'الحرم المكي مباشر';
+    L.radioStop();
+    L.N.call('tube', rect() + '|' + url);
+    mark();
+  }
+  function mark() {
+    each(document.querySelectorAll('#ytList .vid'), function (el) { el.className = 'vid' + (now && items[+el.getAttribute('data-i')].id === now.id ? ' on' : ''); });
+  }
+  function stop() {
+    if (!now) return;
+    now = null; big = false;
+    L.N.call('tube', 'off');
+    place(); mark();
+  }
+  on($('ytNow'), 'click', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-y');
+    if (!k || !now) return;
+    if (k === 'big') { big = !big; place(); L.N.call('tube', rect()); }
+    else if (k === 'off') stop();
+    else if (k === 'site') L.N.call('tube', rect() + '|' + (now.id ? 'https://m.youtube.com/watch?v=' + now.id : 'https://m.youtube.com/'));
+    else {
+      var at = -1;
+      each(items, function (x, i) { if (x.id === now.id) at = i; });
+      if (items[at + 1]) play(items[at + 1].id); else L.toast('ما فيه فيديو بعده في القائمة');
+    }
+  });
+  on(window, 'resize', function () { if (now) setTimeout(function () { if (now) L.N.call('tube', rect()); }, 300); });
+  // the prayer's call comes over the whole screen: the video waits behind it
+  Y.cover = function (b) { if (now) L.N.call('tube', b ? 'hide' : 'show'); };
+  Y.back = function () {           // the back key: small again, then the video goes, then the page
+    if (big) { big = false; place(); L.N.call('tube', rect()); return true; }
+    if (now) { stop(); return true; }
+    return false;
+  };
+
+  function play(id) {
+    var url = 'https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3';
+    if (split()) { show(id, url); return; }
+    open(url, id);
+  }
 
   // ---------- reading the results page ----------
   function unescape(s) {           // the mobile page keeps its data in a JavaScript string: \x22, \u0627, \\ …
@@ -86,6 +142,7 @@
     });
     $('ytList').innerHTML = html;
     $('ytList').scrollTop = 0;
+    mark();
   }
   function search(text) {
     text = String(text || '').replace(/^\s+|\s+$/g, '');
@@ -111,6 +168,7 @@
     while (el && el.getAttribute && !(el.getAttribute('data-i') || el.getAttribute('data-q') || el.getAttribute('data-live') || el.getAttribute('data-site') ||
       el.getAttribute('data-watch'))) el = el.parentNode;
     if (!el || !el.getAttribute) return;
+    if (el.getAttribute('data-live') && split()) { show('', LIVE); return; }
     if (el.getAttribute('data-watch')) open('https://m.youtube.com/watch?v=' + el.getAttribute('data-watch'));
     else if (el.getAttribute('data-live')) open(LIVE);
     else if (el.getAttribute('data-q')) search(el.getAttribute('data-q'));
@@ -124,7 +182,7 @@
     chips();
     if (items.length) render(); else msg('ابحث عن أي فيديو، أو اختر من فوق.');
   };
-  Y.close = function () { /* nothing running */ };
+  Y.close = stop;
   Y.restore = function (b) { q = b.q || ''; items = b.items || []; lastId = b.id || ''; $('ytQ').value = q; Y.open(); };
   Y.search = search;
   Y.playFirst = function () { if (items[0]) play(items[0].id); };

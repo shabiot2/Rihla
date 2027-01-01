@@ -10,6 +10,7 @@
     save: function (k, v) { App.store.set(k, v); },
     dg: function (x) { return App.d(x); },
     esc: App.esc,
+    about: function () { return App.android.name + ' — رحلة ' + App.d(App.VERSION); },
     say: function (t) { if (App.settings.voice !== false && App.nav && App.nav.say) App.nav.say(t); }
   }) : null;
   App.panelDefs.cam = {

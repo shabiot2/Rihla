@@ -11,8 +11,15 @@ Java equivalent (for reference):
     start(): clean the folder (oldest clips out while over the room or under 1 GB free), Camera.open(id),
       preview on a SurfaceTexture, MediaRecorder with the camera's 720p (else best) profile, a clip of ms, then
       onInfo(max duration) starts the next one. Any failure: stop, note it, try again in 15 s.
+  class Eye implements Runnable                   // what a camera sees, for the page: its preview texture read back
+    Eye(): an EGL context on a 640x360 pbuffer, a SurfaceTexture (the camera's preview goes there)
+    run(): the newest picture drawn small, read back, kept as a JPEG (j) with the camera's own time of it (ts)
   class Boot extends BroadcastReceiver            // the unit starts: the dash cam starts again if it was on
   Main.cam(arg): list | st | perm[|a] | dir | on|ids|a|ms|cap|x | off | rm|clips/NAME | keep
+    open|1  the app opens by itself when the unit starts (Boot; up to Android 9), open|0 not
+    look|N   opens camera N only to look at it (a Rec with look = 1: the preview, no recorder); look|off lets it go.
+             Nothing is opened while the recorder has that camera: see|N gives its picture
+    see|N    "<time>|<w>x<h>|<base64 jpeg>" of camera N (looked at, or being recorded), "!why" while there is none
 Clips: DCIM/Rihla/clips/yyyyMMdd_HHmmss_c<id>.mp4, kept ones in DCIM/Rihla/saved (never removed by the loop)."""
 from dex import ClassDef, ACC_PUBLIC, ACC_STATIC
 import dexcheck
@@ -20,6 +27,11 @@ import dexcheck
 CAM = 'Lcom/carnav/camry/Cam;'
 REC = 'Lcom/carnav/camry/Rec;'
 BOOT = 'Lcom/carnav/camry/Boot;'
+EYE = 'Lcom/carnav/camry/Eye;'
+ST = 'Landroid/graphics/SurfaceTexture;'
+EGL = 'Landroid/opengl/EGL14;'
+GL = 'Landroid/opengl/GLES20;'
+LOOK_W, LOOK_H = 640, 360
 MR = 'Landroid/media/MediaRecorder;'
 CP = 'Landroid/media/CamcorderProfile;'
 HW = 'Landroid/hardware/Camera;'
@@ -30,6 +42,14 @@ APPEND_S = 'Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/Stri
 
 dexcheck.SUPER.update({
     CAM: 'Landroid/app/Service;', REC: 'Ljava/lang/Object;', BOOT: 'Landroid/content/BroadcastReceiver;',
+    EYE: 'Ljava/lang/Object;', 'Landroid/hardware/Camera$Parameters;': 'Ljava/lang/Object;',
+    'Landroid/hardware/Camera$Size;': 'Ljava/lang/Object;', 'Ljava/nio/FloatBuffer;': 'Ljava/nio/Buffer;',
+    'Ljava/nio/ByteBuffer;': 'Ljava/nio/Buffer;', 'Ljava/nio/Buffer;': 'Ljava/lang/Object;',
+    'Ljava/nio/ByteOrder;': 'Ljava/lang/Object;',
+    'Landroid/opengl/EGLDisplay;': 'Landroid/opengl/EGLObjectHandle;',
+    'Landroid/opengl/EGLContext;': 'Landroid/opengl/EGLObjectHandle;',
+    'Landroid/opengl/EGLSurface;': 'Landroid/opengl/EGLObjectHandle;',
+    'Landroid/opengl/EGLObjectHandle;': 'Ljava/lang/Object;',
     MR: 'Ljava/lang/Object;', CP: 'Ljava/lang/Object;', HW: 'Ljava/lang/Object;',
     'Landroid/hardware/Camera$CameraInfo;': 'Ljava/lang/Object;',
     'Landroid/graphics/SurfaceTexture;': 'Ljava/lang/Object;', 'Landroid/view/Surface;': 'Ljava/lang/Object;',
@@ -45,6 +65,7 @@ dexcheck.IFACE |= {'Ljava/lang/Runnable;', 'Landroid/media/MediaRecorder$OnInfoL
                    'Landroid/media/MediaRecorder$OnErrorListener;', SP, ED}
 dexcheck.IMPLS[REC] = {'Ljava/lang/Runnable;', 'Landroid/media/MediaRecorder$OnInfoListener;',
                        'Landroid/media/MediaRecorder$OnErrorListener;'}
+dexcheck.IMPLS[EYE] = {'Ljava/lang/Runnable;'}
 dexcheck.IMPLS['Ljava/util/ArrayList;'] = {'Ljava/util/List;', 'Ljava/util/Collection;'}
 
 # the folder: DCIM/Rihla (v_out = the File)
@@ -88,7 +109,8 @@ def cam_classes(app_id, main):
     rec = ClassDef(REC, 'Ljava/lang/Object;', ['Ljava/lang/Runnable;', 'Landroid/media/MediaRecorder$OnInfoListener;',
                                                 'Landroid/media/MediaRecorder$OnErrorListener;'])
     for n, t in (('sv', CAM), ('id', 'I'), ('au', 'I'), ('ms', 'I'), ('cap', 'J'), ('dir', 'Ljava/io/File;'),
-                 ('hd', 'Landroid/os/Handler;'), ('on', 'I'), ('cm', HW), ('mr', MR), ('st', 'Landroid/graphics/SurfaceTexture;')):
+                 ('hd', 'Landroid/os/Handler;'), ('on', 'I'), ('cm', HW), ('mr', MR), ('st', 'Landroid/graphics/SurfaceTexture;'),
+                 ('eye', EYE), ('look', 'I'), ('er', 'Ljava/lang/String;')):
         rec.field(n, t)
     R = lambda f, t: 'Lcom/carnav/camry/Rec;->%s:%s' % (f, t)
 
@@ -108,8 +130,57 @@ def cam_classes(app_id, main):
         return-void
         :off
         invoke-virtual {p0}, Lcom/carnav/camry/Rec;->stop()V
+        iget-object v0, p0, %s
+        if-eqz v0, :gone
+        invoke-virtual {v0}, Lcom/carnav/camry/Eye;->free()V
+        const/4 v0, 0
+        iput-object v0, p0, %s
+        :gone
         return-void
-    ''' % R('on', 'I'))
+    ''' % (R('on', 'I'), R('eye', EYE), R('eye', EYE)))
+
+    # where the camera's preview goes: the Eye, or (no GL on the unit) a texture nobody reads, so it still records
+    rec.method('sight', [], ST, 4, '''
+        iget-object v0, p0, %(eye)s
+        if-nez v0, :has
+        :try_s
+        new-instance v0, Lcom/carnav/camry/Eye;
+        invoke-direct {v0}, Lcom/carnav/camry/Eye;-><init>()V
+        iput-object v0, p0, %(eye)s
+        :try_e
+        :has
+        iget-object v0, v0, Lcom/carnav/camry/Eye;->st:Landroid/graphics/SurfaceTexture;
+        return-object v0
+        :h
+        move-exception v0
+        new-instance v0, Landroid/graphics/SurfaceTexture;
+        const/16 v1, 10
+        invoke-direct {v0, v1}, Landroid/graphics/SurfaceTexture;-><init>(I)V
+        iput-object v0, p0, %(st)s
+        return-object v0
+        .catchall {:try_s .. :try_e} :h
+    ''' % {'eye': R('eye', EYE), 'st': R('st', ST)})
+
+    # the size of the preview, for the page
+    rec.method('size', [], 'V', 5, '''
+        :try_s
+        iget-object v0, p0, %(cm)s
+        invoke-virtual {v0}, Landroid/hardware/Camera;->getParameters()Landroid/hardware/Camera$Parameters;
+        move-result-object v0
+        invoke-virtual {v0}, Landroid/hardware/Camera$Parameters;->getPreviewSize()Landroid/hardware/Camera$Size;
+        move-result-object v0
+        iget-object v1, p0, %(eye)s
+        iget v2, v0, Landroid/hardware/Camera$Size;->width:I
+        iput v2, v1, Lcom/carnav/camry/Eye;->w:I
+        iget v2, v0, Landroid/hardware/Camera$Size;->height:I
+        iput v2, v1, Lcom/carnav/camry/Eye;->h:I
+        :try_e
+        return-void
+        :h
+        move-exception v0
+        return-void
+        .catchall {:try_s .. :try_e} :h
+    ''' % {'cm': R('cm', HW), 'eye': R('eye', EYE)})
 
     rec.method('go', [], 'V', 2, '''
         iget-object v0, p0, %s
@@ -126,23 +197,30 @@ def cam_classes(app_id, main):
         return-void
     ''' % (R('on', 'I'), R('hd', 'Landroid/os/Handler;')))
 
-    rec.method('later', [], 'V', 4, '''
+    rec.method('later', [], 'V', 5, '''
         iget v0, p0, %s
         if-eqz v0, :no
         iget-object v0, p0, %s
         invoke-virtual {v0, p0}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
+        iget v3, p0, %s
         const-wide/16 v1, 15000
+        if-eqz v3, :wait
+        const-wide/16 v1, 1500
+        :wait
         invoke-virtual {v0, p0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
         :no
         return-void
-    ''' % (R('on', 'I'), R('hd', 'Landroid/os/Handler;')))
+    ''' % (R('on', 'I'), R('hd', 'Landroid/os/Handler;'), R('look', 'I')))
 
     rec.method('note', ['Ljava/lang/String;'], 'V', 4, '''
+        iput-object p1, p0, %s
         iget-object v0, p0, %s
+        if-eqz v0, :alone
         iget v1, p0, %s
         invoke-virtual {v0, v1, p1}, Lcom/carnav/camry/Cam;->note(ILjava/lang/String;)V
+        :alone
         return-void
-    ''' % (R('sv', CAM), R('id', 'I')))
+    ''' % (R('er', 'Ljava/lang/String;'), R('sv', CAM), R('id', 'I')))
 
     rec.method('stop', [], 'V', 3, '''
         iget-object v0, p0, %(mr)s
@@ -294,25 +372,28 @@ def cam_classes(app_id, main):
         .catchall {:try_s .. :try_e} :h
     ''', flags=ACC_PUBLIC | ACC_STATIC)
 
-    rec.method('start', [], 'V', 13, '''
+    rec.method('start', [], 'V', 14, '''
         invoke-virtual {p0}, Lcom/carnav/camry/Rec;->stop()V
         iget v0, p0, %(on)s
         if-eqz v0, :off
         :try_s
+        iget v12, p0, %(look)s
+        if-nez v12, :nodir
         iget-object v0, p0, %(dir)s
         invoke-virtual {v0}, Ljava/io/File;->mkdirs()Z
         iget-wide v1, p0, %(cap)s
         invoke-static {v0, v1, v2}, Lcom/carnav/camry/Rec;->clean(Ljava/io/File;J)V
+        :nodir
         iget v3, p0, %(id)s
         invoke-static {v3}, Landroid/hardware/Camera;->open(I)Landroid/hardware/Camera;
         move-result-object v4
         iput-object v4, p0, %(cm)s
-        new-instance v5, Landroid/graphics/SurfaceTexture;
-        const/16 v6, 10
-        invoke-direct {v5, v6}, Landroid/graphics/SurfaceTexture;-><init>(I)V
-        iput-object v5, p0, %(st)s
+        invoke-virtual {p0}, Lcom/carnav/camry/Rec;->sight()Landroid/graphics/SurfaceTexture;
+        move-result-object v5
         invoke-virtual {v4, v5}, Landroid/hardware/Camera;->setPreviewTexture(Landroid/graphics/SurfaceTexture;)V
+        invoke-virtual {p0}, Lcom/carnav/camry/Rec;->size()V
         invoke-virtual {v4}, Landroid/hardware/Camera;->startPreview()V
+        if-nez v12, :off
         invoke-virtual {v4}, Landroid/hardware/Camera;->unlock()V
         new-instance v6, Landroid/media/MediaRecorder;
         invoke-direct {v6}, Landroid/media/MediaRecorder;-><init>()V
@@ -410,7 +491,7 @@ def cam_classes(app_id, main):
         invoke-virtual {p0}, Lcom/carnav/camry/Rec;->later()V
         return-void
         .catchall {:try_s .. :try_e} :h
-    ''' % {'on': R('on', 'I'), 'dir': R('dir', 'Ljava/io/File;'), 'cap': R('cap', 'J'), 'id': R('id', 'I'),
+    ''' % {'on': R('on', 'I'), 'look': R('look', 'I'), 'dir': R('dir', 'Ljava/io/File;'), 'cap': R('cap', 'J'), 'id': R('id', 'I'),
            'cm': R('cm', HW), 'st': R('st', 'Landroid/graphics/SurfaceTexture;'), 'mr': R('mr', MR), 'au': R('au', 'I'),
            'ms': R('ms', 'I'), 'app': APPEND_S})
 
@@ -439,10 +520,254 @@ def cam_classes(app_id, main):
         return-void
     ''' % APPEND_S)
 
+    # ------------------------------------------------------------------ Eye: what the camera sees, for the page
+    eye = ClassDef(EYE, 'Ljava/lang/Object;', ['Ljava/lang/Runnable;'])
+    for n, t in (('d', 'Landroid/opengl/EGLDisplay;'), ('c', 'Landroid/opengl/EGLContext;'), ('s', 'Landroid/opengl/EGLSurface;'),
+                 ('st', ST), ('p', 'I'), ('v', 'Ljava/nio/FloatBuffer;'), ('px', 'Ljava/nio/ByteBuffer;'),
+                 ('b', 'Landroid/graphics/Bitmap;'), ('m', '[F'), ('j', '[B'), ('ts', 'J'), ('busy', 'I'),
+                 ('er', 'Ljava/lang/String;'), ('w', 'I'), ('h', 'I')):
+        eye.field(n, t)
+    Y = lambda f, t: 'Lcom/carnav/camry/Eye;->%s:%s' % (f, t)
+    y = {k: Y(k, t) for k, t, _ in eye.fields}
+
+    eye.method('ints', ['Ljava/lang/String;'], '[I', 6, '''
+        const-string v0, ","
+        invoke-virtual {p0, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+        move-result-object v0
+        array-length v1, v0
+        new-array v2, v1, [I
+        const/4 v3, 0
+        :next
+        if-ge v3, v1, :all
+        aget-object v4, v0, v3
+        invoke-static {v4}, Ljava/lang/Integer;->decode(Ljava/lang/String;)Ljava/lang/Integer;
+        move-result-object v4
+        invoke-virtual {v4}, Ljava/lang/Integer;->intValue()I
+        move-result v4
+        aput v4, v2, v3
+        add-int/lit8 v3, v3, 1
+        goto :next
+        :all
+        return-object v2
+    ''', flags=ACC_PUBLIC | ACC_STATIC)
+
+    eye.method('shader', ['I', 'Ljava/lang/String;'], 'I', 3, '''
+        invoke-static {p0}, Landroid/opengl/GLES20;->glCreateShader(I)I
+        move-result v0
+        invoke-static {v0, p1}, Landroid/opengl/GLES20;->glShaderSource(ILjava/lang/String;)V
+        invoke-static {v0}, Landroid/opengl/GLES20;->glCompileShader(I)V
+        return v0
+    ''', flags=ACC_PUBLIC | ACC_STATIC)
+
+    ints = lambda r, t: '''
+        const-string %s, "%s"
+        invoke-static {%s}, Lcom/carnav/camry/Eye;->ints(Ljava/lang/String;)[I
+        move-result-object %s''' % (r, t, r, r)
+    par = lambda k, v: '''
+        const/16 v6, %s
+        const v7, %s
+        invoke-static {v5, v6, v7}, Landroid/opengl/GLES20;->glTexParameteri(III)V''' % (k, v)
+    eye.method('<init>', [], 'V', 13, '''
+        invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+        const/4 v0, 0
+        invoke-static {v0}, Landroid/opengl/EGL14;->eglGetDisplay(I)Landroid/opengl/EGLDisplay;
+        move-result-object v1
+        iput-object v1, p0, %(d)s
+        const/4 v2, 2
+        new-array v2, v2, [I
+        const/4 v3, 1
+        invoke-static {v1, v2, v0, v2, v3}, Landroid/opengl/EGL14;->eglInitialize(Landroid/opengl/EGLDisplay;[II[II)Z
+        move-object v4, v1''' % y
+        # 8 bits a colour, OpenGL ES 2, a pbuffer
+        + ints('v5', '0x3024,8,0x3023,8,0x3022,8,0x3021,8,0x3040,4,0x3033,1,0x3038') + '''
+        const/4 v6, 0
+        const/4 v9, 1
+        new-array v7, v9, [Landroid/opengl/EGLConfig;
+        const/4 v8, 0
+        new-array v10, v9, [I
+        const/4 v11, 0
+        invoke-static/range {v4 .. v11}, Landroid/opengl/EGL14;->eglChooseConfig(Landroid/opengl/EGLDisplay;[II[Landroid/opengl/EGLConfig;II[II)Z
+        aget-object v7, v7, v0
+        sget-object v8, Landroid/opengl/EGL14;->EGL_NO_CONTEXT:Landroid/opengl/EGLContext;''' + ints('v9', '0x3098,2,0x3038') + '''
+        invoke-static {v1, v7, v8, v9, v0}, Landroid/opengl/EGL14;->eglCreateContext(Landroid/opengl/EGLDisplay;Landroid/opengl/EGLConfig;Landroid/opengl/EGLContext;[II)Landroid/opengl/EGLContext;
+        move-result-object v8
+        iput-object v8, p0, %(c)s''' % y + ints('v9', '0x3057,%d,0x3056,%d,0x3038' % (LOOK_W, LOOK_H)) + '''
+        invoke-static {v1, v7, v9, v0}, Landroid/opengl/EGL14;->eglCreatePbufferSurface(Landroid/opengl/EGLDisplay;Landroid/opengl/EGLConfig;[II)Landroid/opengl/EGLSurface;
+        move-result-object v9
+        iput-object v9, p0, %(s)s
+        invoke-static {v1, v9, v9, v8}, Landroid/opengl/EGL14;->eglMakeCurrent(Landroid/opengl/EGLDisplay;Landroid/opengl/EGLSurface;Landroid/opengl/EGLSurface;Landroid/opengl/EGLContext;)Z
+        const/4 v3, 1
+        new-array v2, v3, [I
+        invoke-static {v3, v2, v0}, Landroid/opengl/GLES20;->glGenTextures(I[II)V
+        aget v4, v2, v0
+        const v5, 0x8D65
+        invoke-static {v5, v4}, Landroid/opengl/GLES20;->glBindTexture(II)V''' % y
+        + par('0x2801', '0x2601') + par('0x2800', '0x2601') + par('0x2802', '0x812F') + par('0x2803', '0x812F') + '''
+        new-instance v6, Landroid/graphics/SurfaceTexture;
+        invoke-direct {v6, v4}, Landroid/graphics/SurfaceTexture;-><init>(I)V
+        iput-object v6, p0, %(st)s
+        invoke-static {}, Landroid/opengl/GLES20;->glCreateProgram()I
+        move-result v4
+        iput v4, p0, %(p)s
+        const v5, 0x8B31
+        const-string v6, "attribute vec2 p;uniform mat4 m;varying vec2 t;void main(){gl_Position=vec4(p.x,-p.y,0.0,1.0);t=(m*vec4(p*0.5+0.5,0.0,1.0)).xy;}"
+        invoke-static {v5, v6}, Lcom/carnav/camry/Eye;->shader(ILjava/lang/String;)I
+        move-result v5
+        invoke-static {v4, v5}, Landroid/opengl/GLES20;->glAttachShader(II)V
+        const v5, 0x8B30
+        const-string v6, "#extension GL_OES_EGL_image_external : require\\nprecision mediump float;varying vec2 t;uniform samplerExternalOES s;void main(){gl_FragColor=texture2D(s,t);}"
+        invoke-static {v5, v6}, Lcom/carnav/camry/Eye;->shader(ILjava/lang/String;)I
+        move-result v5
+        invoke-static {v4, v5}, Landroid/opengl/GLES20;->glAttachShader(II)V
+        const-string v6, "p"
+        invoke-static {v4, v0, v6}, Landroid/opengl/GLES20;->glBindAttribLocation(IILjava/lang/String;)V
+        invoke-static {v4}, Landroid/opengl/GLES20;->glLinkProgram(I)V
+        const/16 v5, 32
+        invoke-static {v5}, Ljava/nio/ByteBuffer;->allocateDirect(I)Ljava/nio/ByteBuffer;
+        move-result-object v5
+        invoke-static {}, Ljava/nio/ByteOrder;->nativeOrder()Ljava/nio/ByteOrder;
+        move-result-object v6
+        invoke-virtual {v5, v6}, Ljava/nio/ByteBuffer;->order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;
+        move-result-object v5
+        invoke-virtual {v5}, Ljava/nio/ByteBuffer;->asFloatBuffer()Ljava/nio/FloatBuffer;
+        move-result-object v5
+        const/16 v9, 8
+        new-array v6, v9, [F''' % y + ints('v7', '-1,-1,1,-1,-1,1,1,1') + '''
+        const/4 v8, 0
+        :corner
+        if-ge v8, v9, :corners
+        aget v10, v7, v8
+        int-to-float v10, v10
+        aput v10, v6, v8
+        add-int/lit8 v8, v8, 1
+        goto :corner
+        :corners
+        invoke-virtual {v5, v6}, Ljava/nio/FloatBuffer;->put([F)Ljava/nio/FloatBuffer;
+        invoke-virtual {v5, v0}, Ljava/nio/Buffer;->position(I)Ljava/nio/Buffer;
+        iput-object v5, p0, %(v)s
+        const v5, %(bytes)d
+        invoke-static {v5}, Ljava/nio/ByteBuffer;->allocateDirect(I)Ljava/nio/ByteBuffer;
+        move-result-object v5
+        iput-object v5, p0, %(px)s
+        const/16 v5, %(W)d
+        const/16 v6, %(H)d
+        sget-object v7, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
+        invoke-static {v5, v6, v7}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
+        move-result-object v5
+        iput-object v5, p0, %(b)s
+        const/16 v5, 16
+        new-array v5, v5, [F
+        iput-object v5, p0, %(m)s
+        return-void
+    ''' % dict(y, W=LOOK_W, H=LOOK_H, bytes=LOOK_W * LOOK_H * 4))
+
+    eye.method('run', [], 'V', 13, '''
+        :try_s
+        iget-object v0, p0, %(d)s
+        iget-object v1, p0, %(s)s
+        iget-object v2, p0, %(c)s
+        invoke-static {v0, v1, v1, v2}, Landroid/opengl/EGL14;->eglMakeCurrent(Landroid/opengl/EGLDisplay;Landroid/opengl/EGLSurface;Landroid/opengl/EGLSurface;Landroid/opengl/EGLContext;)Z
+        iget-object v3, p0, %(st)s
+        invoke-virtual {v3}, Landroid/graphics/SurfaceTexture;->updateTexImage()V
+        invoke-virtual {v3}, Landroid/graphics/SurfaceTexture;->getTimestamp()J
+        move-result-wide v5
+        const-wide/16 v7, 0
+        cmp-long v0, v5, v7
+        if-eqz v0, :done
+        iget-wide v7, p0, %(ts)s
+        cmp-long v0, v5, v7
+        if-eqz v0, :done
+        iget-object v4, p0, %(m)s
+        invoke-virtual {v3, v4}, Landroid/graphics/SurfaceTexture;->getTransformMatrix([F)V
+        iput-wide v5, p0, %(ts)s
+        const/4 v0, 0
+        const/16 v1, %(W)d
+        const/16 v2, %(H)d
+        invoke-static {v0, v0, v1, v2}, Landroid/opengl/GLES20;->glViewport(IIII)V
+        iget v5, p0, %(p)s
+        invoke-static {v5}, Landroid/opengl/GLES20;->glUseProgram(I)V
+        const-string v6, "m"
+        invoke-static {v5, v6}, Landroid/opengl/GLES20;->glGetUniformLocation(ILjava/lang/String;)I
+        move-result v6
+        const/4 v7, 1
+        invoke-static {v6, v7, v0, v4, v0}, Landroid/opengl/GLES20;->glUniformMatrix4fv(IIZ[FI)V
+        const/4 v4, 0
+        const/4 v5, 2
+        const/16 v6, 0x1406
+        const/4 v7, 0
+        const/4 v8, 0
+        iget-object v9, p0, %(v)s
+        invoke-static/range {v4 .. v9}, Landroid/opengl/GLES20;->glVertexAttribPointer(IIIZILjava/nio/Buffer;)V
+        invoke-static {v0}, Landroid/opengl/GLES20;->glEnableVertexAttribArray(I)V
+        const/4 v4, 5
+        const/4 v5, 4
+        invoke-static {v4, v0, v5}, Landroid/opengl/GLES20;->glDrawArrays(III)V
+        const/4 v4, 0
+        const/4 v5, 0
+        const/16 v6, %(W)d
+        const/16 v7, %(H)d
+        const/16 v8, 0x1908
+        const/16 v9, 0x1401
+        iget-object v10, p0, %(px)s
+        invoke-virtual {v10, v0}, Ljava/nio/Buffer;->position(I)Ljava/nio/Buffer;
+        invoke-static/range {v4 .. v10}, Landroid/opengl/GLES20;->glReadPixels(IIIIIILjava/nio/Buffer;)V
+        invoke-virtual {v10, v0}, Ljava/nio/Buffer;->position(I)Ljava/nio/Buffer;
+        iget-object v1, p0, %(b)s
+        invoke-virtual {v1, v10}, Landroid/graphics/Bitmap;->copyPixelsFromBuffer(Ljava/nio/Buffer;)V
+        new-instance v2, Ljava/io/ByteArrayOutputStream;
+        invoke-direct {v2}, Ljava/io/ByteArrayOutputStream;-><init>()V
+        sget-object v3, Landroid/graphics/Bitmap$CompressFormat;->JPEG:Landroid/graphics/Bitmap$CompressFormat;
+        const/16 v4, 70
+        invoke-virtual {v1, v3, v4, v2}, Landroid/graphics/Bitmap;->compress(Landroid/graphics/Bitmap$CompressFormat;ILjava/io/OutputStream;)Z
+        invoke-virtual {v2}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+        move-result-object v2
+        iput-object v2, p0, %(j)s
+        :try_e
+        :done
+        const/4 v0, 0
+        iput v0, p0, %(busy)s
+        return-void
+        :h
+        move-exception v0
+        invoke-virtual {v0}, Ljava/lang/Object;->toString()Ljava/lang/String;
+        move-result-object v0
+        iput-object v0, p0, %(er)s
+        goto :done
+        .catchall {:try_s .. :try_e} :h
+    ''' % dict(y, W=LOOK_W, H=LOOK_H))
+
+    eye.method('free', [], 'V', 4, '''
+        :a_s
+        iget-object v0, p0, %(st)s
+        invoke-virtual {v0}, Landroid/graphics/SurfaceTexture;->release()V
+        :a_e
+        goto :a_ok
+        :a_h
+        move-exception v0
+        :a_ok
+        :b_s
+        iget-object v0, p0, %(d)s
+        sget-object v1, Landroid/opengl/EGL14;->EGL_NO_SURFACE:Landroid/opengl/EGLSurface;
+        sget-object v2, Landroid/opengl/EGL14;->EGL_NO_CONTEXT:Landroid/opengl/EGLContext;
+        invoke-static {v0, v1, v1, v2}, Landroid/opengl/EGL14;->eglMakeCurrent(Landroid/opengl/EGLDisplay;Landroid/opengl/EGLSurface;Landroid/opengl/EGLSurface;Landroid/opengl/EGLContext;)Z
+        iget-object v1, p0, %(s)s
+        invoke-static {v0, v1}, Landroid/opengl/EGL14;->eglDestroySurface(Landroid/opengl/EGLDisplay;Landroid/opengl/EGLSurface;)Z
+        iget-object v1, p0, %(c)s
+        invoke-static {v0, v1}, Landroid/opengl/EGL14;->eglDestroyContext(Landroid/opengl/EGLDisplay;Landroid/opengl/EGLContext;)Z
+        :b_e
+        return-void
+        :b_h
+        move-exception v0
+        return-void
+        .catchall {:a_s .. :a_e} :a_h
+        .catchall {:b_s .. :b_e} :b_h
+    ''' % y)
+
     # ------------------------------------------------------------------ Cam: the service
     cam = ClassDef(CAM, 'Landroid/app/Service;')
     cam.field('ht', 'Landroid/os/HandlerThread;')
     cam.field('recs', 'Ljava/util/ArrayList;')
+    cam.field('me', CAM, ACC_PUBLIC | ACC_STATIC)          # the running service, for the page's live picture
     C = lambda f, t: 'Lcom/carnav/camry/Cam;->%s:%s' % (f, t)
 
     cam.method('<init>', [], 'V', 1, '''
@@ -453,6 +778,31 @@ def cam_classes(app_id, main):
         const/4 v0, 0
         return-object v0
     ''')
+
+    # the recorder of a camera in the running service, or null
+    cam.method('find', ['I'], REC, 6, '''
+        sget-object v0, Lcom/carnav/camry/Cam;->me:Lcom/carnav/camry/Cam;
+        if-eqz v0, :none
+        iget-object v0, v0, %s
+        if-eqz v0, :none
+        invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
+        move-result v1
+        const/4 v2, 0
+        :loop
+        if-ge v2, v1, :none
+        invoke-virtual {v0, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+        move-result-object v3
+        check-cast v3, Lcom/carnav/camry/Rec;
+        iget v4, v3, %s
+        if-ne v4, p0, :next
+        return-object v3
+        :next
+        add-int/lit8 v2, v2, 1
+        goto :loop
+        :none
+        const/4 v0, 0
+        return-object v0
+    ''' % (C('recs', 'Ljava/util/ArrayList;'), R('id', 'I')), flags=ACC_PUBLIC | ACC_STATIC)
 
     cam.method('note', ['I', 'Ljava/lang/String;'], 'V', 8, PREFS.format(o='v0', z='v1', ctx='p0') + '''
         invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
@@ -507,6 +857,8 @@ def cam_classes(app_id, main):
 
     cam.method('onDestroy', [], 'V', 3, '''
         invoke-virtual {p0}, Lcom/carnav/camry/Cam;->stopAll()V
+        const/4 v0, 0
+        sput-object v0, Lcom/carnav/camry/Cam;->me:Lcom/carnav/camry/Cam;
         const/4 v0, -1
         const-string v1, "off"
         invoke-virtual {p0, v0, v1}, Lcom/carnav/camry/Cam;->note(ILjava/lang/String;)V
@@ -582,6 +934,7 @@ def cam_classes(app_id, main):
 
     # one Rec per camera of the settings, all on one thread of their own
     cam.method('begin', [SP], 'V', 16, '''
+        sput-object p0, Lcom/carnav/camry/Cam;->me:Lcom/carnav/camry/Cam;
         :try_s
         const-string v12, "a"
         const/4 v13, 0
@@ -666,6 +1019,25 @@ def cam_classes(app_id, main):
     ''')
     boot.method('onReceive', ['Landroid/content/Context;', 'Landroid/content/Intent;'], 'V', 7,
                 PREFS.format(o='v0', z='v1', ctx='p1') + '''
+        :try_o
+        const-string v1, "open"
+        const/4 v2, 0
+        invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+        move-result v1
+        if-eqz v1, :stay
+        new-instance v1, Landroid/content/Intent;
+        invoke-direct {v1}, Landroid/content/Intent;-><init>()V
+        const-string v2, "''' + app_id + '''"
+        const-string v3, "com.carnav.camry.Main"
+        invoke-virtual {v1, v2, v3}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+        const v2, 0x10000000
+        invoke-virtual {v1, v2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+        invoke-virtual {p1, v1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+        :try_p
+        goto :stay
+        :oh
+        move-exception v1
+        :stay
         const-string v1, "on"
         const/4 v2, 0
         invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
@@ -679,12 +1051,205 @@ def cam_classes(app_id, main):
         :h
         move-exception v0
         return-void
+        .catchall {:try_o .. :try_p} :oh
         .catchall {:try_s .. :try_e} :h
     ''')
+
+    # ------------------------------------------------------------------ Main: the live picture
+    main.field('lk', REC)                                    # the camera being looked at (no recording), on its own thread
+    main.field('lh', 'Landroid/os/HandlerThread;')
+    LK, LH = 'Lcom/carnav/camry/Main;->lk:' + REC, 'Lcom/carnav/camry/Main;->lh:Landroid/os/HandlerThread;'
+
+    # lets the looked-at camera go, and waits for it (the recorder may want it next)
+    main.method('unlook', [], 'V', 5, '''
+        iget-object v0, p0, %s
+        if-eqz v0, :none
+        invoke-virtual {v0}, Lcom/carnav/camry/Rec;->end()V
+        const/4 v0, 0
+        iput-object v0, p0, %s
+        iget-object v1, p0, %s
+        iput-object v0, p0, %s
+        :try_s
+        invoke-virtual {v1}, Landroid/os/HandlerThread;->quitSafely()Z
+        const-wide/16 v2, 2500
+        invoke-virtual {v1, v2, v3}, Ljava/lang/Thread;->join(J)V
+        :try_e
+        :none
+        return-void
+        :h
+        move-exception v0
+        return-void
+        .catchall {:try_s .. :try_e} :h
+    ''' % (LK, LK, LH, LH))
+
+    main.field('pz', 'I')                                   # 1 while another screen is in front: no camera is opened then
+    main.method('onPause', [], 'V', 2, '''
+        const/4 v0, 1
+        iput v0, p0, Lcom/carnav/camry/Main;->pz:I
+        invoke-virtual {p0}, Lcom/carnav/camry/Main;->unlook()V
+        iget-object v0, p0, Lcom/carnav/camry/Main;->tb:Landroid/webkit/WebView;
+        if-eqz v0, :novideo
+        invoke-virtual {v0}, Landroid/webkit/WebView;->onPause()V
+        :novideo
+        invoke-super {p0}, Landroid/app/Activity;->onPause()V
+        return-void
+    ''')
+
+    main.method('look', ['I'], 'Ljava/lang/String;', 6, '''
+        iget-object v0, p0, %(lk)s
+        if-eqz v0, :open
+        iget v1, v0, %(id)s
+        if-eq v1, p1, :ok
+        :open
+        iget v0, p0, Lcom/carnav/camry/Main;->pz:I
+        if-nez v0, :away
+        invoke-static {p1}, Lcom/carnav/camry/Cam;->find(I)Lcom/carnav/camry/Rec;
+        move-result-object v0
+        if-nez v0, :ok
+        invoke-virtual {p0}, Lcom/carnav/camry/Main;->unlook()V
+        new-instance v0, Landroid/os/HandlerThread;
+        const-string v1, "rihla-look"
+        invoke-direct {v0, v1}, Landroid/os/HandlerThread;-><init>(Ljava/lang/String;)V
+        invoke-virtual {v0}, Landroid/os/HandlerThread;->start()V
+        iput-object v0, p0, %(lh)s
+        new-instance v1, Landroid/os/Handler;
+        invoke-virtual {v0}, Landroid/os/HandlerThread;->getLooper()Landroid/os/Looper;
+        move-result-object v0
+        invoke-direct {v1, v0}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+        new-instance v0, Lcom/carnav/camry/Rec;
+        const/4 v2, 0
+        invoke-direct {v0, v2, p1}, Lcom/carnav/camry/Rec;-><init>(Lcom/carnav/camry/Cam;I)V
+        iput-object v1, v0, %(hd)s
+        const/4 v2, 1
+        iput v2, v0, %(look)s
+        iput-object v0, p0, %(lk)s
+        invoke-virtual {v0}, Lcom/carnav/camry/Rec;->go()V
+        :ok
+        const-string v0, "1"
+        return-object v0
+        :away
+        const-string v0, "0"
+        return-object v0
+    ''' % {'lk': LK, 'lh': LH, 'id': R('id', 'I'), 'hd': R('hd', 'Landroid/os/Handler;'), 'look': R('look', 'I')})
+
+    # the last picture of a camera, and asks for the next one
+    main.method('see', ['I'], 'Ljava/lang/String;', 9, '''
+        iget-object v0, p0, %(lk)s
+        if-eqz v0, :service
+        iget v1, v0, %(id)s
+        if-eq v1, p1, :got
+        :service
+        invoke-static {p1}, Lcom/carnav/camry/Cam;->find(I)Lcom/carnav/camry/Rec;
+        move-result-object v0
+        if-nez v0, :got
+        const-string v0, ""
+        return-object v0
+        :got
+        iget-object v1, v0, %(eye)s
+        iget-object v2, v0, %(er)s
+        if-eqz v1, :why
+        iget v3, v1, Lcom/carnav/camry/Eye;->busy:I
+        if-nez v3, :asked
+        const/4 v3, 1
+        iput v3, v1, Lcom/carnav/camry/Eye;->busy:I
+        iget-object v3, v0, %(hd)s
+        invoke-virtual {v3, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+        :asked
+        iget-object v4, v1, Lcom/carnav/camry/Eye;->j:[B
+        if-nez v4, :picture
+        iget-object v3, v1, Lcom/carnav/camry/Eye;->er:Ljava/lang/String;
+        if-eqz v3, :why
+        move-object v2, v3
+        :why
+        new-instance v3, Ljava/lang/StringBuilder;
+        invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+        const-string v1, "!"
+        invoke-virtual {v3, v1}, %(app)s
+        if-eqz v2, :said
+        invoke-virtual {v3, v2}, %(app)s
+        :said
+        invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+        move-result-object v0
+        return-object v0
+        :picture
+        new-instance v3, Ljava/lang/StringBuilder;
+        invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+        iget-wide v5, v1, Lcom/carnav/camry/Eye;->ts:J
+        invoke-virtual {v3, v5, v6}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+        const-string v2, "|"
+        invoke-virtual {v3, v2}, %(app)s
+        iget v5, v1, Lcom/carnav/camry/Eye;->w:I
+        invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+        const-string v5, "x"
+        invoke-virtual {v3, v5}, %(app)s
+        iget v5, v1, Lcom/carnav/camry/Eye;->h:I
+        invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+        invoke-virtual {v3, v2}, %(app)s
+        const/4 v5, 2
+        invoke-static {v4, v5}, Landroid/util/Base64;->encodeToString([BI)Ljava/lang/String;
+        move-result-object v5
+        invoke-virtual {v3, v5}, %(app)s
+        invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+        move-result-object v0
+        return-object v0
+    ''' % {'lk': LK, 'id': R('id', 'I'), 'eye': R('eye', EYE), 'er': R('er', 'Ljava/lang/String;'),
+           'hd': R('hd', 'Landroid/os/Handler;'), 'app': APPEND_S})
 
     # ------------------------------------------------------------------ Main.cam: the page's commands
     main.method('cam', ['Ljava/lang/String;'], 'Ljava/lang/String;', 15, '''
         :try_s
+        const-string v0, "open|"
+        invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+        move-result v0
+        if-eqz v0, :not_open
+        const/4 v0, 5
+        invoke-virtual {p1, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+        move-result-object v0
+        invoke-static {v0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+        move-result v2
+        ''' + PREFS.format(o='v7', z='v8', ctx='p0') + '''
+        invoke-interface {v7}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+        move-result-object v1
+        const-string v0, "open"
+        invoke-interface {v1, v0, v2}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+        invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->commit()Z
+        const-string v0, "1"
+        return-object v0
+        :not_open
+        const-string v0, "see|"
+        invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+        move-result v0
+        if-eqz v0, :not_see
+        const/4 v0, 4
+        invoke-virtual {p1, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+        move-result-object v0
+        invoke-static {v0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+        move-result v0
+        invoke-virtual {p0, v0}, Lcom/carnav/camry/Main;->see(I)Ljava/lang/String;
+        move-result-object v0
+        return-object v0
+        :not_see
+        const-string v0, "look|"
+        invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+        move-result v0
+        if-eqz v0, :not_look
+        const/4 v0, 5
+        invoke-virtual {p1, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+        move-result-object v0
+        const-string v1, "off"
+        invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+        move-result v1
+        if-eqz v1, :look_at
+        invoke-virtual {p0}, Lcom/carnav/camry/Main;->unlook()V
+        const-string v0, "1"
+        return-object v0
+        :look_at
+        invoke-static {v0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+        move-result v0
+        invoke-virtual {p0, v0}, Lcom/carnav/camry/Main;->look(I)Ljava/lang/String;
+        move-result-object v0
+        return-object v0
+        :not_look
         const-string v0, "list"
         invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
         move-result v0
@@ -797,7 +1362,7 @@ def cam_classes(app_id, main):
         invoke-interface {v10}, Landroid/content/SharedPreferences$Editor;->commit()Z
         new-instance v0, Landroid/content/Intent;
         invoke-direct {v0}, Landroid/content/Intent;-><init>()V
-        const-string v1, "APP_ID"
+        const-string v1, "''' + app_id + '''"
         const-string v2, "com.carnav.camry.Cam"
         invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
         invoke-virtual {p0, v0}, Landroid/app/Activity;->stopService(Landroid/content/Intent;)Z
@@ -931,6 +1496,6 @@ def cam_classes(app_id, main):
         move-result-object v0
         return-object v0
         .catchall {:try_s .. :try_e} :h
-    '''.replace('APP_ID', app_id) % {'app': APPEND_S})
+    ''' % {'app': APPEND_S})
 
-    return [rec, cam, boot]
+    return [rec, eye, cam, boot]
