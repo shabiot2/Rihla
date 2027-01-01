@@ -68,7 +68,12 @@ class Page:
     """The app's page over the WebView's own debugging socket (open on emulator images only)."""
 
     def __init__(self):
-        self.n, self.errors, tabs = 0, [], None
+        self.n, self.errors = 0, []
+        self.find()
+        self.open()
+
+    def find(self):
+        tabs = None
         for _ in range(60):
             pid = adb('shell', 'pidof', APP)
             if pid.isdigit():
@@ -83,7 +88,6 @@ class Page:
         if not tabs:
             raise SystemExit('the page did not open')
         self.url = tabs[0]['webSocketDebuggerUrl']
-        self.open()
 
     def open(self):
         try:
@@ -105,6 +109,12 @@ class Page:
             why()
             self.ws.close()
             self.ws = websocket.create_connection(self.url, suppress_origin=True, timeout=120)
+            return self.send(method, params)
+        except (websocket.WebSocketConnectionClosedException, ConnectionError, OSError) as e:   # the debugging line dropped
+            print('the DevTools line dropped (%s): opening it again' % e, flush=True)
+            time.sleep(3)
+            self.find()
+            self.open()
             return self.send(method, params)
 
     def send(self, method, params):
