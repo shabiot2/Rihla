@@ -20,7 +20,7 @@
   };
   function add(s, g) {
     var l = list();
-    l.unshift({ t: Date.now(), s: s, g: g, l: Math.round(s / price(g) * 100) / 100, k: Math.round(App.tasks.gpsKm() * 10) / 10 });
+    l.unshift({ t: Date.now(), s: s, g: g, l: Math.round(s / price(g) * 100) / 100, k: Math.round(App.care.gpsKm() * 10) / 10 });
     App.store.set('fuel', l.slice(0, KEEP));
     App.toast('انحفظت: ' + App.d(s) + ' ريال، ' + App.d((s / price(g)).toFixed(1)) + ' لتر');
   }

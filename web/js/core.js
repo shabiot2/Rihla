@@ -23,7 +23,7 @@ var App = window.App = {};
   };
 
   // ---------- native bridge (prompt() is intercepted by the Android shell) ----------
-  App.VERSION = '5.1.0';
+  App.VERSION = '5.2.0';
   App.ID = 'com.othio.rihla5';
   // what Android knew رحلة as before: رحلة 4 (com.othio.rihla, signed with another key) and before 4.0 com.carnav.camry.
   // They stay on the unit next to رحلة 5 until removed
@@ -70,9 +70,9 @@ var App = window.App = {};
   var DEFAULTS = {
     digits: 'latn', clock24: false, mapStyle: 'auto', headingUp: true,
     speedLimit: 120, speedAlert: true, voice: true, adhanChime: true,
-    offsets: [0, 0, 0, 0, 0, 0], radioApp: '', btApp: '', fanApp: '', favs: [],
-    theme: 'qumra', dayMode: 'auto', roadLimit: true, camAlert: true, wayPrayer: true, fuelType: 91, fuelPrice: null, customAccent: '#56c8f5', autoOccasion: true, themeLocked: false, car: null, onboarded: 0,
-    prePrayer: 10, adhkarRemind: true, autoFriday: true, fridayRemind: true, introSound: true, adhkarScale: 1, briefing: true, fanAlert: true, fanLimit: 75, maint: {}, odo: null,
+    offsets: [0, 0, 0, 0, 0, 0], radioApp: '', btApp: '', favs: [],
+    theme: 'qumra', dayMode: 'auto', roadLimit: true, camAlert: true, wayPrayer: true, fuelType: 91, fuelPrice: null, customAccent: '#56c8f5', car: null, onboarded: 0,
+    prePrayer: 10, adhkarRemind: true, fridayRemind: true, introSound: true, adhkarScale: 1, maint: {}, odo: null,
     home: null, work: null, recents: [], full: false, stations: [], lastStation: null, mapBig: false,
     maps: false, navApp: 'auto', shortcuts: null, radioBack: false,
     elKey: '', elVoice: '', elModel: 'eleven_multilingual_v2', elOn: true, elVoiceName: '', carplayApp: '', calm: true, prayManual: false, photoCap: 'بناتي', storyDirs: null, sleepMin: 0, restMin: 120

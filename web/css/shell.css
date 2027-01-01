@@ -6,15 +6,12 @@
 @font-face { font-family: "Tajawal"; src: url("../fonts/Tajawal-Regular.ttf"); font-weight: 400; }
 @font-face { font-family: "Tajawal"; src: url("../fonts/Tajawal-Bold.ttf"); font-weight: 700; }
 @font-face { font-family: "Tajawal"; src: url("../fonts/Tajawal-ExtraBold.ttf"); font-weight: 800; }
-@font-face { font-family: "Cairo"; src: url("../fonts/Cairo.ttf"); font-weight: 200 1000; }
 @font-face { font-family: "Amiri"; src: url("../fonts/Amiri-Regular.ttf"); font-weight: 400; }
 @font-face { font-family: "Readex Pro"; src: url("../fonts/ReadexPro.ttf"); font-weight: 160 700; }
 @font-face { font-family: "Alexandria"; src: url("../fonts/Alexandria.ttf"); font-weight: 100 900; }
 @font-face { font-family: "Changa"; src: url("../fonts/Changa.ttf"); font-weight: 200 800; }
 @font-face { font-family: "Orbitron"; src: url("../fonts/Orbitron.ttf"); font-weight: 400 900; }
 @font-face { font-family: "El Messiri"; src: url("../fonts/ElMessiri.ttf"); font-weight: 400 700; }
-@font-face { font-family: "Aref Ruqaa"; src: url("../fonts/ArefRuqaa-Regular.ttf"); font-weight: 400; }
-@font-face { font-family: "Aref Ruqaa"; src: url("../fonts/ArefRuqaa-Bold.ttf"); font-weight: 700; }
 @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../fonts/IBMPlexSansArabic-Light.ttf"); font-weight: 300; }
 @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../fonts/IBMPlexSansArabic-Regular.ttf"); font-weight: 400; }
 @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../fonts/IBMPlexSansArabic-SemiBold.ttf"); font-weight: 600; }
@@ -23,7 +20,7 @@
 
 :root {
   --f-ui: "Tajawal", "Noto Sans Arabic", sans-serif;
-  --f-disp: "Cairo", "Tajawal", sans-serif;
+  --f-disp: "Readex Pro", "Tajawal", sans-serif;
   --f-naskh: "Amiri", "Noto Naskh Arabic", serif;
   --f-clock: var(--f-disp);
   --f-latin: var(--f-disp);
@@ -89,8 +86,6 @@ h1, h2, h3 { font-family: var(--f-disp); }
 .car-chip b { display: block; font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .car-chip small { display: block; font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .badge-logo.bl-chip { width: 2.7rem; height: 2.7rem; }
-.occ-chip { padding: .3rem .95rem; border-radius: 99px; font-size: .88rem; font-weight: 700; white-space: nowrap;
-  background: rgba(var(--accent-rgb), .14); border: 1px solid rgba(var(--accent-rgb), .45); }
 #bar .net-chip { margin: 0; font-size: .85rem; padding: .3rem .8rem; }
 #bar .net-chip .ic { width: 1.1rem; height: 1.1rem; }
 .weather { font-size: .95rem; white-space: nowrap; color: var(--text); }
@@ -102,8 +97,6 @@ body.is-offline .weather { opacity: .45; }
 .st { width: 1.35rem; height: 1.35rem; color: var(--dim); transition: color .3s; }
 .st.on { color: var(--text); } .st.ok { color: var(--ok); } .st.acc { color: var(--accent); } .st.hot { color: var(--danger); }
 .st.blink { animation: blink 1.4s infinite; }
-#fanLbl { font-size: .82rem; color: var(--muted); font-weight: 700; }
-#fanLbl:empty { display: none; }
 
 /* ---------- home grid: every skin places these areas its own way ---------- */
 #home { display: grid; gap: var(--gap); padding: .1rem var(--pad) var(--pad); }

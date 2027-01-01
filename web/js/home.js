@@ -1,5 +1,5 @@
 /* home.js — the home screen: clock & greeting, each skin's drawing of the prayer day (ring, sun path,
-   neon road, watch dial, rainbow, mihrab), the background scenes, the dune sky that follows the real sun,
+   neon road, watch dial, rainbow), the background scenes, the dune sky that follows the real sun,
    the CarPlay launcher, shortcuts, the smart card and the photo frame of «بناتي». */
 (function () {
   'use strict';
@@ -25,11 +25,8 @@
   function greeting(now) {
     var h = now.getHours(), k = App.theme.key, name = String(App.car.get().driver || '').trim(), g;
     if (k === 'girls') g = h < 12 ? 'صباح الورد' : h < 18 ? 'مساء الفل' : 'تصبحون على خير';
-    else if (k === 'friday') g = 'جمعة مباركة';
-    else if (k === 'national') g = 'دام عزّك يا وطن';
-    else if (k === 'founding') g = 'يوم بدينا';
     else g = h < 4 ? 'ليلة هادئة' : h < 12 ? 'صباح الخير' : h < 16 ? 'يومك سعيد' : h < 19 ? 'مساء النور' : 'مساء الخير';
-    return name && k !== 'national' && k !== 'founding' ? g + ' يا ' + name : g;
+    return name ? g + ' يا ' + name : g;
   }
   function tick() {
     var now = new Date(), ap = App.ampm(now);
@@ -332,41 +329,6 @@
     return svg(w, h, o);
   };
 
-  // ---------- الجمعة: a mihrab with a lamp; the five prayers as medallions along its base ----------
-  VIZ.arch = function (w, h, now) {
-    var d = day(now), t = d.t, rem = REM(), cx = w / 2;
-    var aw = Math.min(w * .94, h * .9), L = (w - aw) / 2, Rr = L + aw, base = h - 2, top = 4, ah = base - top;
-    var spring = base - ah * .5;
-    function arch(ins) {
-      var l = L + ins, r = Rr - ins, tp = top + ins * 1.4;
-      return 'M' + f1(l) + ' ' + base + 'V' + f1(spring) + 'C' + f1(l) + ' ' + f1(spring - ah * .27) + ' ' + f1(cx - aw * .09) + ' ' + f1(tp + ah * .1) + ' ' + cx + ' ' + f1(tp) +
-        'C' + f1(cx + aw * .09) + ' ' + f1(tp + ah * .1) + ' ' + f1(r) + ' ' + f1(spring - ah * .27) + ' ' + f1(r) + ' ' + f1(spring) + 'V' + base;
-    }
-    var o = '<defs><linearGradient id="aF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".16"/><stop offset=".55" stop-color="#0b3d2e" stop-opacity=".15"/>' +
-      '<stop offset="1" stop-color="#03140e" stop-opacity=".45"/></linearGradient><radialGradient id="aL"><stop offset="0" stop-color="#fff2b8"/><stop offset=".4" stop-color="#ffcc5c" stop-opacity=".5"/>' +
-      '<stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient></defs>';
-    o += '<path d="' + arch(9) + 'Z" fill="url(#aF)"/>';
-    o += '<path d="' + arch(0) + '" fill="none" stroke="#e3be6a" stroke-width="2.4"/><path d="' + arch(9) + '" fill="none" stroke="#e3be6a" stroke-opacity=".55" stroke-width="1.2"/>' +
-      '<path d="' + arch(15) + '" fill="none" stroke="#e3be6a" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray=".1 7" stroke-linecap="round"/>';
-    // the lamp hanging from the apex
-    var ly = top + ah * .2;
-    o += '<path d="M' + cx + ' ' + f1(top + 18) + 'V' + f1(ly - 8) + '" stroke="#c9a04e" stroke-width="1.2"/><circle cx="' + cx + '" cy="' + f1(ly + 6) + '" r="' + f1(rem * 2.6) + '" fill="url(#aL)" opacity=".7"/>' +
-      '<path d="M' + f1(cx - 6) + ' ' + f1(ly - 8) + 'h12l3 5h-18z" fill="#e3be6a"/><path d="M' + f1(cx - 9) + ' ' + f1(ly - 3) + 'h18l-3 16h-12z" fill="#ffd27a" fill-opacity=".35" stroke="#e3be6a" stroke-width="1.3"/>' +
-      '<ellipse cx="' + cx + '" cy="' + f1(ly + 5) + '" rx="2.6" ry="4.4" fill="#fff4c2"/><path d="M' + f1(cx - 4) + ' ' + f1(ly + 13) + 'h8l-2 4h-4z" fill="#e3be6a"/>';
-    // medallions
-    var five = [0, 2, 3, 4, 5], inner = aw - 34, mw = inner / 5, my = base - rem * 2.3;
-    five.forEach(function (i, k) {
-      var x = L + 17 + inner - mw * (k + .5), c = cls(i, d, now), on = c === 'next';
-      o += '<rect x="' + f1(x - mw * .44) + '" y="' + f1(my - rem * .95) + '" width="' + f1(mw * .88) + '" height="' + f1(rem * 1.9) + '" rx="' + f1(rem * .95) + '" fill="' +
-        (on ? '#e3be6a' : 'rgba(5,32,24,.85)') + '" stroke="#e3be6a" stroke-opacity="' + (c === 'past' ? .3 : .8) + '" stroke-width="1.2"/>' +
-        '<text x="' + f1(x) + '" y="' + f1(my + rem * .33) + '" text-anchor="middle" style="font-family:var(--f-ui);font-weight:700;font-size:' + f1(rem * .82) + 'px" fill="' +
-        (on ? '#1d1606' : c === 'past' ? '#7f8a6f' : '#fbf4e2') + '">' + App.esc(d.name(i)) + '</text>' +
-        '<text x="' + f1(x) + '" y="' + f1(my + rem * 1.95) + '" text-anchor="middle" style="font-size:' + f1(rem * .76) + 'px" fill="' + (on ? '#ffe6a8' : '#c9bf9b') + '">' +
-        App.hm(i === 0 && d.nx.tomorrow ? d.nx.t : t[i]) + '</text>';
-    });
-    return svg(w, h, o);
-  };
-
   // ---------- زجاج: one glass arc of light from Fajr to Isha, beads for the prayers, a glowing orb for now ----------
   VIZ.halo = function (w, h, now) {
     var d = day(now), t = d.t, rem = REM(), cx = w / 2, cy = h - rem * 1.2, o = '';
@@ -523,15 +485,6 @@
     return '<svg class="nmtn" viewBox="0 0 1200 160" preserveAspectRatio="none"><path d="M0 160V118L70 92 130 112 210 60 280 104 340 84 420 120 480 98 540 112 600 70 660 108 720 92 790 116 860 56 930 100 1000 86 1060 110 1130 74 1200 104V160Z" ' +
       'fill="#12032a" stroke="#ff2bd6" stroke-opacity=".75" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
   }
-  function lantern(c) {
-    return '<i class="lantern ' + c + '"><svg viewBox="0 0 44 140"><defs><radialGradient id="lg' + c + '"><stop offset="0" stop-color="#fff2b8" stop-opacity=".95"/>' +
-      '<stop offset=".5" stop-color="#ffcc5c" stop-opacity=".45"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient></defs>' +
-      '<path d="M22 0V60" stroke="#c9a04e" stroke-width="1.1"/><circle cx="22" cy="91" r="34" fill="url(#lg' + c + ')" opacity=".6"/>' +
-      '<circle cx="22" cy="58" r="3" fill="none" stroke="#e3be6a" stroke-width="1.4"/><path d="M15 67h14l-3-6h-8z" fill="#e3be6a"/>' +
-      '<path d="M14 69h16l5 14-5 29H14L9 83z" fill="#ffd27a" fill-opacity=".22" stroke="#e3be6a" stroke-width="1.5"/>' +
-      '<path d="M22 69v43M9 83h26M11.5 98h21" stroke="#e3be6a" stroke-opacity=".55" stroke-width="1"/><ellipse cx="22" cy="91" rx="3.4" ry="6" fill="#fff3bf"/>' +
-      '<path d="M15 112h14l-3 6h-8z" fill="#e3be6a"/><path d="M22 118v7" stroke="#e3be6a" stroke-width="1.4"/><circle cx="22" cy="128" r="2.4" fill="#e3be6a"/></svg></i>';
-  }
   function girlsScene() {
     var r = rnd(11), o = '<i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><i class="cloud c4"></i>';
     var star = '<svg viewBox="0 0 24 24"><path d="M12 1.5c.7 5.6 4.9 9.8 10.5 10.5-5.6.7-9.8 4.9-10.5 10.5C11.3 16.9 7.1 12.7 1.5 12 7.1 11.3 11.3 7.1 12 1.5z" fill="FILL"/></svg>';
@@ -549,17 +502,13 @@
         '<i class="oroad"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M-20 170 Q500 40 1020 170" fill="none" stroke="#a8f0e6" ' +
         'stroke-width="6" stroke-linecap="round" stroke-dasharray="46 34"/></svg></i>';
     },
-    orbit: function () { return '<i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i>' + stars(110, 1, 7); },
-    national: function () { return '<i class="fx-pat"></i><i class="sweep"></i>'; },
     dune: function () { return '<i class="sky"></i>' + stars(90, .6, 3) + dunes(); },
-    founding: function () { return '<i class="sky"></i>' + stars(70, .55, 5) + dunes(); },
     neon: function () { return stars(90, .6, 9) + '<i class="nsun-glow"></i><i class="nsun"></i><i class="nhaze"></i>' + mountains() + '<div class="nfloor"><i class="ngrid"></i></div>'; },
     luxe: function () { return '<i class="lsheen"></i>'; },
     pure: function () { return ''; },
     tablon: function () { return ''; },
     girls: girlsScene,
-    glass: function () { return '<i class="gbg" id="gbg"></i><i class="gshade"></i><i class="gorb o1"></i><i class="gorb o2"></i><i class="gorb o3"></i><i class="gsheen"></i>'; },
-    friday: function () { return '<i class="fx-pat"></i><i class="fglow"></i>' + lantern('l1') + lantern('l2'); }
+    glass: function () { return '<i class="gbg" id="gbg"></i><i class="gshade"></i><i class="gorb o1"></i><i class="gorb o2"></i><i class="gorb o3"></i><i class="gsheen"></i>'; }
   };
   function scene() {
     var k = App.theme.key, fx = $('fx');
@@ -667,18 +616,20 @@
     'rihla:bt': { l: 'البلوتوث', ic: 'bt', go: function () { App.system.openBtApp(); } },
     'rihla:adhkar': { l: 'الأذكار', ic: 'book', go: function () { App.panels.open('adhkar'); } },
     'rihla:cam': { l: 'داش كام', ic: 'camera', go: function () { App.panels.open('cam'); } },
-    'rihla:ask': { l: 'اسأل رحلة', ic: 'ask', go: function () { if (App.stories) App.stories.openAsk(); } },
+    'rihla:car': { l: 'سيارتي', ic: 'car', go: function () { App.panels.open('car'); } },
     'rihla:apps': { l: 'الكل', ic: 'apps', go: function () { App.panels.open('apps'); } }
   };
   function installed() { return App.Native.has ? App.system.apps() : []; }
   function defaults() {
     var apps = installed(), has = function (p) { return apps.some(function (a) { return a.p === p; }); };
-    var list = ['rihla:radio', 'rihla:cam'].concat(KNOWN.filter(has));
+    var list = ['rihla:radio'].concat(KNOWN.filter(has));
     (App.settings.favs || []).forEach(function (p) { if (list.indexOf(p) < 0 && has(p)) list.push(p); });
-    ['rihla:stories', 'rihla:bt', 'rihla:adhkar', 'rihla:ask'].forEach(function (b) { if (list.length < 8) list.push(b); });
+    ['rihla:stories', 'rihla:adhkar', 'rihla:car', 'rihla:bt'].forEach(function (b) { if (list.length < 8) list.push(b); });
     return list.slice(0, 8);
   }
-  H.shortcuts = function () { return (App.settings.shortcuts || defaults()).slice(0, 8); };
+  H.shortcuts = function () {
+    return (App.settings.shortcuts || defaults()).filter(function (p) { return p.indexOf('rihla:') !== 0 || BUILTIN[p]; }).slice(0, 8);
+  };
   H.toggleShortcut = function (p) {
     var list = H.shortcuts().slice(), i = list.indexOf(p);
     if (i >= 0) list.splice(i, 1);
@@ -786,13 +737,18 @@
           s: 'وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ', b: [['افتح الأذكار', 'book', function () { A.open(mode); }]] };
       }
     }
-    if (App.theme.key === 'girls' && ST && ST.quiz) {
-      return { ic: 'quiz', k: 'سؤال للبنات', t: 'مين النبي اللي ابتلعه الحوت؟', s: 'مسابقة صوتية عن الأنبياء والصحابة',
-        b: [['العبوا', 'play', function () { ST.quiz(); }]] };
+    // the car: oil, tyres, service, wash, papers — what is due, until «لاحقاً» (then tomorrow)
+    var due = App.care && App.store.get('careLater') !== now.toDateString() ? App.care.maintDue() : [];
+    if (due.length) {
+      due.sort(function (a, b) { return (a.s.st === 'due' ? 0 : 1) - (b.s.st === 'due' ? 0 : 1); });
+      var m = due[0];
+      return { ic: m.it.ic, k: m.s.st === 'due' ? 'سيارتك تحتاج' : 'قريب لسيارتك', t: m.it.n,
+        s: m.s.txt + (due.length > 1 ? ' — ومعها ' + App.d(due.length - 1) + ' غيرها' : ''),
+        b: [['سيارتي', 'car', function () { App.panels.open('car'); }], ['لاحقاً', 'clock', function () { App.store.set('careLater', new Date().toDateString()); smart(); }]] };
     }
     if (ST && ST.fact) {
       var f = ST.fact(now);
-      if (f) return { ic: 'sparkle', k: 'هل تعلم؟', t: f.t, s: f.s, b: [['اسأل رحلة', 'ask', function () { ST.openAsk(); }], ['اسمعها', 'speak', function () { App.nav.say(f.t); }]] };
+      if (f) return { ic: 'sparkle', k: 'هل تعلم؟', t: f.t, s: f.s, b: [['اسمعها', 'speak', function () { App.nav.say(f.t); }]] };
     }
     var w = WISE[Math.floor(now / 3600e3) % WISE.length];
     return { ic: 'sparkle', k: 'حديث اليوم', t: w[0], q: 1, s: w[1] };
@@ -939,9 +895,6 @@
   // =====================================================================================================
   H.init = function () {
     var rs = document.documentElement.style;
-    rs.setProperty('--pat-islamic', App.patterns.islamic);
-    rs.setProperty('--pat-najdi', App.patterns.najdi);
-    rs.setProperty('--pat-sadu', App.patterns.sadu);
     document.body.classList.toggle('calm', !!App.settings.calm);
     var cp = $('wCarplay'), lp = null, long = false;
     cp.onpointerdown = function () { long = false; clearTimeout(lp); lp = setTimeout(function () { long = true; H.openCarplay(true); }, 700); };

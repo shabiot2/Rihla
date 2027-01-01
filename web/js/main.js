@@ -18,9 +18,8 @@
   window.onBackKey = function () {
     var pa = App.$('prayerAlert');
     if (!pa.classList.contains('hidden')) { pa.classList.add('hidden'); return; }
-    var rm = App.$('reminder'), bf = App.$('briefing');
+    var rm = App.$('reminder');
     if (!rm.classList.contains('hidden')) { rm.classList.add('hidden'); return; }
-    if (!bf.classList.contains('hidden')) { bf.classList.add('hidden'); return; }
     if (App.$('welcome')) return;
     if (App.panels.current) { if (App.panels.stack.length) App.panels.back(); else App.panels.close(); return; }
     App.Native.call('home');   // nothing left to close: send the app to the background (GPS and stories keep running)
@@ -46,9 +45,7 @@
     if (App.cockpit) App.cockpit.init();
     if (App.stories) App.stories.init();
     App.adhkar.init();
-    App.tasks.init();
     if (App.trips) App.trips.init();
-    App.fan.init();
     if (App.tires) App.tires.init();
     if (App.map) App.map.init();
     if (App.road) App.road.init();
@@ -70,7 +67,6 @@
     function nudge() {
       var what = App.voice.locked && App.voice.locked(), day = new Date().toDateString();
       if (App.$('welcome') || App.panels.current) return;
-      if (!App.$('briefing').classList.contains('hidden')) { setTimeout(nudge, 3000); return; }     // one card at a time
       if (!what || App.store.get('askCode') === day) { App.system.askOld(); return; }
       App.reminder.show({ icon: 'speak', kind: 'التفعيل', title: 'اكتب رقم التفعيل', sub: 'يرجع لك ' + what + ' — مرة وحدة بس',
         chime: false, timeout: 30000, buttons: [['go', 'الإعدادات', 'settings'], ['later', 'لاحقاً', 'clock']],

@@ -1,30 +1,8 @@
 /* theme.js — the skins. Each one is its own world: layout, type, background, motion and the way the prayer
-   day is drawn (a 24-hour ring, a sun path over the dunes, a neon timeline, a watch dial, a mihrab, a rainbow).
-   Also: the car profile, occasions (Friday, National Day, Founding Day) and the welcome screen. */
+   day is drawn (a 24-hour ring, a sun path over the dunes, a neon timeline, a watch dial, a rainbow).
+   Also: the car profile and the welcome screen. */
 (function () {
   'use strict';
-
-  // ---------- original geometric patterns (used by the Friday / National / Founding backgrounds) ----------
-  function svgUrl(svg) { return 'url("data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27') + '")'; }
-  function star8(cx, cy, R) {
-    var a = R / Math.SQRT2, f = function (x) { return Math.round(x * 100) / 100; };
-    return 'M' + f(cx) + ' ' + f(cy - R) + 'L' + f(cx + R) + ' ' + f(cy) + 'L' + f(cx) + ' ' + f(cy + R) + 'L' + f(cx - R) + ' ' + f(cy) + 'Z' +
-      'M' + f(cx - a) + ' ' + f(cy - a) + 'H' + f(cx + a) + 'V' + f(cy + a) + 'H' + f(cx - a) + 'Z';
-  }
-  var STARS = [[36, 36], [0, 0], [72, 0], [0, 72], [72, 72]];
-  var PAT = App.patterns = {
-    islamic: svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'>" +
-      "<path d='" + STARS.map(function (c) { return star8(c[0], c[1], 25.46); }).join('') + "' fill='none' stroke='#e3be6a' stroke-opacity='.13' stroke-width='1.3'/>" +
-      "<path d='" + STARS.map(function (c) { return star8(c[0], c[1], 11); }).join('') + "' fill='none' stroke='#e3be6a' stroke-opacity='.08' stroke-width='1'/>" +
-      STARS.map(function (c) { return "<circle cx='" + c[0] + "' cy='" + c[1] + "' r='2.6' fill='#e3be6a' fill-opacity='.12'/>"; }).join('') + "</svg>"),
-    najdi: svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><path d='M0 64 16 50 32 64ZM32 64 48 50 64 64Z' fill='#fff' fill-opacity='.06'/>" +
-      "<path d='M32 10 41 19 32 28 23 19Z' fill='none' stroke='#fff' stroke-opacity='.08' stroke-width='1.5'/><circle cx='32' cy='19' r='2' fill='#fff' fill-opacity='.08'/></svg>"),
-    sadu: svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='84' height='48'><rect width='84' height='48' fill='#7c1e22'/>" +
-      "<path d='M0 24 10.5 14 21 24 31.5 14 42 24 52.5 14 63 24 73.5 14 84 24' fill='none' stroke='#f3dca6' stroke-width='3'/>" +
-      "<path d='M42 2 48 8 42 14 36 8ZM0 34 6 40 0 46ZM84 34 78 40 84 46Z' fill='#f3dca6'/><path d='M21 36 25 40 21 44 17 40ZM63 36 67 40 63 44 59 40Z' fill='#1d1208'/>" +
-      "<rect y='0' width='84' height='3' fill='#1d1208'/><rect y='45' width='84' height='3' fill='#1d1208'/></svg>")
-  };
-  App.star8 = star8;
 
   // ---------- the skins ----------
   // layout: how the home grid is arranged (CSS), viz: how home.js draws the prayer day, metal: the logo bezel
@@ -35,8 +13,6 @@
       font: '"Changa"', bg: '#0b0d10', fg: '#eef2f5' },
     othio: { name: 'أوثيو', sub: 'هوية OTHIO: كحلي هادئ لليل بلمسات فيروزية من تدرّج الشعار وخط دائري واضح', layout: 'orbit', viz: 'ring', metal: 'silver',
       font: '"Baloo Bhaijaan 2"', bg: '#04121b', fg: '#eefcfb' },
-    orbit: { name: 'مدار', sub: 'حلقة يومك حول الساعة تحت أضواء الشفق', layout: 'orbit', viz: 'ring', metal: 'silver',
-      font: '"Readex Pro"', bg: '#050817', fg: '#eef2ff' },
     dune: { name: 'كثبان', sub: 'سماء تتلوّن مع الشمس فوق الرمال', layout: 'dune', viz: 'sun', metal: 'gold',
       font: '"Alexandria"', bg: '#f3d9ac', fg: '#3a2414' },
     neon: { name: 'نيون', sub: 'طريق الليل بأضواء الثمانينات', layout: 'neon', viz: 'line', metal: 'silver',
@@ -48,16 +24,11 @@
     girls: { name: 'بناتي', sub: 'وردي ناعم بالغيوم والنجوم وصوركم', layout: 'girls', viz: 'rainbow', metal: 'rose',
       font: '"Baloo Bhaijaan 2"', bg: '#ffe4ea', fg: '#7a3d52' },
     glass: { name: 'زجاج', sub: 'زجاج مغبّش بصورة بناتك — وألوانه من ألوانها', layout: 'glass', viz: 'halo', metal: 'silver',
-      font: '"Alexandria"', bg: '#1b0f2e', fg: '#fff0f7' },
-    friday: { name: 'الجمعة', sub: 'محراب وزخارف ذهبية — تلقائي كل جمعة', layout: 'friday', viz: 'arch', metal: 'gold', occasion: 'friday',
-      font: '"Amiri"', bg: '#0b3d2e', fg: '#fbf4e2' },
-    national: { name: 'اليوم الوطني', sub: 'أخضر وأبيض بنقوش نجدية — في موسمه', layout: 'orbit', viz: 'ring', metal: 'silver', occasion: 'national',
-      font: '"Cairo"', bg: '#00361b', fg: '#ffffff' },
-    founding: { name: 'يوم التأسيس', sub: 'طين نجدي ونقش السدو — في موسمه', layout: 'dune', viz: 'sun', metal: 'gold', occasion: 'founding',
-      font: '"Aref Ruqaa"', bg: '#3b2414', fg: '#fbf1dc' }
+      font: '"Alexandria"', bg: '#1b0f2e', fg: '#fff0f7' }
   };
-  var ORDER = ['qumra', 'tablon', 'othio', 'orbit', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding'];
-  var LEGACY = { silver: 'orbit', royal: 'orbit', match: 'pure', black: 'luxe', custom: 'othio' };   // skins of v2.x
+  var ORDER = ['qumra', 'tablon', 'othio', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass'];
+  var LEGACY = { silver: 'othio', royal: 'othio', orbit: 'othio', match: 'pure', black: 'luxe', custom: 'othio',
+    friday: 'qumra', national: 'qumra', founding: 'qumra' };   // skins of older versions
   var METAL = {
     silver: ['#ffffff', '#d3d9de', '#7f8891', '#e2e6e9', '#8a939b'],
     gold: ['#fff7e0', '#ead08c', '#8a6a33', '#f3dca6', '#9c7a3f'],
@@ -319,50 +290,10 @@
   App.BRAND = 'Othio';
   App.APP_NAME = 'رحلة';
 
-  // ---------- occasions ----------
-  // 'day' on Friday, 'eve' on Thursday after Maghrib (ليلة الجمعة), otherwise null
-  App.fridayPhase = function (now) {
-    now = now || new Date();
-    var dow = now.getDay();
-    if (dow === 5) return 'day';
-    if (dow !== 4) return null;
-    var t = App.prayer && App.prayer.today, mg = t && t[4];
-    if (!mg || mg.toDateString() !== now.toDateString()) mg = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 17, 45);
-    return now >= mg ? 'eve' : null;
-  };
-  App.fridayKey = function (now) {
-    now = now || new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (now.getDay() === 4 ? 1 : 0)).toDateString();
-  };
-  App.occasion = function (now, noFriday) {
-    now = now || new Date();
-    var m = now.getMonth() + 1, d = now.getDate(), y = now.getFullYear(), occ = null;
-    if (m === 9 && d >= 16 && d <= 30) {
-      occ = { theme: 'national', today: d === 23, label: 'اليوم الوطني السعودي ' + App.d(y - 1930), greet: 'كل عام والوطن بخير 💚' };
-    } else if (m === 2 && d >= 15 && d <= 28) {
-      occ = { theme: 'founding', today: d === 22, label: 'يوم التأسيس — منذ ' + App.d(1727) + 'م', greet: 'يوم بدينا 🤍' };
-    }
-    var fr = noFriday ? null : App.fridayPhase(now);
-    if (fr && !(occ && occ.today)) {            // the national / founding day itself still wins
-      return { theme: 'friday', weekly: true, today: fr === 'day', key: 'friday' + App.fridayKey(now),
-        label: fr === 'day' ? 'جمعة مباركة' : 'ليلة الجمعة', greet: 'اللهم صلِّ وسلِّم على نبينا محمد' };
-    }
-    return occ;
-  };
-
-  function occKey(occ) { return occ ? (occ.key || occ.theme + new Date().getFullYear()) : false; }
-  function lockIfOccasion() { App.settings.themeLocked = occKey(App.occasion()); }
-
-  function occKey(occ) { return occ ? (occ.key || occ.theme + new Date().getFullYear()) : false; }
-  function lockIfOccasion() { App.settings.themeLocked = occKey(App.occasion()); }
-
   // ---------- apply ----------
   var TH = App.theme = { cur: null, key: null, SKINS: SKINS, ORDER: ORDER };
   TH.effectiveKey = function () {
-    var s = App.settings, occ = App.occasion();
-    if (occ && occ.weekly && s.autoFriday === false) occ = App.occasion(null, true);
-    if (occ && (occ.weekly || s.autoOccasion !== false) && s.themeLocked !== occKey(occ)) return occ.theme;
-    var k = LEGACY[s.theme] || s.theme;
+    var s = App.settings, k = LEGACY[s.theme] || s.theme;
     return SKINS[k] ? k : 'qumra';
   };
   TH.get = function (key) { return SKINS[key] || SKINS.othio; };
@@ -373,11 +304,6 @@
     document.documentElement.setAttribute('data-layout', s.layout);      // the cockpit's base size is larger (shell.css)
     METAL[s.metal].forEach(function (c, i) { st.setProperty('--bezel-' + i, c); });
     TH.cur = s; TH.key = key;
-    var occ = App.occasion(), chip = App.$('occChip');
-    if (chip) {
-      chip.classList.toggle('hidden', !occ);
-      if (occ) chip.textContent = occ.label;
-    }
     App.emit('skin', key);
   }
   // a short title card in the new skin's own type and colours, then the swap underneath it
@@ -418,7 +344,6 @@
     root.querySelectorAll('[data-theme]').forEach(function (b) {
       b.onclick = function () {
         App.settings.theme = b.dataset.theme;
-        lockIfOccasion();                                   // a manual pick during an occasion wins (that year)
         App.saveSettings();
         TH.apply(true);
         root.querySelectorAll('[data-theme]').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -559,48 +484,6 @@
     step1();
   };
 
-  // ---------- celebration (on the national / founding day itself, once) ----------
-  function fridayHero(occ, force) {
-    var k = 'friHero.' + occ.key + (occ.today ? 'd' : 'e');      // once on Thursday night, once on Friday
-    if (!force && (window.__noHero || App.store.get(k, false))) return;     // __noHero: UI test harness
-    App.store.set(k, true);
-    var el = document.createElement('div');
-    el.className = 'fri-hero';
-    el.innerHTML = '<div class="fh-box"><svg class="fh-star" viewBox="-30 -30 60 60"><path d="' + star8(0, 0, 26) + '"/><circle r="6"/></svg>' +
-      '<b>' + occ.label + '</b><span>اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّد</span>' +
-      '<small>«فأكثِروا عليَّ من الصلاة فيه» — رواه أبو داود</small></div>';
-    document.body.appendChild(el);
-    el.onclick = function () { el.classList.add('out'); };
-    setTimeout(function () { el.classList.add('out'); }, 6000);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 6800);
-  }
-  TH.celebrate = function (force) {
-    var occ = App.occasion();
-    if (occ && occ.weekly) { if (TH.key === 'friday' || force) fridayHero(occ, force); return; }
-    if (!occ || (!occ.today && !force)) return;
-    var key = 'celebrated' + new Date().toDateString();
-    if (!force && App.store.get(key, false)) return;
-    App.store.set(key, true);
-    var cols = occ.theme === 'national' ? ['#ffffff', '#1f9e5f', '#9ff2c5', '#0d5a35'] : ['#e7bd68', '#ffe3a3', '#6b4527', '#2f8f5c'];
-    var box = document.createElement('div');
-    box.className = 'confetti';
-    for (var i = 0; i < 46; i++) {
-      var p = document.createElement('i');
-      p.style.left = (Math.random() * 100) + '%';
-      p.style.background = cols[i % cols.length];
-      p.style.animationDelay = (Math.random() * 1.2) + 's';
-      p.style.animationDuration = (2.6 + Math.random() * 1.8) + 's';
-      p.style.transform = 'rotate(' + Math.round(Math.random() * 360) + 'deg)';
-      box.appendChild(p);
-    }
-    var msg = document.createElement('div');
-    msg.className = 'occ-hero';
-    msg.innerHTML = '<b>' + occ.label + '</b><span>' + occ.greet + '</span>';
-    box.appendChild(msg);
-    document.body.appendChild(box);
-    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 6500);
-  };
-
   // ---------- start-up welcome (js/intro.js): the Abu Dana logo assembles itself ----------
   TH.intro = function () { if (App.intro) App.intro.play(); };
 
@@ -610,12 +493,7 @@
     C.renderChip();
     App.$('carChip').onclick = function () { App.panels.open('car'); };
     App.on('settings', function () { C.renderChip(); });
-    // occasions start and end on their own (Thursday's Maghrib, midnight, the season)
-    setInterval(function () { if (TH.effectiveKey() !== TH.key) { TH.apply(true); TH.celebrate(false); } }, 60000);
     if ((App.settings.onboarded || 0) < 3) setTimeout(TH.welcome, 400);
-    else {
-      if (!window.__noIntro) TH.intro();
-      setTimeout(function () { TH.celebrate(false); }, 2500);
-    }
+    else if (!window.__noIntro) TH.intro();
   };
 })();

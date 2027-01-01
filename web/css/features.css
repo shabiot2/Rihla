@@ -1,4 +1,4 @@
-/* features.css — themes, car profile, welcome, prayer/mosques, adhkar, driver tasks, fan */
+/* features.css — themes, car profile, welcome, prayer/mosques, adhkar, car care */
 
 /* ---------- theme picker ---------- */
 .swatches { display: flex; flex-wrap: wrap; margin: 0 -.3vw 1.44vmin; }
@@ -46,18 +46,8 @@
 .wl-dots i { display: inline-block; width: 1.68vmin; height: 1.68vmin; border-radius: 50%; background: var(--off); margin-left: .6vw; }
 .wl-dots i.on { background: var(--accent); width: 4.32vmin; border-radius: 99px; }
 
-/* ---------- celebration ---------- */
-.confetti { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 90; pointer-events: none; overflow: hidden; }
-.confetti i { position: absolute; top: -4.8vmin; width: 1.44vmin; height: 2.64vmin; border-radius: 2px; animation: fall 3s linear forwards; }
-@keyframes fall { to { top: 105vh; margin-left: 6vw; } }
-.occ-hero { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); text-align: center; padding: 2.88vmin 4vw; border-radius: 24px;
-  background: var(--sheet); border: 1px solid rgba(var(--accent-rgb), .55); box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: pop .6s ease-out; }
-.occ-hero b { display: block; font-size: 6vmin; background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.occ-hero span { font-size: 3.12vmin; color: var(--text); }
-@keyframes pop { from { transform: translateX(-50%) scale(.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
-
-/* ---------- prayer alert / reminders / briefing ---------- */
-.prayer-alert, .reminder, .briefing {
+/* ---------- prayer alert / reminders ---------- */
+.prayer-alert, .reminder {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 50; border-radius: 22px; text-align: center;
   background: linear-gradient(160deg, var(--card-a), var(--card-c)); border: 1px solid rgba(var(--ok-rgb), .55);
   box-shadow: 0 18px 50px rgba(0,0,0,.65); animation: dropIn .35s ease-out;
@@ -75,14 +65,6 @@
 .reminder .rm-k .ic { width: 3.12vmin; height: 3.12vmin; margin-left: .5vw; }
 .reminder .rm-t { font-size: 4.08vmin; font-weight: 800; margin: .48vmin 0 .24vmin; }
 .reminder .rm-s { font-size: 2.28vmin; color: var(--muted); margin-bottom: 1.2vmin; }
-.briefing { top: auto; bottom: calc(var(--dock-h) + 2.4vmin); width: 84vmin; max-width: 94vw; padding: 1.92vmin 1.8vw; text-align: right; border-color: rgba(var(--accent-rgb), .5); }
-.briefing h3 { margin: 0 0 .96vmin; font-size: 3.36vmin; display: flex; align-items: center; }
-.briefing h3 .ic { width: 4.08vmin; height: 4.08vmin; color: var(--accent); margin-left: .8vw; }
-.briefing ul { list-style: none; margin: 0 0 1.2vmin; padding: 0; }
-.briefing li { font-size: 2.4vmin; padding: .6vmin 0; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
-.briefing li:last-child { border-bottom: 0; }
-.briefing li .ic { width: 3.12vmin; height: 3.12vmin; margin-left: .8vw; color: var(--accent); }
-.briefing li.warn .ic { color: var(--warn); }
 
 /* ---------- prayer panel ---------- */
 .pray-hero { display: flex; align-items: stretch; margin-bottom: 1.92vmin; }
@@ -132,33 +114,7 @@
   background: rgba(255,181,71,.1); border: 1px solid rgba(255,181,71,.4); color: #ffd79a; }
 .drive-note .ic { width: 3.36vmin; height: 3.36vmin; margin-left: .8vw; }
 
-/* ---------- driver tasks ---------- */
-.assist { display: flex; align-items: flex-start; padding: 1.92vmin 1.4vw; margin-bottom: 1.92vmin; border-radius: 18px;
-  background: linear-gradient(150deg, rgba(var(--accent-rgb), .14), rgba(var(--accent-rgb), .02)); border: 1px solid rgba(var(--accent-rgb), .4); }
-.assist .av { width: 9.6vmin; height: 9.6vmin; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-left: 1.4vw;
-  background: linear-gradient(160deg, var(--pri-a), var(--pri-b)); color: var(--on-accent); box-shadow: 0 0 18px rgba(var(--accent-rgb), .35); }
-.assist .av .ic { width: 6vmin; height: 6vmin; }
-.assist .body { flex: 1; min-width: 0; }
-.assist h3 { margin: 0 0 .48vmin; font-size: 3.36vmin; }
-.assist p { margin: 0; font-size: 2.4vmin; line-height: 1.7; color: var(--text); }
-.assist .actions { margin-top: 1.2vmin; }
-.task { display: flex; align-items: center; min-height: 9.6vmin; padding: .96vmin 1vw; margin-bottom: .96vmin; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
-.task .ck { width: 6.48vmin; height: 6.48vmin; flex: none; border-radius: 50%; border: 2px solid var(--line2); display: flex; align-items: center; justify-content: center; margin-left: 1.1vw; color: transparent; }
-.task .ck .ic { width: 3.6vmin; height: 3.6vmin; stroke-width: 3; }
-.task.done .ck { background: var(--ok); border-color: var(--ok); color: #fff; }
-.task .txt { flex: 1; min-width: 0; line-height: 1.3; }
-.task .txt b { display: block; font-size: 2.76vmin; font-weight: 600; }
-.task.done .txt b { text-decoration: line-through; color: var(--dim); }
-.task .txt small { display: flex; flex-wrap: wrap; align-items: center; font-size: 2.04vmin; color: var(--muted); }
-.task .txt small .ic { width: 2.4vmin; height: 2.4vmin; margin: 0 0 0 .3vw; }
-.task .txt small span { margin-left: 1vw; display: inline-flex; align-items: center; }
-.task .txt small .due { color: var(--warn); }
-.task .act { display: flex; }
-.task .act .chip { height: 6vmin; }
-.task .act .round { margin-right: .5vw; }
-.when { display: flex; flex-wrap: wrap; align-items: center; margin: -.48vmin 0 1.44vmin; }
-.when .chip { margin: 0 0 .96vmin .6vw; height: 5.52vmin; font-size: 2.1vmin; }
-.when input[type=time] { height: 5.52vmin; border-radius: 99px; padding: 0 1vw; background: var(--chip); border: 1px solid var(--line2); color: var(--text); margin: 0 0 .96vmin .6vw; }
+/* ---------- car care ---------- */
 .maint { width: 100%; text-align: right; display: flex; align-items: center; padding: 1.32vmin 1.2vw; margin-bottom: 1.08vmin; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
 .maint .ic.lead { width: 4.8vmin; height: 4.8vmin; margin-left: 1.2vw; color: var(--ok); }
 .maint.soon .ic.lead { color: var(--warn); }
@@ -175,21 +131,6 @@
 .maint.soon .st { color: var(--warn); }
 .maint.due .st { color: var(--danger); }
 
-/* ---------- fan & cooling ---------- */
-.fan-hero { display: flex; align-items: center; justify-content: space-around; padding: 1.92vmin 1.4vw; margin-bottom: 1.92vmin; border-radius: 20px;
-  background: radial-gradient(90% 120% at 50% 0%, rgba(var(--accent-rgb), .14), transparent 70%), linear-gradient(160deg, var(--card-a), var(--card-c)); border: 1px solid var(--line2); }
-.fan-spin { width: 36vmin; height: 36vmin; position: relative; flex: none; }
-.fan-spin .ring { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 50%; border: 1.08vmin solid rgba(255,255,255,.2);
-  box-shadow: inset 0 0 3.6vmin rgba(var(--accent-rgb), .25), 0 0 3.6vmin rgba(var(--accent-rgb), .2); }
-.fan-spin svg.blades { position: absolute; top: 9%; left: 9%; width: 82%; height: 82%; animation: spin var(--fan-speed, 2.4s) linear infinite; }
-.fan-spin.idle svg.blades { animation-duration: 9s; }
-.fan-read { text-align: center; }
-.fan-read .t { font-size: 10.8vmin; font-weight: 800; line-height: 1; direction: ltr; }
-.fan-read .t small { font-size: 4.08vmin; color: var(--muted); }
-.fan-read .s { display: inline-block; margin-top: 1.2vmin; padding: .6vmin 1.4vw; border-radius: 99px; font-size: 2.4vmin; font-weight: 700; background: rgba(var(--ok-rgb), .15); color: var(--ok); border: 1px solid rgba(var(--ok-rgb), .45); }
-.fan-read .s.warm { background: rgba(255,181,71,.15); color: var(--warn); border-color: rgba(255,181,71,.45); }
-.fan-read .s.hot { background: rgba(255,75,79,.15); color: #ff8a8c; border-color: rgba(255,75,79,.5); }
-.fan-read .src { display: block; font-size: 1.92vmin; color: var(--muted); margin-top: .96vmin; }
 .spark { width: 100%; height: 14.4vmin; display: block; margin-bottom: 1.44vmin; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
 .zones { display: grid; grid-template-columns: repeat(auto-fill, minmax(24vmin, 1fr)); grid-gap: .96vmin .6vw; margin-bottom: 1.68vmin; }
 .zones div { padding: .96vmin 1vw; border-radius: 12px; background: var(--card); border: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 2.16vmin; }
@@ -321,29 +262,7 @@
 .wl-dev { display: inline-flex; align-items: center; margin-right: 1vw; padding: .24vmin .9vw; border-radius: 99px; font-size: 1.92vmin; color: var(--accent); background: rgba(var(--accent-rgb), .1); border: 1px solid rgba(var(--accent-rgb), .35); }
 .wl-dev .ic { width: 2.4vmin; height: 2.4vmin; margin-left: .4vw; }
 
-/* ---------- Friday (theme «الجمعة»): greeting, chip, sunnah list ---------- */
-.fri-hero {
-  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(60% 60% at 50% 45%, rgba(4,30,22,.72), rgba(2,14,10,.9)); animation: fhIn .6s ease-out both;
-}
-.fri-hero.out { animation: fhOut .7s ease-in forwards; }
-@keyframes fhIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fhOut { to { opacity: 0; } }
-.fh-box {
-  text-align: center; padding: 3.6vmin 5vw 4.08vmin; border-radius: 28px; max-width: 80vw;
-  background: linear-gradient(160deg, rgba(15,61,49,.96), rgba(6,29,23,.96)); border: 1px solid rgba(227,190,106,.6);
-  box-shadow: 0 0 0 6px rgba(227,190,106,.07), 0 24px 70px rgba(0,0,0,.6); animation: fhPop .8s cubic-bezier(.2,.9,.25,1.15) both;
-}
-@keyframes fhPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
-.fh-star { width: 14.4vmin; height: 14.4vmin; margin-bottom: .72vmin; animation: fhSpin 18s linear infinite; }
-.fh-star path { fill: none; stroke: #e3be6a; stroke-width: 1.6; stroke-linejoin: round; }
-.fh-star circle { fill: #e3be6a; fill-opacity: .85; }
-@keyframes fhSpin { to { transform: rotate(360deg); } }
-.fh-box b { display: block; font-family: var(--f-naskh); font-weight: 400; font-size: 9.6vmin; line-height: 1.5;
-  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.fh-box span { display: block; font-family: var(--f-naskh); font-size: 3.84vmin; color: #fbf4e2; line-height: 1.8; }
-.fh-box small { display: block; margin-top: .96vmin; font-size: 2.28vmin; color: #c6c9a9; }
-
+/* ---------- Friday: the sunnah list (adhkar) ---------- */
 .fri-head { display: flex; align-items: center; padding: 1.68vmin 1.4vw; margin-bottom: 1.68vmin; border-radius: 16px;
   background: linear-gradient(150deg, rgba(var(--accent-rgb), .16), rgba(var(--accent-rgb), .04)); border: 1px solid rgba(var(--accent-rgb), .4); }
 .fri-head svg { width: 8.4vmin; height: 8.4vmin; flex: none; margin-left: 1.2vw; }

@@ -40,8 +40,8 @@ def shot(web, w, h, name, steps, settings=None, expect=None, clock=(2026, 12, 24
         br = p.chromium.launch(args=['--allow-file-access-from-files'])
         ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, timezone_id='Asia/Riyadh', locale='ar-SA',
                              user_agent='Mozilla/5.0 (Linux; Android 8.1.0) Chrome/120 Mobile CamryNav/5.0 (Android head unit; SDK 27)')
-        ctx.add_init_script(uitest.BRIDGE + 'window.__noHero=true;')
-        st = {'onboarded': 3, 'maps': True, 'briefing': False, 'autoOccasion': False}
+        ctx.add_init_script(uitest.BRIDGE)
+        st = {'onboarded': 3, 'maps': True}
         st.update(settings or {})
         ctx.add_init_script('if(window.top===window)try{if(!sessionStorage.getItem("seeded")){sessionStorage.setItem("seeded","1");'
                             'localStorage.clear();localStorage.setItem("cn.settings", %s);'

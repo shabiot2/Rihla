@@ -276,8 +276,6 @@
       '<div class="sec"><div class="sec-title">المظهر</div>' +
       row('نهاري وليلي', 'ثيم قمرة يفتّح مع الشروق ويغمق مع المغرب', seg('sDay', [['auto', 'من نفسه'], ['day', 'نهاري'], ['night', 'ليلي']], s.dayMode || 'auto')) +
       row('حركة الخلفية', 'الغيوم والنجوم والأضواء المتحركة — أطفها إذا تبي هدوء أكثر', sw('sMotion', !s.calm)) +
-      row('ثيم الجمعة تلقائياً', 'أخضر وذهبي بالمحراب والفوانيس — من مغرب الخميس إلى آخر يوم الجمعة', sw('sFri', s.autoFriday)) +
-      row('ثيمات المناسبات تلقائياً', 'اليوم الوطني في سبتمبر ويوم التأسيس في فبراير', sw('sOcc', s.autoOccasion)) +
       row('صور بناتي', 'الصور اللي تظهر في ثيمي «بناتي» و«زجاج» — محفوظة على الشاشة فقط', '<button class="btn" id="sPhotos">' + App.icon('image') + 'الصور</button>') +
       row('سيارتي', App.esc(App.car.title() + (App.car.subtitle() ? ' — ' + App.car.subtitle() : '')),
         '<button class="btn" id="sCar">' + App.icon('car') + 'تعديل</button>') +
@@ -298,7 +296,7 @@
       '<div class="sec"><div class="sec-title">الوجهات</div>' +
       row('الخريطة في الرئيسية', 'خريطة حية قدامك على طول', sw('sMapCard', s.mapCard !== false)) +
       row('الخرائط بدون نت', 'حمّل خريطة منطقتك وتشتغل لو انقطع النت', '<button class="btn" id="sMapDl">' + App.icon('dl') + 'تحميل</button>') +
-      row('تطبيق الملاحة', 'للمساجد والأماكن والمهام', seg('sNavApp', [['auto', 'تلقائي'], ['petal', 'بيتل ماب'], ['google', 'خرائط قوقل'], ['waze', 'ويز'], ['geo', 'أسأل كل مرة']], s.navApp || 'auto')) +
+      row('تطبيق الملاحة', 'للمساجد والأماكن', seg('sNavApp', [['auto', 'تلقائي'], ['petal', 'بيتل ماب'], ['google', 'خرائط قوقل'], ['waze', 'ويز'], ['geo', 'أسأل كل مرة']], s.navApp || 'auto')) +
       '</div><div class="sec"><div class="sec-title">الصوت</div>' +
       row('التنبيهات الصوتية', 'الصلاة والجمعة والقصص' + (App.voice.hasKey() ? '' : ' — يتطلب محرك نطق عربي في الشاشة'), sw('sVoice', s.voice)) +
       row('جرّب الصوت', '<span id="sVtMsg">تسمع جملة قصيرة وتعرف أي صوت اشتغل</span>', '<button class="btn" id="sVt">' + App.icon('speak') + 'جرّب</button>') +
@@ -319,7 +317,6 @@
       row('الأرقام', '', seg('sDig', [['latn', '123'], ['arab', '١٢٣']], s.digits)) +
       row('نظام الساعة', '', seg('sClk', [['12', '١٢ ساعة'], ['24', '٢٤ ساعة']], s.clock24 ? 24 : 12)) +
       row('ملء الشاشة', 'إخفاء شريط النظام', sw('sFull', s.full)) +
-      row('الملخص اليومي', 'بطاقة المساعد عند أول تشغيل في اليوم', sw('sBrief', s.briefing)) +
       row('نغمة الترحيب', 'مع شعار OTHIO عند تشغيل التطبيق', sw('sIntroS', s.introSound) + '<button class="btn" id="sIntro" style="margin-right:.8rem">' + App.icon('play') + 'شاهد</button>') + '</div>' +
       '<div class="sec"><div class="sec-title">النظام</div>' +
       row('الـGPS', App.esc(App.loc.status()), '<button class="btn" id="sGps">' + App.icon('gps') + 'إعدادات الموقع</button>') +
@@ -327,8 +324,7 @@
       '<div class="btn-row">' +
       '<button class="btn" id="sRadioApp">' + App.icon('radio') + 'تطبيق الراديو</button>' +
       '<button class="btn" id="sBtApp">' + App.icon('bt') + 'تطبيق البلوتوث</button>' +
-      '<button class="btn" id="sAndroid">' + App.icon('settings') + 'إعدادات أندرويد</button>' +
-      '<button class="btn" id="sFanApp">' + App.icon('fan') + 'تطبيق المروحة</button></div></div>' +
+      '<button class="btn" id="sAndroid">' + App.icon('settings') + 'إعدادات أندرويد</button></div></div>' +
       '<div class="sec"><div class="sec-title">الجهاز</div><div class="set-row"><div class="txt"><b>' + App.esc(App.android.name) +
       (App.android.sdk ? ' <small class="num">(API ' + App.d(App.android.sdk) + ')</small>' : '') + '</b><small>' +
       App.esc([App.android.maker, App.android.model, App.android.board].filter(Boolean).join(' • ') || 'شاشة أندرويد') +
@@ -338,7 +334,7 @@
       '<div class="sec"><div class="sec-title">حول التطبيق</div><div class="about">' + App.brand('lg') +
       '<div class="ab-txt"><b>رحلة — الإصدار ' + App.d(App.VERSION) + '</b><span>© ' + App.d('2026') + ' Othio — جميع الحقوق محفوظة</span>' +
       '<small>تصميم وتطوير Othio • بيانات المدن والأحياء: Natural Earth و homaily/Saudi-Arabia-Regions-Cities-and-Districts (GPL-2.0) • الأماكن © OpenStreetMap • ' +
-      'الإذاعات mp3quran.net و radio-browser.info • الطقس Open-Meteo • الخطوط: Readex Pro و Alexandria و Changa و Orbitron و El Messiri و IBM Plex Sans Arabic و Baloo Bhaijaan 2 و Quicksand و Aref Ruqaa و Amiri (SIL OFL)</small></div></div></div>';
+      'الإذاعات mp3quran.net و radio-browser.info • الطقس Open-Meteo • الخطوط: Readex Pro و Alexandria و Changa و Orbitron و El Messiri و IBM Plex Sans Arabic و Baloo Bhaijaan 2 و Quicksand و Amiri (SIL OFL)</small></div></div></div>';
 
     function bindSw(id, key, after) {
       App.$(id).onclick = function () {
@@ -391,11 +387,8 @@
     };
     bindSw('sChime', 'adhanChime');
     bindSw('sFull', 'full', function () { N.call('full', s.full ? '1' : '0'); });
-    bindSw('sOcc', 'autoOccasion', function () { s.themeLocked = false; App.saveSettings(); App.theme.apply(true); P.refresh(); });
     bindSw('sAdh', 'adhkarRemind');
-    bindSw('sFri', 'autoFriday', function () { s.themeLocked = false; App.saveSettings(); App.theme.apply(true); P.refresh(); });
     bindSw('sFriRem', 'fridayRemind');
-    bindSw('sBrief', 'briefing');
     bindSw('sIntroS', 'introSound');
     App.$('sIntro').onclick = function () { App.panels.close(); App.intro.play(); };
     App.theme.bindCards(body);
@@ -405,7 +398,6 @@
     App.$('sCarplay').onclick = function () { App.home.openCarplay(true); };
     App.$('sStories').onclick = function () { App.panels.open('stories'); };
     App.$('sCity').onclick = function () { App.prayer.cityPanel(); };
-    App.$('sFanApp').onclick = function () { App.fan.openApp(true); };
     body.querySelectorAll('[data-off]').forEach(function (b) {
       b.onclick = function () {
         var i = +b.dataset.off, v = Math.max(-30, Math.min(30, (s.offsets[i] || 0) + (+b.dataset.d)));

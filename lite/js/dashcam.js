@@ -3,17 +3,18 @@
    free) the oldest clips make room; kept ones («احفظ آخر مقطعين») stay. The recording itself runs in the shell, a
    service with the app out of sight, and it starts again with the unit. ES5, for Android 4.4.
 
-   var dc = DashCam(host)   host: { call(cmd, arg) -> string, toast(t), load(k, d), save(k, v), dg(s), esc(s) }
-   dc.render(el)            the page: state, cameras, sound, clip length, room, start/stop, the clips
+   var dc = DashCam(host)   host: { call(cmd, arg) -> string, toast(t), load(k, d), save(k, v), dg(s), esc(s), say(t)? }
+   dc.render(el)            the page: state, cameras, sound, clip length, room, auto-keep, start/stop, the clips
    dc.ensure()              at start: records again if it was on and the recorder went quiet
-   dc.recording()           true while a clip is being written (for a dot on the home screen) */
+   dc.recording()           true while a clip is being written (for a dot on the home screen)
+   dc.fix({spd, acc, t})    every GPS fix (km/h, metres, ms): hard braking or a sudden stop keeps that moment's clips */
 (function () {
   'use strict';
   var GB = 1073741824;
 
   window.DashCam = function (host) {
     var DC = {}, box = null, timer = 0, cams = null;
-    var DEF = { on: 0, ids: [0], a: 0, min: 3, gb: 4 };
+    var DEF = { on: 0, ids: [0], a: 0, min: 3, gb: 4, auto: 1 };
 
     function cfg() {
       var c = host.load('dashcam', null) || {};
@@ -74,6 +75,43 @@
       var s = state();
       if (!live(s, c)) start(c);             // the unit started again, or the recorder went quiet
     };
+
+    // ---------- hard braking or a crash: the clips of that moment are kept by themselves ----------
+    // From the GPS speed (head units have no shock sensor): a drop of 30 km/h or more at 14 km/h a second or faster
+    // (about 0.4 g) from 40 km/h and up, confirmed by the next fix so a GPS glitch does not count. Twenty seconds
+    // later the newest clips move to «محفوظ», with what came after the moment in them.
+    var hist = [], pend = null, lastEvent = 0;
+    DC.fix = function (f) {
+      var c = cfg();
+      if (!c.on || !c.auto || !f || !(f.t > 0)) return;
+      var v = +f.spd;
+      if (!(v >= 0) || f.acc > 35) { hist = []; pend = null; return; }
+      if (pend) {
+        var p = pend;
+        pend = null;
+        if (f.t - p.t < 4500 && v <= p.to + 8) { event(); return; }
+      }
+      hist.push([f.t, v]);
+      while (hist.length > 1 && f.t - hist[0][0] > 3500) hist.shift();
+      if (f.t - lastEvent < 120000) return;
+      for (var i = 0; i < hist.length - 1; i++) {
+        var dt = (f.t - hist[i][0]) / 1000, dv = hist[i][1] - v;
+        if (dt > 0 && dt <= 3.2 && hist[i][1] >= 40 && dv >= 30 && dv / dt >= 14) { pend = { t: f.t, to: v }; return; }
+      }
+    };
+    function event() {
+      lastEvent = Date.now();
+      hist = [];
+      if (!DC.recording()) return;
+      host.toast('فرملة قوية — أحفظ مقطع الكاميرا');
+      setTimeout(function () {
+        var n = +call('keep') || 0;
+        if (!n) return;
+        host.toast('انحفظ مقطع الفرملة القوية، تلقاه في التسجيلات «محفوظ»');
+        if (host.say) host.say('انحفظ مقطع الكاميرا');
+        draw();
+      }, 20000);
+    }
 
     // ---------- the clips: DCIM/Rihla/clips (and saved) ----------
     function dir() { return call('dir'); }
@@ -139,6 +177,8 @@
         pills('min', [[1, 'دقيقة'], [3, host.dg(3) + ' دقائق'], [5, host.dg(5) + ' دقائق']], c.min) + '</div></div>' +
         '<div class="dc-sec"><span class="dc-lbl">المساحة للتسجيلات</span><div class="dc-pills">' +
         pills('gb', [[2, host.dg(2) + ' جيجا'], [4, host.dg(4) + ' جيجا'], [8, host.dg(8) + ' جيجا'], [16, host.dg(16) + ' جيجا']], c.gb) + '</div></div>' +
+        '<div class="dc-sec"><span class="dc-lbl">حفظ تلقائي</span><div class="dc-pills">' +
+        pills('auto', [[1, 'عند الفرملة القوية'], [0, 'لا']], c.auto ? 1 : 0) + '</div></div>' +
         '<div class="dc-acts"><button class="dc-go' + (c.on ? ' stop' : '') + '" data-a="go">' + (c.on ? 'وقّف التسجيل' : 'شغّل التسجيل') + '</button>' +
         '<button class="dc-keep" data-a="keep">احفظ آخر مقطعين</button></div>' +
         '<div class="dc-lbl dc-h">التسجيلات' + (all.length ? ' <small>' + host.dg(all.length) + ' مقطع · ' + size(used) + '</small>' : '') + '</div>' +
@@ -160,7 +200,7 @@
         if (at >= 0 && c.ids.length > 1) c.ids.splice(at, 1); else if (at < 0) c.ids.push(v);
         c.ids.sort();
       } else if (k) c[k] = v;
-      if (k) { keep(c); if (c.on) start(c); draw(); return; }
+      if (k) { keep(c); if (c.on && k !== 'auto') start(c); draw(); return; }
       if (a === 'go') {
         if (c.on) { c.on = 0; keep(c); call('off'); host.toast('وقّف التسجيل'); draw(); }
         else begin(c);

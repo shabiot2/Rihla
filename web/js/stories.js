@@ -1,10 +1,9 @@
-/* stories.js — «القصص»: the offline library of the prophets' and companions' stories, and «اسأل رحلة».
+/* stories.js — «القصص»: the offline library of the prophets' and companions' stories.
    Audio: «رحلة» ships no recordings. The owner copies the lectures he already has (or downloaded inside YouTube
    Premium and exported) to a USB stick or to a folder called «قصص» on the unit's storage; this file scans them,
    groups them by prophet / companion, plays them with the screen off, resumes where he stopped, goes on to the next
    episode, and has a sleep timer. Without any file the same cards open the offline encyclopedia (App.kb).
-   «اسأل رحلة» is a small offline question matcher over that encyclopedia, read aloud by the unit's TTS — it is not
-   a generative model and says so. Written for «رحلة» by أبو دانة للبرمجة. */
+   Written for «رحلة» by أبو دانة للبرمجة. */
 (function () {
   'use strict';
   var S = App.stories = {};
@@ -63,44 +62,6 @@
     });
     return best;
   }
-  function kwHit(tokens, kw) {    // does any word of the question carry this keyword
-    return kw.some(function (k) {
-      k = bare(norm(k));
-      return tokens.some(function (t) { return t === k || (t.length >= 4 && k.length >= 4 && (t.indexOf(k) === 0 || k.indexOf(t) === 0)); });
-    });
-  }
-  S.answer = function (q) {
-    var tk = toks(q).map(bare), e = find(q), best = null, sc = 0;
-    if (!e && /(^| )(النبي|نبينا)( |$)/.test(norm(q)) && !/(الذي|اللي|اي نبي|ايش نبي)/.test(norm(q))) e = KB.prophets.filter(function (x) { return x.id === 'muhammad'; })[0] || null;
-    if (e) {
-      (e.f || []).forEach(function (f) {
-        var n = 0;
-        (Array.isArray(f[0]) ? f[0] : [f[0]]).forEach(function (k) { if (kwHit(tk, [k])) n++; });
-        if (n > sc) { sc = n; best = f; }
-      });
-      if (best) return { e: e, t: e.n + ': ' + best[1] + '.' };
-      return { e: e, t: e.n + ' — ' + e.t + '. ' + e.s };
-    }
-    var fa = null;
-    (KB.faq || []).forEach(function (f) {
-      if (fa) return;
-      if (f[0].every(function (g) { return kwHit(tk, g); })) fa = f;
-    });
-    if (fa) return { t: fa[1] };
-    // no name in the question: the best fact among all of them (a distinctive word like «الحوت» or «الناقة» is enough)
-    var GENERIC = ['ابن', 'ام', 'اب', 'قوم', 'قومه', 'سنه', 'سنين', 'وفاه', 'توفي', 'زوجه', 'لقب', 'كتاب', 'الكتاب', 'نبي', 'عمر', 'ارسل', 'اول', 'اسم', 'مات', 'ولد', 'علم', 'فتح', 'مكان', 'وين', 'اين', 'صفه', 'ذكر', 'سوره', 'قتل', 'الله'];
-    var bf = null, bs = 0, be = null;
-    entities().forEach(function (en) {
-      (en.f || []).forEach(function (f) {
-        var n = 0;
-        (Array.isArray(f[0]) ? f[0] : [f[0]]).forEach(function (k) { if (GENERIC.indexOf(norm(k)) < 0 && kwHit(tk, [k])) n++; });
-        if (n > bs) { bs = n; bf = f; be = en; }
-      });
-    });
-    if (bf && bs >= 1) return { e: be, t: be.n + ': ' + bf[1] + '.' };
-    return null;
-  };
-
   // ---------- the library: scan folders through the native `ls` ----------
   function ls(path) { return App.Native.has ? App.Native.json('ls', path) : null; }
   function natural(a, b) { return a.n.localeCompare(b.n, 'ar', { numeric: true, sensitivity: 'base' }); }
@@ -304,8 +265,7 @@
     var others = lib ? lib.order.filter(function (k) { return !lib.groups[k].e; }) : [];
     body.innerHTML =
       '<div id="stTop">' + mini() + '</div>' +
-      '<div class="st-acts"><button class="btn primary" id="stAsk">' + App.icon('ask') + 'اسأل رحلة</button><button class="btn" id="stQuiz">' + App.icon('quiz') + 'مسابقة البنات</button>' +
-      '<button class="btn" id="stScan">' + App.icon('usb') + 'تحديث المكتبة</button></div>' +
+      '<div class="st-acts"><button class="btn" id="stScan">' + App.icon('usb') + 'تحديث المكتبة</button></div>' +
       '<div class="seg st-seg"><button data-t="p" class="' + (tab === 'p' ? 'on' : '') + '">الأنبياء</button><button data-t="c" class="' + (tab === 'c' ? 'on' : '') + '">الصحابة</button>' +
       '<button data-t="o" class="' + (tab === 'o' ? 'on' : '') + '">مقاطعي' + (others.length ? ' ' + App.d(others.length) : '') + '</button></div>' +
       '<div id="stNote"></div><div class="st-grid" id="stGrid">' +
@@ -313,14 +273,12 @@
         list.map(function (e) { return card(e, lib && lib.groups[e.id]); }).join('')) + '</div>';
     bindMini(body);
     var note = body.querySelector('#stNote');
-    if (!App.Native.has) note.innerHTML = '<div class="note">' + App.icon('shield') + ' المقاطع الصوتية تُقرأ من الشاشة نفسها — الموسوعة والمسابقة تعمل في كل مكان.</div>';
+    if (!App.Native.has) note.innerHTML = '<div class="note">' + App.icon('shield') + ' المقاطع الصوتية تُقرأ من الشاشة نفسها — الموسوعة تعمل في كل مكان.</div>';
     else if (!perm()) note.innerHTML = '<div class="note st-warn">' + App.icon('usb') + ' عشان أقرا المقاطع من الفلاش والذاكرة أحتاج إذن الوصول للملفات.<button class="btn primary" id="stPerm">اسمح</button></div>';
     else if (scanning) note.innerHTML = '<div class="note">' + App.icon('usb') + ' أفحص الفلاش والذاكرة…</div>';
     else if (lib && !lib.count) note.innerHTML = '<div class="note">' + App.icon('usb') + ' ما لقيت مقاطع صوتية. انسخ قصصك (mp3 أو m4a) إلى فلاش أو إلى مجلد اسمه «قصص» في ذاكرة الشاشة، وسمّ كل ملف أو مجلد باسم النبي أو الصحابي، ثم اضغط «تحديث المكتبة». ومن بطاقة أي نبي تقدر تفتح قصصه على يوتيوب.</div>';
     else if (lib) note.innerHTML = '<div class="note">' + App.icon('usb') + ' ' + esc(S.dirText()) + '. اضغط أي بطاقة: القصة مكتوبة ومسموعة ومعها الحلقات إن وجدت.</div>';
     var go = function (fn) { return function () { fn.apply(this, arguments); }; };
-    body.querySelector('#stAsk').onclick = function () { S.openAsk(); };
-    body.querySelector('#stQuiz').onclick = function () { S.quiz(); };
     body.querySelector('#stScan').onclick = function () { S.scan(function () { if (App.panels.current === 'stories' && !App.panels.stack.length) App.panels.refresh(); }); App.panels.refresh(); };
     var pb = body.querySelector('#stPerm');
     if (pb) pb.onclick = function () {
@@ -358,92 +316,14 @@
     App.panels.push(e.n, function (body) {
       body.innerHTML = '<div class="st-ent"><div class="st-ent-h"><b>' + esc(e.n) + '</b><small>' + esc(e.t) + '</small></div>' +
         '<p class="st-sum">' + esc(e.s) + '</p>' +
-        '<div class="st-acts"><button class="btn primary" id="enSay">' + App.icon('speak') + 'اقرأها لي</button><button class="btn" id="enAsk">' + App.icon('ask') + 'اسأل عنه</button>' +
+        '<div class="st-acts"><button class="btn primary" id="enSay">' + App.icon('speak') + 'اقرأها لي</button>' +
         '<button class="btn" id="enYt">' + App.icon('play') + 'اسمعها على يوتيوب</button></div>' +
         (e.f && e.f.length ? '<div class="sec-title">من أخباره</div><ul class="st-facts">' + e.f.map(function (f) { return '<li>' + esc(f[1]) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="note">' + App.icon('shield') + ' هذا ملخص مكتوب من القرآن والسيرة، وليس بصوت بدر المشاري. قصصه بصوته تضيفها إلى الفلاش أو تسمعها من يوتيوب.</div>' +
         (g ? '<div class="sec-title">حلقاتك (' + App.d(g.tracks.length) + ')</div>' : '') + '</div>';
       body.querySelector('#enSay').onclick = function () { speak(e.n + '. ' + e.s); };
-      body.querySelector('#enAsk').onclick = function () { S.openAsk(e.n.replace(/ (عليه|عليهما|رضي).*$/, '')); };
       body.querySelector('#enYt').onclick = function () { S.youtube(e.n); };
       if (g) episodes(body, g);
-    });
-  };
-
-  // ---------- «اسأل رحلة» ----------
-  var CHIPS = ['وش قصة نوح؟', 'مين أول مؤذن في الإسلام؟', 'كم عدد الأنبياء؟', 'مين العشرة المبشرين بالجنة؟', 'وش لقب عمر بن الخطاب؟', 'ليش سُمّي عثمان ذو النورين؟', 'قصة يونس والحوت'];
-  S.openAsk = function (prefill) {
-    App.panels.push('اسأل رحلة', function (body) {
-      body.innerHTML = '<div class="st-chat" id="askLog"><div class="st-msg bot">اسألني عن أي نبي أو صحابي بالاسم، مثل: «وش قصة موسى؟» أو «مين أول من آمن؟». أجاوب من موسوعة محفوظة في الشاشة بدون نت، وما أخترع — وإذا ما أعرف أقولك.</div></div>' +
-        '<div class="st-askbar"><input id="askIn" class="txt-in" placeholder="اكتب سؤالك" autocomplete="off"><button class="btn primary" id="askGo">' + App.icon('ask') + 'اسأل</button></div>' +
-        '<div class="st-chips">' + CHIPS.map(function (c) { return '<button class="chip" data-q="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
-      var log = body.querySelector('#askLog'), inp = body.querySelector('#askIn');
-      function ask(q) {
-        q = (q || inp.value).trim();
-        if (!q) return;
-        inp.value = '';
-        var a = S.answer(q), m = document.createElement('div');
-        log.insertAdjacentHTML('beforeend', '<div class="st-msg me">' + esc(q) + '</div>');
-        if (a) {
-          m.className = 'st-msg bot';
-          m.innerHTML = esc(a.t) + '<div class="st-msg-b"><button class="chip" data-s="1">' + App.icon('speak') + 'اقرأها</button>' + (a.e ? '<button class="chip" data-e="' + a.e.id + '">القصة كاملة</button>' : '') + '</div>';
-          m.querySelector('[data-s]').onclick = function () { speak(a.t); };
-          var ee = m.querySelector('[data-e]'); if (ee) ee.onclick = function () { S.entity(a.e.id); };
-          if (App.settings.voice !== false) speak(a.t);
-        } else {
-          m.className = 'st-msg bot miss';
-          m.textContent = 'ما لقيت جواب عندي. أنا موسوعة صغيرة عن ٢٥ نبي والصحابة الكبار — جرّب تذكر الاسم، مثل: «وش قصة يوسف؟».';
-        }
-        log.appendChild(m);
-        log.scrollTop = log.scrollHeight;
-        body.scrollTop = body.scrollHeight;
-      }
-      body.querySelector('#askGo').onclick = function () { ask(); };
-      inp.onkeydown = function (ev) { if (ev.key === 'Enter') ask(); };
-      body.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { ask(b.dataset.q); }; });
-      if (prefill) ask('وش قصة ' + prefill + '؟');
-    });
-  };
-
-  // ---------- مسابقة البنات — بدون حد: تستمر لين تضغط «إنهاء»، وتعيد الخلط لما تخلص الأسئلة ----------
-  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  S.quiz = function () {
-    var pool = [];
-    entities().forEach(function (e) { (e.q || []).forEach(function (q) { pool.push(q); }); });
-    var order = shuffle(pool), at = 0, asked = 0, score = 0, streak = 0, best = 0, say = App.settings.voice !== false && (App.Native.has || App.voice.enabled());
-    function nextQ() {
-      if (at >= order.length) { var last = order[order.length - 1]; order = shuffle(pool); if (order.length > 1 && order[0] === last) order.push(order.shift()); at = 0; }
-      return order[at++];
-    }
-    App.panels.push('مسابقة البنات', function (body) {
-      function finish() {
-        App.voice.stop();
-        var pct = asked ? score / asked : 0, msg = !asked ? 'ما جاوبتوا على شي' : pct >= .8 ? 'ممتازات! ' : pct >= .5 ? 'أحسنتم! ' : 'حاولوا مرة ثانية. ';
-        body.innerHTML = '<div class="st-quiz done"><div class="st-score">' + App.d(score) + ' / ' + App.d(asked) + '</div><p>' + msg + 'جزاكم الله خيراً</p>' +
-          (best > 1 ? '<p class="st-best">أطول سلسلة إجابات صحيحة: ' + App.d(best) + '</p>' : '') +
-          '<div class="st-acts"><button class="btn primary" id="qAgain">' + App.icon('quiz') + 'جولة جديدة</button></div></div>';
-        if (say && asked) App.voice.speak(msg + 'جاوبتوا صح على ' + score + ' من ' + asked);
-        body.querySelector('#qAgain').onclick = function () { App.panels.back(); S.quiz(); };
-      }
-      function show() {
-        var q = nextQ(), opts = shuffle(q[2]);
-        body.innerHTML = '<div class="st-quiz"><div class="st-qtop"><span class="st-qn">سؤال ' + App.d(asked + 1) + '</span><span class="st-qs">' + App.icon('check') + App.d(score) + ' صح' +
-          (streak > 1 ? ' • ' + App.d(streak) + ' متتالية' : '') + '</span><button class="chip" id="qEnd">إنهاء</button></div><h3>' + esc(q[0]) + '</h3><div class="st-opts">' +
-          opts.map(function (o) { return '<button class="st-opt" data-a="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
-        if (say) App.voice.speak(q[0] + ' ' + opts.join('، أو '));
-        body.querySelector('#qEnd').onclick = finish;
-        body.querySelectorAll('.st-opt').forEach(function (b) {
-          b.onclick = function () {
-            var ok = b.dataset.a === q[1];
-            body.querySelectorAll('.st-opt').forEach(function (x) { x.disabled = true; if (x.dataset.a === q[1]) x.classList.add('ok'); });
-            asked++;
-            if (ok) { score++; streak++; best = Math.max(best, streak); } else { b.classList.add('bad'); streak = 0; }
-            if (say) App.voice.speak(ok ? (streak > 2 ? 'ما شاء الله! ' + streak + ' متتالية' : 'أحسنتم!') : 'الجواب: ' + q[1]);
-            setTimeout(function () { if (body.querySelector('.st-quiz:not(.done)')) show(); }, ok ? 1500 : 2600);
-          };
-        });
-      }
-      show();
     });
   };
 

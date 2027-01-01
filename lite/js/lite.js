@@ -3,7 +3,7 @@
    The desert map (map.js, loaded when first opened) and the TV (tv.js) hang on the shared object L. */
 (function () {
   'use strict';
-  var VERSION = '1.5.0';
+  var VERSION = '1.6.0';
   function $(id) { return document.getElementById(id); }
   function each(a, f) { for (var i = 0; i < a.length; i++) f(a[i], i); }
   function load(k, d) { try { var v = localStorage.getItem('lite.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -917,6 +917,7 @@
   // ---------- shared with map.js and tv.js ----------
   L.G = G; L.dist = dist; L.bearing = bearing; L.dg = dg; L.toast = toast; L.openSheet = openSheet;
   L.closeSheet = closeSheet; L.esc = esc; L.radioStop = function () { if (R.on) rStop(); }; L.onFix = [];
+  if (DC) L.onFix.push(function (f) { DC.fix(f); });      // hard braking keeps the dash cam's clips
   L.home = function () { return { lat: loc.lat, lon: loc.lon }; };
   L.isDay = function () { var t = P.t, n = Date.now(); return !!t && n >= t[1] && n < t[4]; };      // between sunrise and maghrib
   L.mins = function (m) { return dg(m) + ' ' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m <= 10 ? 'دقائق' : 'دقيقة'); };

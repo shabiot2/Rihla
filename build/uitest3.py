@@ -14,11 +14,10 @@ uitest.OUT = OUT
 WHEN = {
     'qumra': (2026, 11, 16, 16, 38),
     'tablon': (2026, 11, 16, 15, 40), 'othio': (2026, 11, 16, 20, 34),
-    'orbit': (2026, 11, 16, 20, 34), 'dune': (2026, 11, 16, 16, 38), 'neon': (2026, 11, 16, 21, 12),
-    'luxe': (2026, 11, 16, 13, 7), 'pure': (2026, 11, 16, 10, 21), 'girls': (2026, 11, 16, 16, 2), 'glass': (2026, 11, 16, 18, 41), 'live': (2026, 11, 16, 21, 12),
-    'friday': (2026, 11, 20, 10, 46), 'national': (2026, 9, 23, 9, 15), 'founding': (2027, 2, 22, 19, 25),
+    'dune': (2026, 11, 16, 16, 38), 'neon': (2026, 11, 16, 21, 12),
+    'luxe': (2026, 11, 16, 13, 7), 'pure': (2026, 11, 16, 10, 21), 'girls': (2026, 11, 16, 16, 2), 'glass': (2026, 11, 16, 18, 41),
 }
-ORDER = ['qumra', 'tablon', 'othio', 'orbit', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass', 'friday', 'national', 'founding']
+ORDER = ['qumra', 'tablon', 'othio', 'dune', 'neon', 'luxe', 'pure', 'girls', 'glass']
 
 
 SP = os.environ.get('SCRATCH', os.path.join(uitest.ROOT, 'tmp'))
@@ -36,7 +35,7 @@ def with_photo(p):
 
 
 def shot(key, w, h, name=None, actions=settle, extra=None):
-    st = {'onboarded': 3, 'liteV': 99, 'qumraV': 9, 'othioV': 9, 'theme': key, 'briefing': False, 'autoFriday': key == 'friday', 'autoOccasion': False}
+    st = {'onboarded': 3, 'liteV': 99, 'qumraV': 9, 'othioV': 9, 'theme': key}
     st.update(extra or {})
     errs, _ = uitest.run(w, h, name or ('skin_%s_%dx%d' % (key, w, h)), actions, settings=st, clock=WHEN[key])
     print(key, w, h, 'OK' if not errs else errs[:4])
@@ -57,23 +56,12 @@ if __name__ == '__main__':
         shot('glass', 720, 1280, 'skin_glass_photo_portrait', with_photo)
         shot('glass', 1024, 600, 'skin_glass_photo_1024', with_photo)
         shot('girls', 1280, 720, 'skin_girls_photo', with_photo)
-    elif which == 'quiz':
-        def many(p):
-            p.evaluate("App.settings.voice=false")
-            p.click('.dk[data-panel="stories"]'); p.wait_for_timeout(500)
-            p.click('#stQuiz'); p.wait_for_timeout(400)
-            for i in range(14):
-                p.click('.st-opt >> nth=0'); p.wait_for_timeout(2700)
-            n = p.inner_text('.st-qn')
-            print('after 14 answers ->', n, '| end btn:', p.locator('#qEnd').count())
-            p.click('#qEnd'); p.wait_for_timeout(400)
-        shot('girls', 1280, 720, 'quiz_endless', many)
     elif which == 'settings':
         def st(p):
             p.evaluate("App.settings.elKey = 'sk_' + 'a'.repeat(48)")
             p.click('.dk[data-panel="settings"]'); p.wait_for_timeout(500)
             p.evaluate("document.getElementById('sElOn').scrollIntoView({block: 'center'})"); p.wait_for_timeout(300)
-        shot('orbit', 1280, 720, 'settings_el', st)
+        shot('othio', 1280, 720, 'settings_el', st)
     elif which == 'tires':
         def tap(p):
             settle(p)
@@ -82,7 +70,7 @@ if __name__ == '__main__':
             print('tap opens:', calls, '| kept:', p.evaluate('App.settings.tpmsApp'))
             p.hover('[data-tires]'); p.mouse.down(); p.wait_for_timeout(1200); p.mouse.up(); p.wait_for_timeout(700)
             print('long press -> picker:', p.evaluate("!!document.getElementById('tpList')"))
-        shot('orbit', 1280, 720, 'tires_tap', tap)
+        shot('othio', 1280, 720, 'tires_tap', tap)
     elif which == 'live':
         import itertools
         for k in ['naqsh', 'jazan', 'fifa', 'desert', 'city', 'aurora', 'warp', 'sea', 'rain', 'flow', 'dunes']:
@@ -119,7 +107,7 @@ if __name__ == '__main__':
                 p.click(sel)
                 p.wait_for_timeout(900)
             return a
-        shot('orbit', 1280, 720, 'panel_settings', opener('.dk[data-panel="settings"]'))
+        shot('othio', 1280, 720, 'panel_settings', opener('.dk[data-panel="settings"]'))
         shot('girls', 1280, 720, 'panel_stories', opener('.dk[data-panel="stories"]'))
         shot('luxe', 1280, 720, 'panel_prayer', opener('.dk[data-panel="prayer"]'))
         shot('glass', 1280, 720, 'panel_stories_glass', opener('.dk[data-panel="stories"]'))
@@ -130,24 +118,3 @@ if __name__ == '__main__':
             p.wait_for_timeout(700)
         shot('girls', 1280, 720, 'panel_entity', entity)
 
-        def ask(p):
-            opener('.dk[data-panel="stories"]')(p)
-            p.click('#stAsk')
-            p.wait_for_timeout(400)
-            p.fill('#askIn', 'وش لقب عمر بن الخطاب؟')
-            p.click('#askGo')
-            p.wait_for_timeout(300)
-            p.fill('#askIn', 'كم عمر النبي')
-            p.click('#askGo')
-            p.fill('#askIn', 'مين اللي ابتلعه الحوت')
-            p.click('#askGo')
-            p.fill('#askIn', 'ما هي أسماء الخلفاء')
-            p.click('#askGo')
-            p.wait_for_timeout(500)
-        shot('orbit', 1280, 720, 'panel_ask', ask)
-
-        def quiz(p):
-            opener('.dk[data-panel="stories"]')(p)
-            p.click('#stQuiz')
-            p.wait_for_timeout(600)
-        shot('girls', 1280, 720, 'panel_quiz', quiz)

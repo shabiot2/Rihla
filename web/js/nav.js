@@ -190,8 +190,7 @@
         '<button class="btn" id="pGeo">' + App.icon('apps') + 'تطبيق آخر</button></div>' +
         '<div class="btn-row">' +
         '<button class="btn" id="pHome">' + App.icon('home') + 'حفظ كمنزل</button>' +
-        '<button class="btn" id="pWork">' + App.icon('work') + 'حفظ كعمل</button>' +
-        '<button class="btn" id="pTask">' + App.icon('tasks') + 'أضف كمهمة</button></div>';
+        '<button class="btn" id="pWork">' + App.icon('work') + 'حفظ كعمل</button></div>';
       App.$('pStart').onclick = function () { N.start(p); };
       if (App.$('pPetal')) App.$('pPetal').onclick = function () { N.openExternal('petal', p); };
       if (App.$('pGoogle')) App.$('pGoogle').onclick = function () { N.openExternal('google', p); };
@@ -199,10 +198,6 @@
       App.$('pGeo').onclick = function () { N.openExternal('geo', p); };
       App.$('pHome').onclick = function () { savePlace('home', p); };
       App.$('pWork').onclick = function () { savePlace('work', p); };
-      App.$('pTask').onclick = function () {
-        App.tasks.add(p.name || 'مشوار', null, null, { lat: p.lat, lon: p.lon, name: p.name || 'موقع' });
-        App.toast('أُضيفت للمهام');
-      };
     });
   }
   N.showPlace = showPlace;

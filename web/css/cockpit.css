@@ -140,7 +140,6 @@ body[data-skin="qumra"] .car-chip small { display: none; } body[data-skin="qumra
 body[data-skin="qumra"] .badge-logo.bl-chip { width: 2.6rem; height: 2.6rem; }
 body[data-skin="qumra"] .weather { font-size: 1.1rem; } body[data-skin="qumra"] .weather b { font-family: "Changa", sans-serif; font-size: 1.5rem; font-weight: 600; }
 body[data-skin="qumra"] .st-b { min-width: 2.9rem; height: 2.9rem; justify-content: center; padding: 0 .4rem; } body[data-skin="qumra"] .st { width: 1.65rem; height: 1.65rem; }
-body[data-skin="qumra"] #fanLbl { font-size: 1.05rem; font-weight: 600; }
 
 /* ---------- the dock: one flat strip, the open page marked by a filled pill behind its icon ---------- */
 body[data-layout="cockpit"] .dk-cp { display: flex; } body[data-layout="cockpit"] .dk[data-panel="nav"] { display: none; }
@@ -236,12 +235,12 @@ body[data-skin="qumra"].day .drive-note { background: #fdf0d5; color: #6d4600; b
 .p-qumra i:nth-child(2) { left: 34%; right: 34%; top: 0; bottom: 0; background: linear-gradient(115deg, transparent 46%, #31444b 46%, #31444b 54%, transparent 54%), linear-gradient(20deg, transparent 47%, #24343a 47%, #24343a 53%, transparent 53%); }
 
 /* the lead card of a page: a quiet tint of the accent instead of an outline */
-body[data-skin="qumra"] .sheet-body .ph-next, body[data-skin="qumra"] .sheet-body .assist, body[data-skin="qumra"] .sheet-body .car-radio, body[data-skin="qumra"] .sheet-body .fan-hero { background: var(--act-b); border: 0; box-shadow: none; border-radius: 1.5rem; }
+body[data-skin="qumra"] .sheet-body .ph-next, body[data-skin="qumra"] .sheet-body .car-radio { background: var(--act-b); border: 0; box-shadow: none; border-radius: 1.5rem; }
 body[data-skin="qumra"] .sheet-body .qibla, body[data-skin="qumra"] .sheet-body .dhikr, body[data-skin="qumra"] .sheet-body .skin-card { background: var(--card); border-color: transparent; box-shadow: none; border-radius: 1.5rem; }
 body[data-skin="qumra"] .sheet-body .skin-card.on { border-color: var(--accent); }
 body[data-skin="qumra"] .sheet-body .dhikr .dh-text.q { color: var(--text); }
-body[data-skin="qumra"] .sheet-body .ph-next .btn:not(.primary), body[data-skin="qumra"] .sheet-body .assist .btn:not(.primary), body[data-skin="qumra"] .sheet-body .car-radio .btn:not(.primary) { background: rgba(var(--accent-rgb), .16); color: var(--text); }
-body[data-skin="qumra"].day .sheet-body .ph-next .set-row, body[data-skin="qumra"].day .sheet-body .assist .set-row, body[data-skin="qumra"].day .sheet-body .car-radio .set-row { background: rgba(255, 255, 255, .55); }
+body[data-skin="qumra"] .sheet-body .ph-next .btn:not(.primary), body[data-skin="qumra"] .sheet-body .car-radio .btn:not(.primary) { background: rgba(var(--accent-rgb), .16); color: var(--text); }
+body[data-skin="qumra"].day .sheet-body .ph-next .set-row, body[data-skin="qumra"].day .sheet-body .car-radio .set-row { background: rgba(255, 255, 255, .55); }
 .skin-card small { font-size: .95rem; }
 
 /* without a key Google's page has no night colours of its own: turn its light map dark so it does not glare at night */

@@ -9,7 +9,8 @@
     load: function (k, d) { return App.store.get(k, d); },
     save: function (k, v) { App.store.set(k, v); },
     dg: function (x) { return App.d(x); },
-    esc: App.esc
+    esc: App.esc,
+    say: function (t) { if (App.settings.voice !== false && App.nav && App.nav.say) App.nav.say(t); }
   }) : null;
   App.panelDefs.cam = {
     title: 'داش كام',
@@ -20,6 +21,8 @@
     }
   };
   App.on('panel', function (name) { if (name !== 'cam' && DC) DC.close(); });
+  // hard braking or a sudden stop keeps the clips of that moment (js/dashcam.js)
+  App.on('loc', function (f) { if (DC && f && f.src !== 'last') DC.fix({ spd: f.speed, acc: f.acc, t: f.t || Date.now() }); });
   // a red dot on the dashboard while it records
   function dot() {
     var d = App.$('camDot');

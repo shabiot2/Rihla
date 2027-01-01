@@ -59,6 +59,20 @@
   var A = App.adhkar = { mode: null };
 
   // ---------- Friday (from Maghrib on Thursday to the end of Friday) ----------
+  // 'day' on Friday, 'eve' on Thursday after Maghrib (ليلة الجمعة), otherwise null
+  App.fridayPhase = function (now) {
+    now = now || new Date();
+    var dow = now.getDay();
+    if (dow === 5) return 'day';
+    if (dow !== 4) return null;
+    var t = App.prayer && App.prayer.today, mg = t && t[4];
+    if (!mg || mg.toDateString() !== now.toDateString()) mg = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 17, 45);
+    return now >= mg ? 'eve' : null;
+  };
+  App.fridayKey = function (now) {
+    now = now || new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (now.getDay() === 4 ? 1 : 0)).toDateString();
+  };
   var SUNAN = [
     { id: 'g', ic: 'drop', t: 'الاغتسال والتطيّب ولبس أحسن الثياب', q: 'غُسل يوم الجمعة واجب على كل محتلم', s: 'متفق عليه' },
     { id: 'e', ic: 'mosque', t: 'التبكير إلى صلاة الجمعة والإنصات للخطبة', q: 'من اغتسل يوم الجمعة غُسل الجنابة ثم راح فكأنما قرّب بدنة', s: 'متفق عليه' },

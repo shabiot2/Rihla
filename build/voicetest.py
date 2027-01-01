@@ -37,8 +37,8 @@ def page_for(web, key_seen, settings, key=None, init=''):
     b = p.chromium.launch()
     ctx = b.new_context(viewport={'width': 1280, 'height': 720}, locale='ar-SA', timezone_id='Asia/Riyadh',
                         user_agent='Mozilla/5.0 (Linux; Android 10) Chrome/120 Mobile CamryNav/2.1 (Android head unit; SDK 35)')
-    ctx.add_init_script(uitest.BRIDGE + 'window.__noHero=true;' + init)
-    st = {'onboarded': 3, 'maps': True, 'briefing': False, 'autoOccasion': False}
+    ctx.add_init_script(uitest.BRIDGE + init)
+    st = {'onboarded': 3, 'maps': True}
     st.update(settings)
     # top frame only: the dashboard's Google map frame is blocked here and has no storage of its own
     ctx.add_init_script('if(window.top===window){localStorage.clear();localStorage.setItem("cn.settings", %s);'

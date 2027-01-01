@@ -11,7 +11,7 @@
 #wClock, #wViz { grid-area: core; }
 .ac-grid { grid-template-columns: repeat(var(--ac-cols, 4), minmax(0, 1fr)); }
 
-/* orbit + national: the day as a ring around the clock, in the middle */
+/* orbit (othio): the day as a ring around the clock, in the middle */
 body[data-layout="orbit"] #home {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, .95fr) minmax(0, 1.05fr) minmax(0, 1fr);
@@ -20,20 +20,9 @@ body[data-layout="orbit"] #home {
 }
 body[data-layout="orbit"] .ac-tile:nth-child(n+10):not(:last-child) { display: none; }
 
-/* live: a moving world fills the screen; clock in the open, fuel economy under it */
 #wFuel, #lvChips { display: none; }
-body[data-layout="live"] #home {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, .95fr) minmax(0, 1.05fr) minmax(0, 1fr);
-  grid-template-areas: "prayer core carplay" "prayer core media" "smart fuel apps";
-  --ac-cols: 5;
-}
-body[data-layout="live"] #wViz { display: none; }
-body[data-layout="live"] #wFuel { display: flex; grid-area: fuel; }
-body[data-layout="live"] #lvChips { display: flex; }
-body[data-layout="live"] .ac-tile:nth-child(n+10):not(:last-child) { display: none; }
 
-/* dune + founding: a wide sky with the sun's path, postcards underneath */
+/* dune: a wide sky with the sun's path, postcards underneath */
 body[data-layout="dune"] #home {
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .92fr);
   grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -94,18 +83,10 @@ body[data-layout="glass"] #home {
 body[data-layout="glass"] #wPhoto { display: block; }
 body[data-layout="glass"] .ac-tile:nth-child(n+8):not(:last-child) { display: none; }
 
-/* friday: symmetric, the clock inside a mihrab */
-body[data-layout="friday"] #home {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .92fr);
-  grid-template-areas: "prayer core smart" "prayer core smart" "media apps carplay";
-  --ac-cols: 5;
-}
-
 /* ---------- portrait screens ---------- */
 @media (max-aspect-ratio: 1/1) {
   #home, body[data-layout] #home { grid-template-columns: repeat(2, minmax(0, 1fr)); --ac-cols: 4; }
-  body[data-layout="orbit"] #home, body[data-layout="friday"] #home {
+  body[data-layout="orbit"] #home {
     grid-template-rows: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
     grid-template-areas: "core core" "prayer carplay" "prayer media" "apps smart"; }
   body[data-layout="girls"] #home, body[data-layout="glass"] #home {
@@ -125,10 +106,7 @@ body[data-layout="friday"] #home {
     grid-template-rows: minmax(0, 1.1fr) repeat(3, minmax(0, 1fr));
     grid-template-areas: "clock clock" "prayer carplay" "prayer media" "apps smart"; }
   body[data-layout="neon"] #home { --ac-cols: 6; }
-  body[data-layout="live"] #home {
-    grid-template-rows: minmax(0, 1.1fr) minmax(0, .9fr) repeat(3, minmax(0, 1fr));
-    grid-template-areas: "core core" "fuel fuel" "prayer carplay" "prayer media" "apps smart"; }
-}
+  }
 
 /* =====================================================================================================
    SHARED SCENE PIECES (built by home.js inside #fx)
@@ -184,72 +162,11 @@ body[data-skin="othio"] .dk .ic { width: 1.6rem; height: 1.6rem; }
 body[data-skin="othio"] .dk.active { color: #fff; background: linear-gradient(135deg, rgba(31, 179, 204, .42), rgba(79, 224, 196, .3));
   box-shadow: inset 0 0 0 1px rgba(170, 245, 235, .35); }
 
-/* =====================================================================================================
-   ORBIT — مدار: night-blue glass, aurora light, a 24-hour ring
-   ===================================================================================================== */
-body[data-skin="orbit"] {
-  --f-ui: "Readex Pro", "Tajawal", sans-serif; --f-disp: "Readex Pro", "Tajawal", sans-serif;
-  --f-clock: "Readex Pro", sans-serif; --f-latin: "Readex Pro", sans-serif;
-  --bg2: #050817; --card: #121838; --card-a: #161d44; --card-b: #10163a; --card-c: #0b1030;
-  --sheet: rgba(9, 12, 34, .97); --glass: rgba(18, 24, 58, .94);
-  --text: #eef2ff; --muted: #98a4cf; --dim: #55608a;
-  --accent: #46e3d0; --accent-rgb: 70, 227, 208; --accent-d: #1fa596; --accent-l: #a6fff2; --on-accent: #04201c;
-  --pri-a: #5cf0de; --pri-b: #1fb8a6;
-  --w-bg: linear-gradient(165deg, rgba(255, 255, 255, .085), rgba(255, 255, 255, .025) 60%);
-  --w-border: 1px solid rgba(190, 205, 255, .13); --w-r: 1.6rem;
-  --w-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 1rem 2.4rem rgba(0, 0, 10, .35);
-  --clock-size: 6.5rem; --clock-w: 200;
-  --viz-track: rgba(170, 185, 255, .14); --viz-day: #46e3d0; --viz-day2: #ffd27a; --viz-night: #5a5fe0;
-}
-body[data-skin="orbit"] #app { background: radial-gradient(120% 90% at 50% 125%, #1d2366 0%, #0a0e2a 48%, #050817 100%); }
-body[data-skin="orbit"] .aur { width: 80vw; height: 80vh; border-radius: 50%; will-change: transform; }
-body[data-skin="orbit"] .aur.a1 { top: -38vh; right: -18vw; background: radial-gradient(closest-side, rgba(70, 227, 208, .3), rgba(70, 227, 208, 0)); animation: aur1 30s ease-in-out infinite alternate; }
-body[data-skin="orbit"] .aur.a2 { top: -30vh; left: -25vw; background: radial-gradient(closest-side, rgba(123, 92, 255, .32), rgba(123, 92, 255, 0)); animation: aur2 38s ease-in-out infinite alternate; }
-body[data-skin="orbit"] .aur.a3 { bottom: -50vh; left: 15vw; background: radial-gradient(closest-side, rgba(255, 92, 168, .16), rgba(255, 92, 168, 0)); animation: aur3 44s ease-in-out infinite alternate; }
+/* shared motion: othio's glows (aur1, aur2), glass's sheen (sweep) */
 @keyframes aur1 { to { transform: translate(-14vw, 10vh) scale(1.15); } }
 @keyframes aur2 { to { transform: translate(16vw, 6vh) scale(.9); } }
-@keyframes aur3 { to { transform: translate(-10vw, -8vh) scale(1.2); } }
-body[data-skin="orbit"] .stars { opacity: .55; }
 
-body[data-skin="orbit"] .clock { background: linear-gradient(180deg, #ffffff 30%, #9fb2ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-body[data-skin="orbit"] .w-clock, body[data-skin="national"] .w-clock { background: none; border: 0; box-shadow: none; z-index: 2; }
-body[data-skin="orbit"] .greet { letter-spacing: .02em; }
-body[data-skin="orbit"] #dateHijri { color: var(--accent-l); }
-body[data-skin="orbit"] .w-carplay { --cp-bg: linear-gradient(150deg, rgba(70, 227, 208, .22), rgba(123, 92, 255, .16) 70%); }
-body[data-skin="orbit"] #dock, body[data-skin="national"] #dock {
-  margin: 0 auto .7rem; height: calc(var(--dock-h) - .7rem); padding: .3rem .5rem; width: min(96vw, 78rem);
-  background: rgba(16, 22, 56, .82); border: 1px solid rgba(190, 205, 255, .14); border-radius: 99px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 1rem 2rem rgba(0, 0, 10, .4);
-}
-body[data-skin="orbit"] .dk, body[data-skin="national"] .dk { flex-direction: row; gap: .45rem; border-radius: 99px; font-size: .9rem; }
-body[data-skin="orbit"] .dk.active { background: rgba(var(--accent-rgb), .16); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .45); }
-body[data-skin="orbit"] .dk .ic, body[data-skin="national"] .dk .ic { width: 1.55rem; height: 1.55rem; }
-
-/* =====================================================================================================
-   NATIONAL — اليوم الوطني (orbit layout): green and white, Najdi triangles
-   ===================================================================================================== */
-body[data-skin="national"] {
-  --f-ui: "Cairo", "Tajawal", sans-serif; --f-disp: "Cairo", sans-serif; --f-clock: "Cairo", sans-serif; --f-latin: "Cairo", sans-serif;
-  --bg2: #00361b; --card: #0b4a2a; --card-a: #0e5732; --card-b: #0a4627; --card-c: #073b20;
-  --sheet: rgba(0, 48, 24, .97); --glass: rgba(4, 64, 34, .94);
-  --line: rgba(255, 255, 255, .12); --line2: rgba(255, 255, 255, .24);
-  --text: #ffffff; --muted: #bfe3cc; --dim: #6fa185;
-  --accent: #7cf0a8; --accent-rgb: 124, 240, 168; --accent-d: #2bb36a; --accent-l: #c9ffdc; --on-accent: #00361b;
-  --pri-a: #ffffff; --pri-b: #d6efe0;
-  --btn-a: #0f5a33; --btn-b: #0a4627; --field: #073b20; --chip: #0e5531; --seg: #0a4627; --tab-on: #13703f; --off: #1f6a43; --press: #126a3b;
-  --w-bg: linear-gradient(165deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04) 65%);
-  --w-border: 1px solid rgba(255, 255, 255, .2); --w-r: 1.3rem; --w-shadow: 0 1rem 2rem rgba(0, 30, 12, .35);
-  --clock-size: 6.4rem; --clock-w: 300;
-  --viz-track: rgba(255, 255, 255, .16); --viz-day: #ffffff; --viz-day2: #7cf0a8; --viz-night: #0d8a47;
-}
-body[data-skin="national"] #app { background: linear-gradient(160deg, #00843d 0%, #006c35 42%, #00361b 100%); }
-body[data-skin="national"] .fx-pat { background-image: var(--pat-najdi); background-size: 5.6rem; opacity: .9; }
-body[data-skin="national"] .sweep { top: -20vh; bottom: -20vh; left: -40vw; width: 30vw; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .07), rgba(255, 255, 255, 0));
-  transform: rotate(12deg); animation: sweep 16s ease-in-out infinite; }
 @keyframes sweep { 0%, 60% { transform: translateX(0) rotate(12deg); } 100% { transform: translateX(190vw) rotate(12deg); } }
-body[data-skin="national"] #dock { background: rgba(0, 54, 27, .86); border-color: rgba(255, 255, 255, .18); }
-body[data-skin="national"] .dk.active { background: #fff; color: #006c35; }
-body[data-skin="national"] .w-carplay { --cp-bg: #ffffff; --cp-c: #00502a; --cp-sub: #2e7a51; --cp-glyph-bg: #006c35; --cp-glyph-c: #fff; }
 
 /* =====================================================================================================
    DUNE — كثبان: the sky follows the real sun (home.js sets --sky-*), dunes in layers, paper postcards
@@ -270,11 +187,11 @@ body[data-skin="dune"] {
   --sky-a: #8ec5ee; --sky-b: #f7d9a6; --sky-c: #f3c98b; --dune-1: #e9b877; --dune-2: #d99a55; --dune-3: #c47c3a; --star-o: 0;
   --viz-track: rgba(58, 36, 20, .25); --viz-sun: #ffb43c;
 }
-body[data-skin="dune"] #app, body[data-skin="founding"] #app { background: var(--sky-b); }
+body[data-skin="dune"] #app { background: var(--sky-b); }
 .sky { top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 62%, var(--sky-c) 100%); }
 .dunes { left: 0; right: 0; bottom: 0; width: 100%; height: 46vh; }
 .dunes .d1 { fill: var(--dune-1); } .dunes .d2 { fill: var(--dune-2); } .dunes .d3 { fill: var(--dune-3); }
-body[data-skin="dune"] .stars, body[data-skin="founding"] .stars { opacity: var(--star-o); transition: opacity 2s; }
+body[data-skin="dune"] .stars { opacity: var(--star-o); transition: opacity 2s; }
 body[data-skin="dune"] .w-clock { background: none; border: 0; box-shadow: none; align-items: flex-start; text-align: right; padding-right: .4rem; }
 body[data-skin="dune"] .clock { letter-spacing: -.035em; }
 body[data-skin="dune"] .greet { font-weight: 600; color: var(--text); }
@@ -300,37 +217,6 @@ body.sky-night[data-skin="dune"] {
 body.sky-night[data-skin="dune"] .w-smart { background: rgba(28, 22, 44, .7); }
 body.sky-night[data-skin="dune"] #dock { background: rgba(28, 22, 44, .78); }
 body.sky-night[data-skin="dune"] .dk.active { background: #ffd9a8; color: #2a1606; }
-
-/* =====================================================================================================
-   FOUNDING — يوم التأسيس (dune layout): mud brick, evening sky, a Sadu band
-   ===================================================================================================== */
-body[data-skin="founding"] {
-  --f-ui: "Tajawal", sans-serif; --f-disp: "Aref Ruqaa", "Amiri", serif; --f-clock: "El Messiri", "Tajawal", sans-serif;
-  --f-latin: "El Messiri", sans-serif; --f-greet: "Aref Ruqaa", serif;
-  --bg2: #3b2414; --card: #4a2e1a; --card-a: #55351e; --card-b: #462b18; --card-c: #3b2414;
-  --sheet: rgba(52, 32, 18, .98); --glass: rgba(66, 41, 23, .96);
-  --line: rgba(230, 180, 94, .14); --line2: rgba(230, 180, 94, .3);
-  --text: #fbf1dc; --muted: #d9c09a; --dim: #8f7556;
-  --accent: #e6b45e; --accent-rgb: 230, 180, 94; --accent-d: #b4843a; --accent-l: #ffe0a6; --on-accent: #2a1708;
-  --pri-a: #f0c674; --pri-b: #c48e3e;
-  --btn-a: #5a3920; --btn-b: #4a2e1a; --field: #3b2414; --chip: #55351e; --seg: #462b18; --tab-on: #6b4527; --off: #6a4a2c; --press: #5e3d22;
-  --w-bg: linear-gradient(180deg, rgba(74, 46, 26, .9), rgba(52, 32, 18, .92)); --w-border: 1px solid rgba(230, 180, 94, .3);
-  --w-r: .55rem; --w-shadow: 0 .55rem 0 rgba(24, 12, 4, .4);
-  --clock-size: 6.8rem; --clock-w: 700; --clock-c: #fff1d6;
-  --sky-a: #2c1a3e; --sky-b: #b8643a; --sky-c: #e7a35c; --dune-1: #8a5a33; --dune-2: #6c4325; --dune-3: #4a2c16; --star-o: .6;
-  --viz-track: rgba(255, 230, 190, .3); --viz-sun: #ffcf6b;
-}
-body[data-skin="founding"] .w-clock { background: none; border: 0; box-shadow: none; align-items: flex-start; text-align: right; }
-body[data-skin="founding"] .greet { font-size: 1.6rem; color: var(--accent-l); line-height: 1.3; }
-body[data-skin="founding"] #pcName { font-family: var(--f-disp); }
-body[data-skin="founding"] .w-viz { background: none; }
-body[data-skin="founding"] .w-carplay { --cp-bg: linear-gradient(160deg, #7c1e22, #4f1316); --cp-c: #fbf1dc; --cp-sub: #f3dca6; --cp-glyph-bg: rgba(243, 220, 166, .16); --cp-glyph-c: #f3dca6; }
-body[data-skin="founding"] #dock { position: relative; background: linear-gradient(180deg, #4a2e1a, #3b2414); padding-top: 1.35rem; height: calc(var(--dock-h) + .8rem); }
-body[data-skin="founding"] #dock::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.15rem; background-image: var(--pat-sadu); background-size: auto 100%;
-  box-shadow: 0 .2rem .5rem rgba(0, 0, 0, .35); }
-body[data-skin="founding"] .dk.active { color: var(--accent); }
-body[data-skin="founding"] .prayer-list li.next { background: #7c1e22; box-shadow: inset 0 0 0 1px rgba(243, 220, 166, .4); }
-body[data-skin="founding"] .prayer-list li.next span { color: #f3dca6; }
 
 /* =====================================================================================================
    NEON — نيون: synthwave night drive — perspective grid, striped sun, hard-edged lit panels
@@ -660,48 +546,6 @@ body[data-skin="glass"] .ph-dots i { background: rgba(255, 255, 255, .5); }
 body[data-skin="glass"] .ph-dots i.on { background: #fff; box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .9); }
 
 /* =====================================================================================================
-   FRIDAY — الجمعة: deep green, gold Islamic stars, lanterns, the clock in a mihrab
-   ===================================================================================================== */
-body[data-skin="friday"] {
-  --f-ui: "Tajawal", sans-serif; --f-disp: "Amiri", serif; --f-clock: "Amiri", serif; --f-latin: "Amiri", serif; --f-greet: "Amiri", serif;
-  --bg2: #0b3d2e; --card: #0f4434; --card-a: #11503c; --card-b: #0d4030; --card-c: #0a3528;
-  --sheet: rgba(8, 46, 34, .985); --glass: rgba(12, 58, 44, .96);
-  --line: rgba(227, 190, 106, .14); --line2: rgba(227, 190, 106, .3);
-  --text: #fbf4e2; --muted: #c9bf9b; --dim: #7f8a6f;
-  --accent: #e3be6a; --accent-rgb: 227, 190, 106; --accent-d: #b08d3e; --accent-l: #ffe6a8; --on-accent: #1d1606;
-  --pri-a: #efd089; --pri-b: #c09a48;
-  --btn-a: #13513e; --btn-b: #0e4232; --field: #0b3a2c; --chip: #124c3a; --seg: #0e4232; --tab-on: #17604a; --off: #1d5a47; --press: #155540;
-  --chrome: linear-gradient(180deg, #fff7e0 0%, #ead08c 40%, #8a6a33 55%, #f3dca6 100%);
-  --w-bg: linear-gradient(180deg, rgba(10, 62, 46, .9), rgba(6, 40, 30, .93));
-  --w-border: 1px solid rgba(227, 190, 106, .4); --w-r: 2.4rem 2.4rem .8rem .8rem;
-  --w-shadow: inset 0 0 0 .32rem rgba(6, 40, 30, .9), inset 0 0 0 calc(.32rem + 1px) rgba(227, 190, 106, .2), 0 1rem 2rem rgba(0, 0, 0, .35);
-  --clock-size: 5.6rem; --clock-w: 700; --clock-c: #ffe6a8;
-}
-body[data-skin="friday"] #app { background: radial-gradient(ellipse 85% 65% at 50% 0%, #17654b 0%, #0b3d2e 55%, #062a1f 100%); }
-body[data-skin="friday"] .fx-pat { background-image: var(--pat-islamic); background-size: 7.2rem; }
-.fglow { top: -35vh; left: 22vw; right: 22vw; height: 80vh; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 120, .2), rgba(255, 214, 120, 0));
-  animation: breathe 7s ease-in-out infinite alternate; }
-@keyframes breathe { from { opacity: .55; } to { opacity: 1; } }
-.lantern { width: 4.4rem; height: 14rem; top: 0; -webkit-transform-origin: 50% 0; transform-origin: 50% 0; animation: swing 6.5s ease-in-out infinite alternate; }
-.lantern.l1 { left: 31%; } .lantern.l2 { right: 31%; animation-delay: -3s; animation-duration: 7.4s; }
-.lantern svg { width: 100%; height: 100%; overflow: visible; }
-@keyframes swing { from { transform: rotate(-2.6deg); } to { transform: rotate(2.6deg); } }
-body[data-skin="friday"] .w-clock { background: none; border: 0; box-shadow: none; z-index: 2; padding-top: 3.2rem; }
-body[data-skin="friday"] .greet { font-size: 1.25rem; color: var(--accent); }
-body[data-skin="friday"] #dateHijri { font-family: var(--f-naskh); font-size: 1.3rem; color: var(--accent-l); }
-body[data-skin="friday"] #pcName { font-size: 2.5rem; color: var(--accent-l); }
-body[data-skin="friday"] .w-prayer { padding-top: 1.6rem; }
-body[data-skin="friday"] .prayer-list li.next { background: rgba(227, 190, 106, .18); box-shadow: inset 0 0 0 1px rgba(227, 190, 106, .55); }
-body[data-skin="friday"] .w-smart { padding-top: 1.8rem; text-align: center; align-items: center; }
-body[data-skin="friday"] .sm-act { justify-content: center; }
-body[data-skin="friday"] .w-carplay { --cp-bg: linear-gradient(160deg, rgba(227, 190, 106, .22), rgba(6, 40, 30, .93) 70%); --cp-glyph-bg: var(--chrome); --cp-glyph-c: #1d1606; }
-body[data-skin="friday"] .w-media .round.big, body[data-skin="friday"] .btn.primary { background: var(--chrome); color: #1d1606; }
-body[data-skin="friday"] #dock { border-top: 1px solid rgba(227, 190, 106, .25); background: linear-gradient(180deg, rgba(6, 40, 30, .7), rgba(5, 30, 22, .97)); }
-body[data-skin="friday"] .dk { border-radius: 2rem 2rem .5rem .5rem; color: #f3e6c4; }
-body[data-skin="friday"] .dk .ic { color: var(--accent); }
-body[data-skin="friday"] .dk.active { background: rgba(227, 190, 106, .16); box-shadow: inset 0 0 0 1px rgba(227, 190, 106, .5); }
-
-/* =====================================================================================================
    THE SKIN PICKER — every card is a tiny painting of its world
    ===================================================================================================== */
 .skin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
@@ -718,18 +562,7 @@ body[data-skin="friday"] .dk.active { background: rgba(227, 190, 106, .16); box-
 .p-othio i:nth-child(1) { width: 5rem; height: 5rem; left: 50%; top: 50%; margin: -2.7rem 0 0 -2.5rem; border-radius: 50%; border: 3px solid rgba(170, 185, 255, .25); border-top-color: #4fdccb; border-right-color: #6fb4ff; }
 .p-othio i:nth-child(2) { left: 18%; right: 18%; bottom: 10%; height: 0; border-top: 3px dashed rgba(255, 255, 255, .45); }
 .p-othio i:nth-child(3) { width: 1.6rem; height: 1.6rem; top: 10%; right: 8%; border-radius: 30%; background: linear-gradient(135deg, #17a6c4, #46dcc4); }
-/* orbit: ring + glass */
-.sk-prev.p-orbit { background: radial-gradient(60% 80% at 75% 0%, rgba(70, 227, 208, .35), transparent), radial-gradient(70% 80% at 10% 10%, rgba(123, 92, 255, .4), transparent), #070b22; }
-.p-orbit i:nth-child(1) { width: 5rem; height: 5rem; left: 50%; top: 50%; margin: -2.5rem 0 0 -2.5rem; border-radius: 50%; border: 3px solid rgba(170, 185, 255, .25); border-top-color: #46e3d0; border-right-color: #ffd27a; }
-.p-orbit i:nth-child(2) { width: 22%; top: 12%; bottom: 12%; right: 6%; border-radius: .5rem; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .15); }
-.p-orbit i:nth-child(3) { width: 22%; top: 12%; bottom: 12%; left: 6%; border-radius: .5rem; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .15); }
 /* dune: sky, sun path, dunes */
-.sk-prev.p-live { background: linear-gradient(180deg, #050716 0%, #1c1640 38%, #5a2c4c 54%, #160f1c 54.5%, #09070d 100%); }
-.sk-prev.p-live i:nth-child(1) { left: 50%; bottom: 0; width: 0; height: 0; border-left: 4.2rem solid transparent; border-right: 4.2rem solid transparent;
-  border-bottom: 3.5rem solid #0c0c13; transform: translateX(-50%); }
-.sk-prev.p-live i:nth-child(2) { left: 50%; bottom: .5rem; width: .22rem; height: 2.2rem; transform: translateX(-50%);
-  background: repeating-linear-gradient(180deg, rgba(255, 230, 180, .9) 0 .45rem, transparent .45rem .8rem); }
-.sk-prev.p-live i:nth-child(3) { right: 1.2rem; top: .9rem; width: .9rem; height: .9rem; border-radius: 50%; background: #fff3dc; box-shadow: 0 0 1rem rgba(255, 236, 200, .8); }
 .sk-prev.p-dune { background: linear-gradient(180deg, #8ec5ee 0%, #f7d9a6 70%, #f3c98b 100%); }
 .p-dune i:nth-child(1) { left: -10%; right: -10%; bottom: -55%; height: 90%; border-radius: 50%; background: #d99a55; }
 .p-dune i:nth-child(2) { width: 70%; height: 70%; left: 15%; top: 18%; border-radius: 50% 50% 0 0; border: 2px dashed rgba(58, 36, 20, .35); border-bottom: 0; }
@@ -763,21 +596,6 @@ body[data-skin="friday"] .dk.active { background: rgba(227, 190, 106, .16); box-
 .p-glass i:nth-child(2) { width: 26%; top: 12%; bottom: 12%; left: 6%; border-radius: .7rem; border: 1px solid rgba(255, 255, 255, .55);
   background: linear-gradient(155deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .12)); box-shadow: inset 0 0 0 .22rem rgba(255, 255, 255, .25); }
 .p-glass i:nth-child(3) { width: 22%; top: 12%; bottom: 12%; right: 6%; border-radius: .7rem; border: 1px solid rgba(255, 255, 255, .4); background: linear-gradient(155deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, .08)); }
-/* friday: green, pattern, arch */
-.sk-prev.p-friday { background: radial-gradient(ellipse 80% 70% at 50% 0%, #17654b, #0b3d2e 60%, #062a1f); }
-.p-friday i:nth-child(1) { left: 0; right: 0; top: 0; bottom: 0; background-image: var(--pat-islamic); background-size: 3.6rem; }
-.p-friday i:nth-child(2) { width: 3.8rem; height: 5.4rem; left: 50%; bottom: -.3rem; margin-left: -1.9rem; border: 2px solid #e3be6a; border-radius: 50% 50% 0 0 / 60% 60% 0 0; }
-.p-friday i:nth-child(3) { width: .9rem; height: 1.5rem; left: 26%; top: 0; border-radius: .3rem .3rem .5rem .5rem; background: #ffd27a; box-shadow: 0 0 .9rem #ffd27a, 5.5rem 0 0 #ffd27a; }
-/* national */
-.sk-prev.p-national { background: linear-gradient(160deg, #00843d, #00361b); }
-.p-national i:nth-child(1) { left: 0; right: 0; top: 0; bottom: 0; background-image: var(--pat-najdi); background-size: 2.8rem; }
-.p-national i:nth-child(2) { width: 5rem; height: 5rem; left: 50%; top: 50%; margin: -2.5rem 0 0 -2.5rem; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); border-top-color: #fff; border-right-color: #7cf0a8; }
-.p-national i:nth-child(3) { width: 22%; top: 12%; bottom: 12%; right: 6%; border-radius: .5rem; background: rgba(255, 255, 255, .14); }
-/* founding */
-.sk-prev.p-founding { background: linear-gradient(180deg, #2c1a3e, #b8643a 70%, #e7a35c); }
-.p-founding i:nth-child(1) { left: -10%; right: -10%; bottom: -60%; height: 95%; border-radius: 50%; background: #6c4325; }
-.p-founding i:nth-child(2) { left: 0; right: 0; bottom: 0; height: .7rem; background-image: var(--pat-sadu); background-size: auto 100%; }
-.p-founding i:nth-child(3) { width: 1.3rem; height: 1.3rem; left: 70%; top: 34%; border-radius: 50%; background: #ffcf6b; box-shadow: 0 0 .9rem #ffcf6b; }
 @media (max-aspect-ratio: 1/1) { .skin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* =====================================================================================================
