@@ -16,6 +16,21 @@ BRIDGE = r"""
 window.__calls = []; window.__old = /old=1/.test(location.search); window.__noIntro = !/intro=1/.test(location.search);
 window.prompt = function (cmd, arg) {
   window.__calls.push([cmd, arg]);
+  if (cmd === 'cam') {                        // the dash cam of the shell, pretended: two cameras, a few clips
+    var cam = window.__cam = window.__cam || { on: 0 };
+    if (arg === 'list') return JSON.stringify([{ i: 0, f: 0 }, { i: 1, f: 1 }]);
+    if (arg === 'st') return JSON.stringify(cam);
+    if (/^perm/.test(arg)) return '1';
+    if (arg === 'dir') return '/sdcard/DCIM/Rihla';
+    if (/^on[|]/.test(arg)) { cam.on = 1; arg.split('|')[1].split(',').forEach(function (i) { cam['s' + i] = Date.now() + ' rec 20261224_141000_c' + i + '.mp4'; }); return '1'; }
+    if (arg === 'off') { cam.on = 0; return '1'; }
+    if (arg === 'keep') return '2';
+    return '0';
+  }
+  if (cmd === 'ls' && /DCIM[/]Rihla/.test(arg)) {
+    if (/saved$/.test(arg)) return JSON.stringify([{ n: '20261223_180500_c0.mp4', d: false, s: 181000000 }]);
+    return JSON.stringify([{ n: '20261224_140700_c0.mp4', d: false, s: 190000000 }, { n: '20261224_141000_c1.mp4', d: false, s: 52000000 }]);
+  }
   switch (cmd) {
     case 'ping': return 'pong';
     case 'apps': return JSON.stringify([

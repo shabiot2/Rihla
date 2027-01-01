@@ -108,6 +108,7 @@ OPS = {
     'invoke-direct/range': (0x76, '3rc'), 'invoke-static/range': (0x77, '3rc'),
     'invoke-interface/range': (0x78, '3rc'),
     'int-to-float': (0x82, '12x'),
+    'cmp-long': (0x31, '23x'), 'add-long': (0x9b, '23x'), 'sub-long': (0x9c, '23x'),
     'add-int/lit8': (0xd8, '22b'),
 }
 SIZES = {'10x': 1, '11n': 1, '11x': 1, '12x': 1, '20t': 2, '21t': 2, '21s': 2,

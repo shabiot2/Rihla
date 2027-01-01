@@ -325,6 +325,42 @@ html.gz-opti #speed small { font-size: 2.1rem; margin-top: 0; }
 .m-card .acts button:first-child { background: #F4B23E; color: #0A0F16; font-weight: 600; }
 .m-card .acts button:last-child { -webkit-flex: none; flex: none; width: 8rem; margin-left: 0; color: #8D9AAB; }
 
+/* ---- داش كام (js/dashcam.js): the state, the choices, the clips, a clip on the screen ---- */
+#camDot { color: #FF5B4F; font-size: 2.2rem; font-weight: 600; margin-left: 1.6rem; white-space: nowrap; }
+#camDot i { display: inline-block; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #FF3B30; margin-left: .6rem; vertical-align: middle; }
+#feat span { font-size: 2.1rem; }
+.dc-st { padding: 2rem 2.4rem; border-radius: 2.4rem; background: #18222E; margin-top: 1.2rem; }
+.dc-st b { display: block; font-size: 3.4rem; line-height: 1.3; }
+.dc-st small { display: block; margin-top: .6rem; line-height: 1.5; }
+.dc-st.on b { color: #FF5B4F; }
+.dc-st.err b { color: #F4B23E; }
+.dc-dot { display: inline-block; width: 2rem; height: 2rem; border-radius: 50%; background: #FF3B30; margin-left: 1.2rem; vertical-align: middle; }
+.dc-sec { margin-top: 2rem; }
+.dc-lbl { display: block; font-size: 2.3rem; color: #8D9AAB; margin-bottom: 1rem; }
+.dc-pills { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+.dc-pill { margin: 0 0 1rem 1rem; padding: 1.3rem 2.4rem; border-radius: 4rem; background: #1B2633; font-size: 2.6rem; }
+.dc-pill.on { background: #F4B23E; color: #0A0F16; font-weight: 600; }
+.dc-acts { display: -webkit-flex; display: flex; margin-top: 2.2rem; }
+.dc-acts button { -webkit-flex: 1; flex: 1; margin-left: 1.2rem; padding: 2rem 0; border-radius: 2.2rem; background: #1B2633; font-size: 2.8rem; font-weight: 600; }
+.dc-acts .dc-go { background: #F4B23E; color: #0A0F16; }
+.dc .dc-acts .dc-go.stop { background: #FF5B4F; color: #FFFFFF; }
+.dc-h { margin-top: 3rem; }
+.dc-h small { font-size: 2.1rem; }
+.dc-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 1.4rem 0; border-bottom: 1px solid #263344; }
+.dc-play-ic { width: 6rem; height: 6rem; border-radius: 1.6rem; margin-left: 1.8rem; -webkit-flex: none; flex: none; background-color: #1B2633;
+  background-repeat: no-repeat; background-position: center; background-size: 46% 46%;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F4B23E' d='M7 4v16l13-8z'/%3E%3C/svg%3E"); }
+.dc-t b { display: block; font-size: 2.7rem; }
+.dc-t small { display: block; font-size: 2.1rem; }
+.dc-note { color: #8D9AAB; font-size: 2.3rem; line-height: 1.6; margin-top: 1rem; }
+.dc-player { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; background: #000; }
+.dc-player video { position: absolute; top: 0; left: 0; width: 100%; height: 84%; background: #000; }
+.dc-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 16%; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  padding: 0 3rem; background: #0A0F16; }
+.dc-bar b { -webkit-flex: 1; flex: 1; font-size: 3rem; }
+.dc-bar small { margin-left: 2rem; color: #F4B23E; }
+.dc-bar button { margin-right: 1.6rem; padding: 1.8rem 3.4rem; border-radius: 2.4rem; background: #1B2633; font-size: 2.8rem; }
+
 @media (max-aspect-ratio: 4/5) {
   #hm { font-size: 24rem; }
   #gauge { width: 48rem; height: 48rem; }

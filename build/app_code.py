@@ -375,7 +375,7 @@ def build_classes():
             ('wifi', True), ('bt', True), ('tts', True), ('vol', True), ('key', True), ('full', True),
             ('home', True), ('temp', True), ('sys', True), ('net', True), ('cache', True),
             ('radios', False), ('start', True), ('ls', True), ('perm', True), ('probe', True),
-            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True), ('del', True), ('video', True), ('web', True)]
+            ('dexscan', True), ('listen', True), ('props', False), ('services', False), ('devs', False), ('pkgs', False), ('bg', True), ('del', True), ('video', True), ('web', True), ('cam', True)]
     h = ['const-string v0, "ping"', S_EQ % ('v0', 'p1'), 'move-result v1', 'if-eqz v1, :c0',
          'const-string v0, "pong"', 'return-object v0']
     for k, (c, has_arg) in enumerate(cmds):
@@ -2349,4 +2349,5 @@ def build_classes():
         const/4 v0, 1
         return v0
     ''')
-    return [main, chrome, sys_, web, gnss, rcv, gps]
+    from app_cam import cam_classes        # the dash cam: Cam (service), Rec (one camera), Boot, Main.cam
+    return [main, chrome, sys_, web, gnss, rcv, gps] + cam_classes(APP_ID, main)

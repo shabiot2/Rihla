@@ -3,7 +3,7 @@
    The desert map (map.js, loaded when first opened) and the TV (tv.js) hang on the shared object L. */
 (function () {
   'use strict';
-  var VERSION = '1.4.1';
+  var VERSION = '1.5.0';
   function $(id) { return document.getElementById(id); }
   function each(a, f) { for (var i = 0; i < a.length; i++) f(a[i], i); }
   function load(k, d) { try { var v = localStorage.getItem('lite.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -620,6 +620,7 @@
     yt: '<svg viewBox="0 0 24 24"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm6 3.5v7l6-3.5z"/></svg>',
     tire: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM11 5.3h2v2.2h-2zm0 11.2h2v2.2h-2zM5.3 11h2.2v2H5.3zm11.2 0h2.2v2h-2.2z"/></svg>',
     tent: '<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zm0 5.2L17.6 18H13v-5h-2v5H6.4z"/><path d="M1 21h22v1.5H1z"/></svg>',
+    cam: '<svg viewBox="0 0 24 24"><path d="M4 7h3l2-2.5h6L17 7h3a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7zm8 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>',
     gear: '<svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>'
   };
 
@@ -659,7 +660,7 @@
     if (scr) { if (scr === 'tv' && L.tv && L.tv.back()) return; closeScreen(); return; }
     N.call('home');
   };
-  // keys (a keyboard on the unit, and the tests): M map, T TV, P play the first channel, Esc back
+  // keys (a keyboard on the unit, and the tests): M map, T TV, P play the first channel, C the dash cam, R records / stops, Esc back
   on(document, 'keydown', function (e) {
     var k = e.keyCode, t = e.target && e.target.tagName;
     if (t === 'INPUT' || t === 'SELECT') return;
@@ -672,6 +673,8 @@
     else if (k === 85 && N.has) N.call('web', 'https://m.youtube.com/');
     else if (k === 76 && scr === 'map' && L.map) L.map.layer();
     else if (k === 66) tripsSheet();
+    else if (k === 67) camSheet();
+    else if (k === 82 && DC && N.has) DC.toggle();
     else if (k === 27) window.onBackKey();
   });
 
@@ -888,7 +891,21 @@
     if (f === 'map' || f === 'tv' || f === 'yt') openScreen(f);
     else if (f === 'tpms') tires(false);
     else if (f === 'trips') tripsSheet();
+    else if (f === 'cam') camSheet();
   });
+  // ---------- داش كام (js/dashcam.js, the same as رحلة 5's): the cameras record the road non-stop ----------
+  var DC = window.DashCam ? window.DashCam({ call: function (c, a) { return L.N.has ? L.N.call(c, a) : ''; },
+    toast: function (t) { L.toast(t); }, load: function (k, d) { return L.load(k, d); }, save: function (k, v) { L.save(k, v); },
+    dg: function (x) { return L.dg(x); }, esc: function (x) { return L.esc(x); } }) : null;
+  function camSheet() {
+    if (!DC) return;
+    if (!L.N.has) { L.toast('الداش كام يشتغل في شاشة السيارة'); return; }
+    L.openSheet('داش كام', '<div id="dcBox"></div>', function () { /* the page handles its own taps */ });
+    DC.render($('dcBox'));
+  }
+  function camDot() { if (DC && L.N.has) $('camDot').hidden = !DC.recording(); }
+  setTimeout(function () { if (DC && L.N.has) { DC.ensure(); setTimeout(camDot, 4000); } }, 8000);      // records again if it was on
+  setInterval(camDot, 30000);
   on($('wx'), 'click', function (e) { e.stopPropagation(); weatherSheet(); });
   on($('hmIn'), 'click', function () { if (L.map) L.map.zoom(1); });
   on($('hmOut'), 'click', function () { if (L.map) L.map.zoom(-1); });

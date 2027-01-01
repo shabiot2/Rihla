@@ -40,10 +40,10 @@ APP_NAME = 'رحلة 5'         # not just «رحلة»: until the old app is re
 CERTS = {'com.othio.rihla': 'F5B98877E80810D44D3521AD341FE7955F16C806A1022707FF48C7C10097D4CE',
          'com.othio.rihla5': '7EBE4110C51D5674',
          'com.othio.rihla.lite': '7EBE4110C51D5674'}
-VERSION_CODE, VERSION_NAME = 50, '5.0.0'
+VERSION_CODE, VERSION_NAME = 51, '5.1.0'
 # خريطة البر of رحلة لايت inside رحلة 5: the same engine and tiles, copied in from lite/ (asset path <- lite path)
 LITE_MAP = [('js/omapcore.js', 'js/map.js'), ('js/ksamap.js', 'js/ksamap.js'), ('js/ksadis.js', 'js/ksadis.js'),
-            ('js/deserts.js', 'js/deserts.js'), ('map', 'map')]
+            ('js/deserts.js', 'js/deserts.js'), ('js/dashcam.js', 'js/dashcam.js'), ('map', 'map')]
 # launcher icon (OTHIO family): a classic icon for every density, plus an adaptive icon
 # (background + foreground layers) that Android 8+ masks to the launcher's own shape
 MIN_SDK, APK_NAME = 21, 'Rihla.apk'
@@ -53,7 +53,7 @@ LITE = '--lite' in sys.argv
 if LITE:
     APP_ID = app_code.APP_ID = 'com.othio.rihla.lite'
     WEB, APP_NAME, MIN_SDK, APK_NAME = os.path.join(ROOT, 'lite'), 'رحلة لايت', 19, 'RihlaLite.apk'
-    VERSION_CODE, VERSION_NAME = 7, '1.4.1'
+    VERSION_CODE, VERSION_NAME = 8, '1.5.0'
     LITE_MAP = []
 PUBLISHED_CERT = CERTS[APP_ID]
 ICON_DENSITIES = [('mdpi', 160), ('hdpi', 240), ('xhdpi', 320), ('xxhdpi', 480), ('xxxhdpi', 640)]
@@ -65,10 +65,11 @@ PERMS = ['FOREGROUND_SERVICE', 'INTERNET', 'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_
          'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'BLUETOOTH', 'BLUETOOTH_ADMIN',
          'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN', 'NEARBY_WIFI_DEVICES', 'POST_NOTIFICATIONS',
          'ACCESS_LOCATION_EXTRA_COMMANDS', 'READ_EXTERNAL_STORAGE',
-         'REQUEST_DELETE_PACKAGES']      # only to offer removing the old رحلة; Android asks the person itself
+         'REQUEST_DELETE_PACKAGES',      # only to offer removing the old رحلة; Android asks the person itself
+         'CAMERA', 'RECORD_AUDIO', 'WRITE_EXTERNAL_STORAGE', 'RECEIVE_BOOT_COMPLETED']     # the dash cam
 if LITE:
     PERMS = ['FOREGROUND_SERVICE', 'INTERNET', 'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'ACCESS_FINE_LOCATION',
-             'ACCESS_COARSE_LOCATION']
+             'ACCESS_COARSE_LOCATION', 'CAMERA', 'RECORD_AUDIO', 'WRITE_EXTERNAL_STORAGE', 'RECEIVE_BOOT_COMPLETED']
 # every config change handled in-place so the WebView (and an active route) never reloads,
 # e.g. when the head unit flips night mode with the headlights
 CONFIG_CHANGES = 0x0000FFFF | 0x10000000 | 0x40000000
@@ -123,6 +124,11 @@ def make_manifest():
                   E('action', {'android:name': 'android.intent.action.MAIN'}),
                   E('category', {'android:name': 'android.intent.category.LAUNCHER'})])]),
             E('service', {'android:name': PKG + '.Gps', 'android:exported': ('bool', False)}),
+            # the dash cam: the recorder, and the start of the unit (it records again if it was on)
+            E('service', {'android:name': PKG + '.Cam', 'android:exported': ('bool', False)}),
+            E('receiver', {'android:name': PKG + '.Boot', 'android:exported': ('bool', True)}, [
+                E('intent-filter', {}, [E('action', {'android:name': 'android.intent.action.BOOT_COMPLETED'}),
+                                        E('action', {'android:name': 'android.intent.action.QUICKBOOT_POWERON'})])]),
         ]),
     ])
     data = encode_xml(root)

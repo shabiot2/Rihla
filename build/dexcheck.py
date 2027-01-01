@@ -353,6 +353,16 @@ def verify(m, warnings):
                 bad('move-wide of non-pair %s %s' % (lo, hi))
             put(R0, lo)
             put(R0 + 1, hi)
+        elif n in ('add-long', 'sub-long', 'cmp-long'):
+            for q in (ins.regs[1], ins.regs[2]):
+                lo, hi = get(q), get(q + 1)
+                if lo[0] not in ('JL', 'WL') or hi[0] not in ('JH', 'WH'):
+                    bad('%s of non-long pair %s %s' % (n, lo, hi))
+            if n == 'cmp-long':
+                put(R0, I)
+            else:
+                put(R0, ('JL',))
+                put(R0 + 1, ('JH',))
         elif n == 'array-length':
             arr = need_ref(ins.regs[1])
             if arr[0] == 'R' and not arr[1].startswith('['):
@@ -401,6 +411,9 @@ def verify(m, warnings):
                     put(R0, ('R', ft, True, None))
                 elif n in ('iget', 'iget-boolean'):
                     put(R0, F if ft == 'F' else I)
+                elif n == 'iget-wide' and ft in ('J', 'D'):
+                    put(R0, (ft + 'L',))
+                    put(R0 + 1, (ft + 'H',))
                 else:
                     bad('unsupported ' + n)
             else:

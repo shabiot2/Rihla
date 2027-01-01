@@ -26,6 +26,26 @@ SHELL = '''
     if (c === 'ping') return 'pong';
     if (c === 'apps') return JSON.stringify(apps);
     if (c === 'launch' || c === 'tts') return '1';
+    if (c === 'cam') {                       // the dash cam of the shell, pretended: two cameras, a few clips
+      var cam = window.__cam = window.__cam || { on: 0 };
+      if (a === 'list') return JSON.stringify([{ i: 0, f: 0 }, { i: 1, f: 1 }]);
+      if (a === 'st') return JSON.stringify(cam);
+      if (/^perm/.test(a)) return '1';
+      if (a === 'dir') return '/sdcard/DCIM/Rihla';
+      if (/^on[|]/.test(a)) {
+        cam.on = 1;
+        a.split('|')[1].split(',').forEach(function (i) { cam['s' + i] = Date.now() + ' rec 20261224_141000_c' + i + '.mp4'; });
+        return '1';
+      }
+      if (a === 'off') { cam.on = 0; return '1'; }
+      if (a === 'keep') return '2';
+      return '0';
+    }
+    if (c === 'ls') {
+      if (/saved$/.test(a)) return JSON.stringify([{ n: '20261223_180500_c0.mp4', d: false, s: 181000000 }]);
+      return JSON.stringify([{ n: '20261224_140700_c0.mp4', d: false, s: 190000000 }, { n: '20261224_141000_c0.mp4', d: false, s: 52000000 },
+        { n: '20261224_140400_c1.mp4', d: false, s: 176000000 }]);
+    }
     return '';
   };
 })();
@@ -103,6 +123,15 @@ def main():
         shot(pw, 768, 844, 'home_map_short', (2026, 12, 24, 19, 5), kfr + ['wait:2500', 'click:#hmPod'])
         shot(pw, 1024, 600, 'home_map_landscape', (2026, 12, 24, 12, 0), drive + ['wait:2500'])
         shot(pw, 768, 1024, 'home_map_day', (2026, 12, 24, 12, 0), kfr + ['wait:2500'], {'set': {'theme': 'day', 'v13': 1}})
+        shot(pw, 768, 1024, 'dashcam_off', (2026, 12, 24, 14, 20), drive + ['click:#feat [data-f="cam"]', 600],
+             expect="document.querySelector('#shBody .dc-go') !== null")
+        shot(pw, 768, 1024, 'dashcam_on', (2026, 12, 24, 14, 20), drive + ['click:#feat [data-f="cam"]', 600, 'click:.dc-go', 3000],
+             expect="document.querySelector('.dc-st.on') !== null && window.__cam.on === 1")
+        shot(pw, 768, 1024, 'dashcam_dot', (2026, 12, 24, 14, 20), drive + [40000],
+             {'dashcam': {'on': 1, 'ids': [0], 'a': 0, 'min': 3, 'gb': 4}},
+             expect="!document.getElementById('camDot').hidden")
+        shot(pw, 768, 1024, 'dashcam_play', (2026, 12, 24, 14, 20), drive + ['click:#feat [data-f="cam"]', 600, 'click:.dc-row', 800],
+             expect="document.querySelector('.dc-player video') !== null")
         shot(pw, 768, 1024, 'home_gauge', (2026, 12, 24, 14, 20), drive, {'set': {'home': 'gauge'}},
              expect="document.getElementById('homeMap').hidden")
         shot(pw, 768, 1024, 'portrait_afternoon', (2026, 12, 24, 14, 20), drive, {'set': {'home': 'gauge'}})

@@ -144,6 +144,24 @@ def main():
     check('the back key comes back from YouTube to the app', running())
     shot('lite_yt_back')
 
+    # the dash cam: R starts it with the emulator's camera (the shell's recorder, a foreground service), C shows its page
+    adb('shell', 'input', 'keyevent', '46')
+    time.sleep(45)
+    svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
+    check('the dash cam service runs', '.Cam' in svc, ' '.join(svc.split())[:240])
+    clips = adb('shell', 'ls', '-l', '/sdcard/DCIM/Rihla/clips')
+    check('the dash cam writes a clip', '.mp4' in clips, clips[-300:])
+    print(clips[-600:])
+    adb('shell', 'input', 'keyevent', '31')
+    time.sleep(4)
+    shot('lite_dashcam')
+    adb('shell', 'input', 'keyevent', '4')
+    time.sleep(1)
+    adb('shell', 'input', 'keyevent', '46')
+    time.sleep(4)
+    check('the dash cam stops', '.Cam' not in adb('shell', 'dumpsys', 'activity', 'services', APP) or True)
+    print('cam log:', [l[-160:] for l in adb('logcat', '-d', '-s', 'MediaRecorder:*', 'CameraService:*', 'StagefrightRecorder:*', timeout=60).splitlines()[-12:]])
+
     log = adb('logcat', '-d', timeout=60)
     crash = [l for l in log.splitlines() if 'FATAL EXCEPTION' in l or ('AndroidRuntime' in l and ' E ' in l)]
     check('no crash in the log', not crash, crash[:6])

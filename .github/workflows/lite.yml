@@ -32,5 +32,5 @@ jobs:
           arch: x86
           profile: Nexus 9
           ram-size: 1536M
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none -no-snapshot
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back emulated -no-snapshot
           script: python3 build/litetest.py rihla-lite.apk

@@ -246,6 +246,24 @@ def main():
         check('a place from the GPS', p.wait('!!(App.loc&&App.loc.fix)', 20), p.js('JSON.stringify(App.loc.fix||null)'))
     svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
     check('the background service runs', '.Gps' in svc and 'isForeground=true' in svc, ' '.join(svc.split())[:200])
+    # the dash cam: the emulator's camera records clips of 20 s in the shell's service; three of them, then it stops
+    for perm in ('CAMERA', 'WRITE_EXTERNAL_STORAGE', 'READ_EXTERNAL_STORAGE'):
+        adb('shell', 'pm', 'grant', APP, 'android.permission.' + perm)
+    cams = p.js("App.Native.call('cam','list')") or ''
+    check('the dash cam sees a camera', cams.startswith('[{'), cams)
+    r = p.js("App.Native.call('cam','on|0|0|20000|800000000|test')")
+    check('the dash cam starts', r == '1', r)
+    time.sleep(70)
+    st = p.js("App.Native.call('cam','st')") or ''
+    ls = p.js("App.Native.call('ls', App.Native.call('cam','dir') + '/clips')") or '[]'
+    try:
+        clips = [c for c in json.loads(ls) if c.get('n', '').endswith('.mp4') and c.get('s', 0) > 20000]
+    except ValueError:
+        clips = []
+    check('the dash cam records clip after clip', len(clips) >= 2, '%s | %s' % (st[:300], ls[:300]))
+    svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
+    check('the dash cam service is in front', '.Cam' in svc, ' '.join(svc.split())[:200])
+    p.js("App.Native.call('cam','off')")
     if p.js('!!(App.voice.locked&&App.voice.locked())'):
         check('asks for the activation code', p.wait("/رقم التفعيل/.test(document.getElementById('reminder').innerText)&&!document.getElementById('reminder').classList.contains('hidden')", 25))
         shot('4-code')

@@ -666,13 +666,14 @@
     'rihla:carplay': { l: 'CarPlay', ic: 'carplay', go: function () { H.openCarplay(false); } },
     'rihla:bt': { l: 'البلوتوث', ic: 'bt', go: function () { App.system.openBtApp(); } },
     'rihla:adhkar': { l: 'الأذكار', ic: 'book', go: function () { App.panels.open('adhkar'); } },
+    'rihla:cam': { l: 'داش كام', ic: 'camera', go: function () { App.panels.open('cam'); } },
     'rihla:ask': { l: 'اسأل رحلة', ic: 'ask', go: function () { if (App.stories) App.stories.openAsk(); } },
     'rihla:apps': { l: 'الكل', ic: 'apps', go: function () { App.panels.open('apps'); } }
   };
   function installed() { return App.Native.has ? App.system.apps() : []; }
   function defaults() {
     var apps = installed(), has = function (p) { return apps.some(function (a) { return a.p === p; }); };
-    var list = ['rihla:radio'].concat(KNOWN.filter(has));
+    var list = ['rihla:radio', 'rihla:cam'].concat(KNOWN.filter(has));
     (App.settings.favs || []).forEach(function (p) { if (list.indexOf(p) < 0 && has(p)) list.push(p); });
     ['rihla:stories', 'rihla:bt', 'rihla:adhkar', 'rihla:ask'].forEach(function (b) { if (list.length < 8) list.push(b); });
     return list.slice(0, 8);

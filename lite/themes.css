@@ -105,6 +105,19 @@ html.th-lc .m-card { background: rgba(11,13,16,.96); border: 1px solid #2C333C; 
 html.th-lc .m-card .acts button { background: #1F242B; }
 html.th-lc .m-card .acts button:first-child { background: #7FC8FF; color: #0B0D10; }
 html.th-lc .m-card .acts button:last-child { color: #9BA6B2; }
+html.th-lc .dc-st { background: #1C2026; }
+html.th-lc .dc-st.err b { color: #7FC8FF; }
+html.th-lc .dc-lbl { color: #9BA6B2; }
+html.th-lc .dc-pill { background: #1F242B; }
+html.th-lc .dc-pill.on { background: #7FC8FF; color: #0B0D10; }
+html.th-lc .dc-acts button { background: #1F242B; }
+html.th-lc .dc-acts .dc-go { background: #7FC8FF; color: #0B0D10; }
+html.th-lc .dc-row { border-bottom: 1px solid #2C333C; }
+html.th-lc .dc-play-ic { background-color: #1F242B; }
+html.th-lc .dc-note { color: #9BA6B2; }
+html.th-lc .dc-bar { background: #0B0D10; }
+html.th-lc .dc-bar small { color: #7FC8FF; }
+html.th-lc .dc-bar button { background: #1F242B; }
 html.th-desert { background: #0B0F1E; }
 html.th-desert body { color: #F3EEE3; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-desert small { color: #A9A6B8; }
@@ -211,6 +224,19 @@ html.th-desert .m-card { background: rgba(11,15,30,.96); border: 1px solid #2A33
 html.th-desert .m-card .acts button { background: #1E2640; }
 html.th-desert .m-card .acts button:first-child { background: #F0B65A; color: #0B0F1E; }
 html.th-desert .m-card .acts button:last-child { color: #A9A6B8; }
+html.th-desert .dc-st { background: #1B2238; }
+html.th-desert .dc-st.err b { color: #F0B65A; }
+html.th-desert .dc-lbl { color: #A9A6B8; }
+html.th-desert .dc-pill { background: #1E2640; }
+html.th-desert .dc-pill.on { background: #F0B65A; color: #0B0F1E; }
+html.th-desert .dc-acts button { background: #1E2640; }
+html.th-desert .dc-acts .dc-go { background: #F0B65A; color: #0B0F1E; }
+html.th-desert .dc-row { border-bottom: 1px solid #2A3352; }
+html.th-desert .dc-play-ic { background-color: #1E2640; }
+html.th-desert .dc-note { color: #A9A6B8; }
+html.th-desert .dc-bar { background: #0B0F1E; }
+html.th-desert .dc-bar small { color: #F0B65A; }
+html.th-desert .dc-bar button { background: #1E2640; }
 html.th-carbon { background: #0C0C0D; }
 html.th-carbon body { color: #F4F4F5; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-carbon small { color: #A2A2A8; }
@@ -317,6 +343,19 @@ html.th-carbon .m-card { background: rgba(12,12,13,.96); border: 1px solid #2F2F
 html.th-carbon .m-card .acts button { background: #222225; }
 html.th-carbon .m-card .acts button:first-child { background: #FF453A; color: #0C0C0D; }
 html.th-carbon .m-card .acts button:last-child { color: #A2A2A8; }
+html.th-carbon .dc-st { background: #1D1D20; }
+html.th-carbon .dc-st.err b { color: #FF453A; }
+html.th-carbon .dc-lbl { color: #A2A2A8; }
+html.th-carbon .dc-pill { background: #222225; }
+html.th-carbon .dc-pill.on { background: #FF453A; color: #0C0C0D; }
+html.th-carbon .dc-acts button { background: #222225; }
+html.th-carbon .dc-acts .dc-go { background: #FF453A; color: #0C0C0D; }
+html.th-carbon .dc-row { border-bottom: 1px solid #2F2F33; }
+html.th-carbon .dc-play-ic { background-color: #222225; }
+html.th-carbon .dc-note { color: #A2A2A8; }
+html.th-carbon .dc-bar { background: #0C0C0D; }
+html.th-carbon .dc-bar small { color: #FF453A; }
+html.th-carbon .dc-bar button { background: #222225; }
 html.th-wood { background: #120D09; }
 html.th-wood body { color: #F3E9DA; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-wood small { color: #BFA98C; }
@@ -423,6 +462,19 @@ html.th-wood .m-card { background: rgba(18,13,9,.96); border: 1px solid #3C2C1E;
 html.th-wood .m-card .acts button { background: #2D2015; }
 html.th-wood .m-card .acts button:first-child { background: #D8B27A; color: #120D09; }
 html.th-wood .m-card .acts button:last-child { color: #BFA98C; }
+html.th-wood .dc-st { background: #281C12; }
+html.th-wood .dc-st.err b { color: #D8B27A; }
+html.th-wood .dc-lbl { color: #BFA98C; }
+html.th-wood .dc-pill { background: #2D2015; }
+html.th-wood .dc-pill.on { background: #D8B27A; color: #120D09; }
+html.th-wood .dc-acts button { background: #2D2015; }
+html.th-wood .dc-acts .dc-go { background: #D8B27A; color: #120D09; }
+html.th-wood .dc-row { border-bottom: 1px solid #3C2C1E; }
+html.th-wood .dc-play-ic { background-color: #2D2015; }
+html.th-wood .dc-note { color: #BFA98C; }
+html.th-wood .dc-bar { background: #120D09; }
+html.th-wood .dc-bar small { color: #D8B27A; }
+html.th-wood .dc-bar button { background: #2D2015; }
 html.th-sand { background: #15100A; }
 html.th-sand body { color: #F4ECDF; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-sand small { color: #B6A68C; }
@@ -529,6 +581,19 @@ html.th-sand .m-card { background: rgba(21,16,10,.96); border: 1px solid #3D3022
 html.th-sand .m-card .acts button { background: #30251A; }
 html.th-sand .m-card .acts button:first-child { background: #E8B460; color: #15100A; }
 html.th-sand .m-card .acts button:last-child { color: #B6A68C; }
+html.th-sand .dc-st { background: #2B2117; }
+html.th-sand .dc-st.err b { color: #E8B460; }
+html.th-sand .dc-lbl { color: #B6A68C; }
+html.th-sand .dc-pill { background: #30251A; }
+html.th-sand .dc-pill.on { background: #E8B460; color: #15100A; }
+html.th-sand .dc-acts button { background: #30251A; }
+html.th-sand .dc-acts .dc-go { background: #E8B460; color: #15100A; }
+html.th-sand .dc-row { border-bottom: 1px solid #3D3022; }
+html.th-sand .dc-play-ic { background-color: #30251A; }
+html.th-sand .dc-note { color: #B6A68C; }
+html.th-sand .dc-bar { background: #15100A; }
+html.th-sand .dc-bar small { color: #E8B460; }
+html.th-sand .dc-bar button { background: #30251A; }
 html.th-sea { background: #061219; }
 html.th-sea body { color: #E6F3F7; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-sea small { color: #8EB2C2; }
@@ -635,6 +700,19 @@ html.th-sea .m-card { background: rgba(6,18,25,.96); border: 1px solid #1E3D52; 
 html.th-sea .m-card .acts button { background: #143246; }
 html.th-sea .m-card .acts button:first-child { background: #3FD0C9; color: #061219; }
 html.th-sea .m-card .acts button:last-child { color: #8EB2C2; }
+html.th-sea .dc-st { background: #132A3B; }
+html.th-sea .dc-st.err b { color: #3FD0C9; }
+html.th-sea .dc-lbl { color: #8EB2C2; }
+html.th-sea .dc-pill { background: #143246; }
+html.th-sea .dc-pill.on { background: #3FD0C9; color: #061219; }
+html.th-sea .dc-acts button { background: #143246; }
+html.th-sea .dc-acts .dc-go { background: #3FD0C9; color: #061219; }
+html.th-sea .dc-row { border-bottom: 1px solid #1E3D52; }
+html.th-sea .dc-play-ic { background-color: #143246; }
+html.th-sea .dc-note { color: #8EB2C2; }
+html.th-sea .dc-bar { background: #061219; }
+html.th-sea .dc-bar small { color: #3FD0C9; }
+html.th-sea .dc-bar button { background: #143246; }
 html.th-palm { background: #08130E; }
 html.th-palm body { color: #EAF3EC; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-palm small { color: #97B19F; }
@@ -741,6 +819,19 @@ html.th-palm .m-card { background: rgba(8,19,14,.96); border: 1px solid #214030;
 html.th-palm .m-card .acts button { background: #193524; }
 html.th-palm .m-card .acts button:first-child { background: #D9B44A; color: #08130E; }
 html.th-palm .m-card .acts button:last-child { color: #97B19F; }
+html.th-palm .dc-st { background: #152D20; }
+html.th-palm .dc-st.err b { color: #D9B44A; }
+html.th-palm .dc-lbl { color: #97B19F; }
+html.th-palm .dc-pill { background: #193524; }
+html.th-palm .dc-pill.on { background: #D9B44A; color: #08130E; }
+html.th-palm .dc-acts button { background: #193524; }
+html.th-palm .dc-acts .dc-go { background: #D9B44A; color: #08130E; }
+html.th-palm .dc-row { border-bottom: 1px solid #214030; }
+html.th-palm .dc-play-ic { background-color: #193524; }
+html.th-palm .dc-note { color: #97B19F; }
+html.th-palm .dc-bar { background: #08130E; }
+html.th-palm .dc-bar small { color: #D9B44A; }
+html.th-palm .dc-bar button { background: #193524; }
 html.th-day { background: #EEF1F4; }
 html.th-day body { color: #101820; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html.th-day small { color: #4F5D6E; }
@@ -847,3 +938,16 @@ html.th-day .m-card { background: rgba(238,241,244,.96); border: 1px solid #C3CC
 html.th-day .m-card .acts button { background: #E8ECF1; }
 html.th-day .m-card .acts button:first-child { background: #B86E00; color: #EEF1F4; }
 html.th-day .m-card .acts button:last-child { color: #4F5D6E; }
+html.th-day .dc-st { background: #DCE2E9; }
+html.th-day .dc-st.err b { color: #B86E00; }
+html.th-day .dc-lbl { color: #4F5D6E; }
+html.th-day .dc-pill { background: #E8ECF1; }
+html.th-day .dc-pill.on { background: #B86E00; color: #EEF1F4; }
+html.th-day .dc-acts button { background: #E8ECF1; }
+html.th-day .dc-acts .dc-go { background: #B86E00; color: #EEF1F4; }
+html.th-day .dc-row { border-bottom: 1px solid #C3CCD6; }
+html.th-day .dc-play-ic { background-color: #E8ECF1; }
+html.th-day .dc-note { color: #4F5D6E; }
+html.th-day .dc-bar { background: #EEF1F4; }
+html.th-day .dc-bar small { color: #B86E00; }
+html.th-day .dc-bar button { background: #E8ECF1; }

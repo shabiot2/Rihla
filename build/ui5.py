@@ -101,6 +101,10 @@ def main():
              expect="App.settings.mapSrc === 'google' && document.querySelector('#sheetBody .mp') !== null")
         shot(web, 1280, 720, 'r5_day', [kfr, 1500], clock=(2026, 12, 24, 11, 0))
         shot(web, 1024, 600, 'r5_1024', [kfr, "App.panels.open('map')", 2500])
+        shot(web, 1280, 720, 'r5_dashcam', [kfr, "App.panels.open('cam')", 1500, 'click:.dc-go', 3000],
+             expect="document.querySelector('.dc-st.on') !== null && window.__cam.on === 1")
+        shot(web, 1280, 720, 'r5_dashcam_dot', [kfr, "localStorage.setItem('cn.dashcam', JSON.stringify({on: 1, ids: [0], a: 0, min: 3, gb: 4}))",
+             "App.dashcam.ensure()", 35000], expect="!document.getElementById('camDot').classList.contains('hidden')")
         shot(web, 1280, 720, 'r5_settings_dash', [kfr, "App.panels.open('settings')", 1500, "App.panels.close()", 1200, kfr],
              expect="document.querySelector('#wMap canvas#mapCv') !== null")
     finally:
