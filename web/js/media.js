@@ -74,7 +74,7 @@
     if (L[k]) { L[k].open(); if (k === 'yt' && playing()) { show(); setTimeout(spot, 380); } return; }          // the sheet settles first
     L.script('js/' + k + '.js', function (bad) { if (bad) App.toast('ما انفتحت الصفحة'); else if (now === k) L[k].open(); });
   }
-  App.on('panel', function (n) { if (now && n !== now) leave(); else if (playing()) setTimeout(spot, n ? 0 : 320); });
+  App.on('panel', function (n) { if (now && n !== now) leave(); else if (n !== 'yt' && playing()) setTimeout(spot, n ? 0 : 320); });
   App.on('skin', function () { if (playing()) setTimeout(spot, 700); });
   // a page of its own, its button before CarPlay, its place among the app's own shortcuts
   M.page = function (k, title, html) {

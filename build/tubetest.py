@@ -22,7 +22,17 @@ ASK_ADS = ("(function(){var d=document,r=window.__ads={on:window.__na||0},s=d.cr
 
 
 def tabs():
-    return json.load(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=5))
+    for n in range(4):                 # an emulator that draws without a graphics card answers late now and then
+        t0 = time.time()
+        try:
+            r = json.load(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=20))
+            if time.time() - t0 > 4:
+                print('the list of pages took %.1f s' % (time.time() - t0), flush=True)
+            return r
+        except OSError as e:
+            print('the list of pages:', e, '(%.1f s)' % (time.time() - t0), flush=True)
+            if n == 3:
+                raise
 
 
 def ask(tab, e):
@@ -62,8 +72,12 @@ def where():
 
 def away(p, check, shot):
     """The video goes on when its page is left: in the sound card of the home page, out of sight over the map, back in its page."""
+    quiet = "document.getElementById('reminder').classList.add('hidden')"        # a prayer reminder at this very hour: the video steps aside for it
+    p.js(quiet)
     p.js('App.panels.close()')
-    time.sleep(2)
+    time.sleep(1)
+    p.js(quiet)
+    time.sleep(1)
     spot = json.loads(p.js("(function(){var e=document.getElementById('ycV');if(!e)return '[]';var r=e.getBoundingClientRect(),q=window.devicePixelRatio||1;return JSON.stringify([r.left,r.top,r.width,r.height].map(function(x){return Math.round(x*q)}))})()") or '[]')
     at = where()
     check('left: the video goes on in the sound card', len(at) == 4 and len(spot) == 4 and all(abs(a - b) <= 2 for a, b in zip(at[2:], spot[2:])) and spot[2] > 60, (at, spot))
@@ -80,9 +94,11 @@ def away(p, check, shot):
     check('the sound alone', len(at) == 4 and at[0] < 0 and p.js('L.yt.on().ear') is True, at)
     shot('yt-ear')
     p.js("document.getElementById('ycEar').click();document.getElementById('ycT').click()")
-    time.sleep(2)
+    time.sleep(1)
+    p.js(quiet)
+    time.sleep(1)
     at = where()
-    check('back in its page', len(at) == 4 and at[2] > spot[2] and p.js('App.panels.current') == 'yt', at)
+    check('back in its page', len(at) == 4 and at[0] >= 0 and at[2] > spot[2] and p.js('App.panels.current') == 'yt', at)
 
 
 def pages(p, check, shot):
@@ -92,7 +108,7 @@ def pages(p, check, shot):
           p.js("document.getElementById('sheetBody').innerText.replace(/\\s+/g,' ').slice(0,260)+' | '+document.getElementById('weather').innerText"))
     time.sleep(1)
     shot('weather')
-    print('dust:', p.js("JSON.stringify((App.store.get('wx',{}).h||[]).slice(0,24).map(function(h){return h[6]}))"))
+    print('dust and gusts:', p.js("JSON.stringify((App.store.get('wx',{}).h||[]).slice(0,24).map(function(h){return [Math.round(h[6]),Math.round(h[4])]}))"))
     p.js("App.panels.open('tv')")
     check('the TV: its channels', p.wait("document.querySelectorAll('#tvList .row').length>=8", 15))
     p.js("document.querySelectorAll('#tvList .row')[1].click()")
@@ -127,6 +143,8 @@ def watch(p, check, shot, adb):
     shot('yt-big')
     p.js("document.querySelector('#ytNow [data-y=\"big\"]').click()")
     away(p, check, shot)
+    p.js("document.querySelector('#ytNow [data-y=\"big\"]').click()")
+    time.sleep(1)
     for _ in range(3):
         adb('shell', 'input', 'keyevent', '4')
         time.sleep(1.5)

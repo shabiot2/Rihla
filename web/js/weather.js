@@ -8,14 +8,14 @@
   // up to this weather code (WMO): the words, the picture
   var CODES = [[1, 'صحو', 'sun'], [2, 'غائم جزئياً', 'partly'], [3, 'غائم', 'cloud'], [48, 'ضباب', 'fog'], [57, 'رذاذ', 'rain'], [67, 'أمطار', 'rain'],
     [77, 'ثلوج', 'cloud'], [82, 'زخات مطر', 'rain'], [86, 'ثلوج', 'cloud'], [99, 'عواصف رعدية', 'storm']];
-  var DUST = 300, THICK = 1000;           // µg of dust in a cubic metre: seen in the air, and hard to drive in
+  // The dust of an hour [6] is what a model of the whole world makes of it, and it runs high over Arabia (often double what is measured):
+  // it counts only with a wind that raises it [4], and it is called likely, never seen.
+  function dusty(h) { return h[6] >= 800 && h[4] >= 38; }
 
-  function sky(code, dust, night) {
-    if (dust >= DUST && code < 50) return { t: dust >= THICK ? 'غبار كثيف' : 'غبار', ic: 'dust' };
+  function sky(code, night) {
     for (var i = 0; i < CODES.length; i++) if (code <= CODES[i][0]) return { t: CODES[i][1], ic: CODES[i][2] === 'sun' && night ? 'moon' : CODES[i][2] };
     return { t: '', ic: 'cloud' };
   }
-  function at(s) { var m = s.match(/\d+/g).map(Number); return new Date(m[0], m[1] - 1, m[2], m[3] || 0, m[4] || 0).getTime(); }
   function deg(t) { return App.d(Math.round(t)) + '°'; }
   function pct(n) { return App.d(n) + '٪'; }
   function hour(t) { var d = new Date(t); return App.settings.clock24 ? App.d(d.getHours()) : App.d(d.getHours() % 12 || 12) + ' ' + (d.getHours() < 12 ? 'ص' : 'م'); }
@@ -27,7 +27,7 @@
     if (App.offline || !f || (asking && Date.now() - asking < 15000)) return;
     if (!force && wx && Date.now() - wx.at < 20 * 60000 && App.geo.dist(f.lat, f.lon, wx.lat, wx.lon) < 15000) return;
     asking = Date.now();
-    var q = 'latitude=' + f.lat.toFixed(3) + '&longitude=' + f.lon.toFixed(3) + '&timezone=auto', dust = null;
+    var q = 'latitude=' + f.lat.toFixed(3) + '&longitude=' + f.lon.toFixed(3) + '&timezone=auto&timeformat=unixtime', dust = null;
     // the dust comes from another service of theirs: without it the rest still shows
     App.fetchJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + q + '&hourly=dust&forecast_days=2', 12000)
       .then(function (j) { dust = {}; j.hourly.time.forEach(function (t, i) { dust[t] = j.hourly.dust[i]; }); }, function () { })
@@ -37,13 +37,13 @@
       }).then(function (j) {
         var c = j.current, h = j.hourly, d = j.daily, from = Date.now() - 3600000, hs = [];
         h.time.forEach(function (t, i) {
-          var ms = at(t);
+          var ms = t * 1000;
           if (ms > from && hs.length < 25) hs.push([ms, h.temperature_2m[i], h.weather_code[i], h.precipitation_probability[i] || 0, h.wind_gusts_10m[i] || 0, h.visibility[i] == null ? 99999 : h.visibility[i],
             (dust && dust[t]) || 0, h.is_day[i]]);
         });
         wx = { at: Date.now(), lat: f.lat, lon: f.lon, t: c.temperature_2m, feel: c.apparent_temperature, hum: c.relative_humidity_2m, c: c.weather_code, w: c.wind_speed_10m,
-          dust: hs[0] ? hs[0][6] : 0, night: c.is_day === 0, h: hs,
-          d: d.time.map(function (t, i) { return [at(t), d.weather_code[i], d.temperature_2m_max[i], d.temperature_2m_min[i], d.precipitation_probability_max[i] || 0]; }) };
+          night: c.is_day === 0, h: hs,
+          d: d.time.map(function (t, i) { return [t * 1000, d.weather_code[i], d.temperature_2m_max[i], d.temperature_2m_min[i], d.precipitation_probability_max[i] || 0, new Date((t + (j.utc_offset_seconds || 0)) * 1000).getUTCDay()]; }) };
         App.store.set('wx', wx);
         asking = 0;
         chip();
@@ -53,7 +53,7 @@
   };
   function chip() {
     if (!wx || Date.now() - wx.at > 6 * 3600000) return;
-    var s = sky(wx.c, wx.dust, wx.night);
+    var s = sky(wx.c, wx.night);
     $('weather').innerHTML = '<b class="num">' + deg(wx.t) + '</b> <span>' + s.t + '</span>';
   }
 
@@ -61,7 +61,7 @@
   var KIND = [
     { k: 'storm', ic: 'storm', n: 'عواصف رعدية', is: function (h) { return h[2] >= 95; }, s: function () { return 'ابعد عن الأودية والشعبان'; } },
     { k: 'rain', ic: 'rain', n: 'مطر', is: function (h) { return h[2] >= 51 && h[2] < 95 && h[3] >= 40; }, s: function (h) { return 'احتماله ' + pct(h[3]) + '، والطريق يصير زلق'; } },
-    { k: 'dust', ic: 'dust', n: 'غبار', is: function (h) { return h[6] >= DUST; }, s: function (h) { return h[6] >= THICK ? 'كثيف، الرؤية تضعف' : 'سكّر الهواء الخارجي'; } },
+    { k: 'dust', ic: 'dust', n: 'احتمال غبار', is: dusty, s: function (h) { return 'الهواء يهب لين ' + App.d(Math.round(h[4])) + ' كم/س'; } },
     { k: 'fog', ic: 'fog', n: 'ضباب', is: function (h) { return h[5] < 1000 || h[2] === 45 || h[2] === 48; }, s: function () { return 'الرؤية أقل من كيلو'; } },
     { k: 'wind', ic: 'wind', n: 'رياح قوية', is: function (h) { return h[4] >= 55; }, s: function (h) { return 'تهب لين ' + App.d(Math.round(h[4])) + ' كم/س'; } }
   ];
@@ -93,7 +93,7 @@
     var d = App.map && App.map.dest(), f = here();
     if (!d || !f || App.geo.dist(f.lat, f.lon, d.lat, d.lon) < 30000) return '';
     if (far && App.geo.dist(far.lat, far.lon, d.lat, d.lon) < 2000 && Date.now() - far.at < 1800000) {
-      var s = sky(far.c, 0, far.night);
+      var s = sky(far.c, far.night);
       return '<div class="wx-row">' + App.icon(s.ic) + '<span><b>' + esc(d.name || 'وجهتك') + ' ' + deg(far.t) + '</b><small>' + s.t + ' عند وجهتك الحين</small></span></div>';
     }
     if (!App.offline) App.fetchJSON('https://api.open-meteo.com/v1/forecast?latitude=' + d.lat.toFixed(3) + '&longitude=' + d.lon.toFixed(3) + '&current=temperature_2m,weather_code,is_day&timezone=auto', 12000)
@@ -103,15 +103,15 @@
   App.panelDefs.wx = { title: 'الجو', render: function (body) {
     W.load();
     if (!wx) { body.innerHTML = '<div class="empty">' + (App.offline ? 'الجو يحتاج نت أول مرة' : 'جاري سؤال الجو…') + '</div>'; return; }
-    var s = sky(wx.c, wx.dust, wx.night), soon = coming(24), now = Date.now(), old = now - wx.at > 90 * 60000;
-    var hs = wx.h.filter(function (h) { return h[0] > now - 3600000; }), today = new Date().setHours(0, 0, 0, 0), ds = wx.d.filter(function (d) { return d[0] >= today; });
+    var s = sky(wx.c, wx.night), soon = coming(24), now = Date.now(), old = now - wx.at > 90 * 60000;
+    var hs = wx.h.filter(function (h) { return h[0] > now - 3600000; }), ds = wx.d.filter(function (d) { return d[0] + 86400000 > now; });
     var wet = hs.slice(0, 24).some(function (h) { return h[3] >= 20; }), wetd = ds.some(function (d) { return d[4] >= 20; });
     body.innerHTML = '<div class="wx-top"><div class="wx-now">' + App.icon(s.ic) + '<b class="num">' + deg(wx.t) + '</b><span><b>' + s.t + '</b><small>كأنها ' + deg(wx.feel) + '، رطوبة ' + pct(Math.round(wx.hum)) +
         '</small><small>رياح ' + App.d(Math.round(wx.w)) + ' كم/س</small></span></div>' +
       '<div class="wx-soon">' + soon.slice(0, 2).map(function (x) { return '<div class="wx-row warn">' + App.icon(x.ic) + '<span><b>' + x.t + '</b><small>' + x.s + '</small></span></div>'; }).join('') +
-        (soon.length ? '' : '<div class="wx-row">' + App.icon('check') + '<span><b>الطريق صافي</b><small>ما فيه مطر ولا غبار ولا ضباب خلال يوم</small></span></div>') + farText() + '</div></div>' +
-      '<div class="wx-hrs">' + hs.slice(0, 24).map(function (h, i) { var k = sky(h[2], h[6], h[7] === 0); return '<div><small>' + (i ? hour(h[0]) : 'الحين') + '</small>' + App.icon(k.ic) + '<b class="num">' + deg(h[1]) + '</b>' + (wet ? '<i>' + (h[3] >= 20 ? pct(h[3]) : '') + '</i>' : '') + '</div>'; }).join('') + '</div>' +
-      '<div class="wx-days">' + ds.map(function (d, i) { var k = sky(d[1], 0, false); return '<div><small>' + (i ? DAYS[new Date(d[0]).getDay()] : 'اليوم') + '</small>' + App.icon(k.ic) + '<b class="num">' + deg(d[2]) + '</b><em class="num">' + deg(d[3]) + '</em>' + (wetd ? '<i>' + (d[4] >= 20 ? pct(d[4]) : '') + '</i>' : '') + '</div>'; }).join('') + '</div>' +
+        (soon.length ? '' : '<div class="wx-row">' + App.icon('check') + '<span><b>الطريق صافي</b><small>ما يبين مطر ولا غبار ولا ضباب خلال يوم</small></span></div>') + farText() + '</div></div>' +
+      '<div class="wx-hrs">' + hs.slice(0, 24).map(function (h, i) { var k = dusty(h) ? { ic: 'dust' } : sky(h[2], h[7] === 0); return '<div><small>' + (i ? hour(h[0]) : 'الحين') + '</small>' + App.icon(k.ic) + '<b class="num">' + deg(h[1]) + '</b>' + (wet ? '<i>' + (h[3] >= 20 ? pct(h[3]) : '') + '</i>' : '') + '</div>'; }).join('') + '</div>' +
+      '<div class="wx-days">' + ds.map(function (d, i) { var k = sky(d[1], false); return '<div><small>' + (i ? DAYS[d[5]] : 'اليوم') + '</small>' + App.icon(k.ic) + '<b class="num">' + deg(d[2]) + '</b><em class="num">' + deg(d[3]) + '</em>' + (wetd ? '<i>' + (d[4] >= 20 ? pct(d[4]) : '') + '</i>' : '') + '</div>'; }).join('') + '</div>' +
       (old ? '<div class="note wx-old">آخر تحديث الساعة ' + App.hmFull(new Date(wx.at)) + '</div>' : '');
   } };
 

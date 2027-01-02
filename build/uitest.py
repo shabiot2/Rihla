@@ -125,17 +125,18 @@ def weather_json(dust):
     day = now.replace(hour=0, minute=0, second=0, microsecond=0)
     hours = [day + dt.timedelta(hours=i) for i in range(24 * (2 if dust else 7))]
     rain = now.replace(minute=0, second=0, microsecond=0) + dt.timedelta(hours=3)
-    iso = [h.strftime('%Y-%m-%dT%H:%M') for h in hours]
+    unix = lambda h: int(h.replace(tzinfo=dt.timezone(dt.timedelta(hours=3))).timestamp())      # the tests live in Riyadh's time
+    iso = [unix(h) for h in hours]
     if dust:
-        return {'hourly': {'time': iso, 'dust': [640.0 if 36 <= i < 40 else 60.0 for i in range(len(hours))]}}
+        return {'hourly': {'time': iso, 'dust': [1400.0 if 36 <= i < 40 else 260.0 for i in range(len(hours))]}}
     wet = [rain <= h < rain + dt.timedelta(hours=2) for h in hours]
-    return {'current': {'temperature_2m': 21.4, 'apparent_temperature': 19.8, 'relative_humidity_2m': 46, 'weather_code': 1,
+    return {'utc_offset_seconds': 10800, 'current': {'temperature_2m': 21.4, 'apparent_temperature': 19.8, 'relative_humidity_2m': 46, 'weather_code': 1,
                         'wind_speed_10m': 14.2, 'is_day': int(6 <= now.hour < 18)},
             'hourly': {'time': iso, 'temperature_2m': [14 + 9 * max(0, 1 - abs(h.hour - 14) / 9) for h in hours],
                        'weather_code': [61 if w else 2 if h.hour % 5 == 0 else 0 for h, w in zip(hours, wet)],
-                       'precipitation_probability': [70 if w else 5 for w in wet], 'wind_gusts_10m': [22.0] * len(hours),
+                       'precipitation_probability': [70 if w else 5 for w in wet], 'wind_gusts_10m': [46.0 if 36 <= i < 40 else 22.0 for i in range(len(hours))],
                        'visibility': [24000.0] * len(hours), 'is_day': [int(6 <= h.hour < 18) for h in hours]},
-            'daily': {'time': [(day + dt.timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)], 'weather_code': [61, 3, 0, 1, 95, 45, 0],
+            'daily': {'time': [unix(day + dt.timedelta(days=i)) for i in range(7)], 'weather_code': [61, 3, 0, 1, 95, 45, 0],
                       'temperature_2m_max': [23.1, 24, 25.2, 26, 22.4, 20, 21.7], 'temperature_2m_min': [12.6, 13, 14.1, 15, 13.3, 11, 10.2],
                       'precipitation_probability_max': [70, 10, 0, 0, 85, 20, 0]}}
 
