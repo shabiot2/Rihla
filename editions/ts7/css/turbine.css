@@ -113,6 +113,7 @@ body[data-fam="turbine"] #mdBar { display: flex; position: absolute; top: .3rem;
 body[data-fam="turbine"] #home > #ckTrip { display: none; }
 body[data-fam="turbine"] #home > #mdCard { display: flex; gap: 0; padding: 0 1rem 0 1.1rem; cursor: pointer; }
 #mdCard .md-t { flex: 1; min-width: 0; } #mdCard .md-t b { font-size: 1.9rem; line-height: 1.15; white-space: nowrap; unicode-bidi: plaintext; } #mdCard .md-t small { overflow: hidden; text-overflow: ellipsis; }
+#mdCard .md-t b.wd { font-size: 1.5rem; line-height: 1.5; }
 body[data-skin="desert"] #mdCard:not(.has) .md-t b { font-size: 1.4rem; }
 #mdCard.hot .md-t b { color: var(--accent); }
 .md-g, .md-a, .md-r { position: relative; flex: none; width: 4rem; height: 4rem; margin-left: .7rem; border-radius: 50%; }

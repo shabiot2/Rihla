@@ -20,9 +20,9 @@ from devicetest import APP, adb, check, shot
 CAM = "App.Native.call('cam','%s')"
 
 
-def place(i, knots=27):
-    """A street of Tabuk, heading north; the emulator takes the speed in knots."""
-    adb('emu', 'geo', 'fix', '%.5f' % (36.5660 + i * .00003), '%.5f' % (28.3925 + i * .00013), '768', '9', str(knots))
+def place(p, i, kmh=50):
+    """A street of Tabuk, heading north. The emulators of these Androids deliver no position, so it comes in where the shell hands it over."""
+    p.js("onNativeLoc(%.5f,%.5f,%.2f,true,12,true,6,Date.now(),768)" % (28.3925 + i * .000125, 36.5660 + i * .00003, kmh / 3.6))
 
 
 def video(p):
@@ -84,7 +84,7 @@ def main():
     p.tap('#wDone')
     check('home page', p.wait("!document.getElementById('welcome')", 15))
     for i in range(8):
-        place(i)
+        place(p, i)
         time.sleep(1)
     check('the map is ready', p.wait("!!(window.L&&L.map&&L.map.near&&document.querySelector('#wMap canvas'))", 60))
     time.sleep(4)
@@ -96,7 +96,7 @@ def main():
         p.tap('#mdBar [data-m="%s"]' % m)
         ok = p.wait("App.theme.key==='%s'" % m, 8)
         for i in range(4):
-            place(10 + i)
+            place(p, 10 + i)
             time.sleep(1)
         t = p.js('JSON.stringify(App.turbine.test())')
         check('«%s» comes on' % m, ok and not json.loads(t)['busy'] and (json.loads(t)['n'] or 0) > 0, '%s | %s' % (t, p.js("document.getElementById('mdCard').innerText.replace(/\\s+/g,' ')")))
@@ -116,7 +116,7 @@ def main():
         p.wait("(function(w){return !!w&&!!w.legs&&w.legs.filter(function(g){return !g[2]}).length>1})(L.map.way())", 60)
         km = p.js("(function(w){return w&&w.pts?Math.round(w.total/1000):0})(L.map.way())") or 0
         check('the way to %s without internet' % n, lo_km <= km <= hi_km, '%s km, shown after %.1f s, street by street after %.1f s: %s' % (km, t1, time.time() - t0, p.js("document.querySelector('.m-nav').innerText.replace(/\\s+/g,' ')")))
-    place(20)
+    place(p, 20)
     time.sleep(2)
     shot('way')
     p.js('L.setTarget(null)')

@@ -148,7 +148,12 @@
     }
     return { p: p, b: [x0, y0, x1, y1] };
   }
+  // names that only repeat what the sign already shows («مسجد» on a mosque, «قاع» over a flat): left out
+  var PLAIN = new RegExp('^(?:قاع|محط[ةه](?: (?:ال)?(?:وقود|بنزين|محروقات))?|وقود|بنزين|مسجد(?: صغير)?|مصلى|جامع|صيدلي[ةه]|صراف(?: آلي| الي)?|بنك|مطعم|بقال[ةه]|تموينات|' +
+    'شارع|طريق|درب|شعيب|وادي|جبل|نفود|رمل|تل|غار|كهف|بئر|بير|خزان(?: ماء)?|مخبز|قري[ةه]|مدرس[ةه]|ورش[ةه]|مزرع[ةه]|مقهى|كوفي|كافيه|مغسل[ةه]|سوق|فندق|استراح[ةه]|عياد[ةه]|' +
+    '(?:my )?home|mosque|masjid|(?:gas |petrol |fuel )?station|well|pharmacy|coffee(?: shop)?|hotel|cafe|atm|wadi|supermarket|farm|clinic|street|road|service road|ramp|u|u-?turn|seasaend)$', 'i');
   function decodeTile(j, lv, tx, ty) {
+    each(j.n, function (n, i) { if (PLAIN.test(n)) j.n[i] = ''; });
     var q = QL[lv], span = WORLD / Math.pow(2, lv), ox = tx * span, oy = ty * span, out = { l: [], a: [], p: [], ready: true };
     each(j.l, function (f) {
       var g = geomArr(f, 3, q, ox, oy);
@@ -1122,9 +1127,19 @@
       }
       return { list: list, best: best };
     }
-    var A = around(a), B = around(b), part = null, sum = 1e30;
-    for (var r in A.best) if (B.best[r] !== undefined && A.best[r] + B.best[r] < sum) { sum = A.best[r] + B.best[r]; part = +r; }
-    if (part === null) return null;
+    var A = around(a), B = around(b), parts = [], near = null;
+    for (var r in A.best) if (B.best[r] !== undefined) parts.push(+r);
+    parts.sort(function (x, y) { return A.best[x] + B.best[x] - A.best[y] - B.best[y]; });
+    for (i = 0; i < parts.length && i < 5; i++) {       // the two sides of a highway may not meet here at all: the nearer one may run the other way
+      var w = within(G, a, b, A, B, parts[i]);
+      if (w && !w.cut) return w;
+      if (w && (!near || w.gap < near.gap)) near = w;
+    }
+    return near;
+  }
+  // the quickest way in one connected part of the net
+  function within(G, a, b, A, B, part) {
+    var n = G.x.length, i, k, e;
     var first = {}, last = {}, T = n, direct = null;
     each(A.list, function (s) {
       if (s.r !== part || s.d > A.best[part] + 60) return;
@@ -1188,7 +1203,7 @@
       if (tail) { pts.push(tail.x, tail.y); ids.push(tail.id); }
       secs = end === T ? gS[T] - s0.pen - tail.pen : gS[end] - s0.pen;
     }
-    var R = { pts: pts, cum: [0], total: 0, time: Math.max(1, secs), turns: [], gap: gap };
+    var R = { pts: pts, cum: [0], total: 0, time: Math.max(1, secs), turns: [], gap: gap, cut: end !== T && !direct };
     for (i = 2; i < pts.length; i += 2) {
       var ddx = pts[i] - pts[i - 2], ddy = pts[i + 1] - pts[i - 1];
       R.total += Math.sqrt(ddx * ddx + ddy * ddy) * mpuY(pts[i + 1]); R.cum.push(R.total);

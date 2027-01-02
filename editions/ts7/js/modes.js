@@ -11,7 +11,12 @@
   function key() { return App.theme.key; }
   function on() { return ORDER.indexOf(key()) >= 0; }
   function name(k) { return App.theme.SKINS[k].name; }
-  function put(id, t) { var e = $(id); if (e && e.textContent !== t) e.textContent = t; }
+  function put(id, t) {
+    var e = $(id);
+    if (!e || e.textContent === t) return;
+    e.textContent = t;
+    if (id === 'mdV') e.classList.toggle('wd', /^[\u0600-\u06ff]/.test(t));          // a word, not a number: letters reach lower than digits
+  }
 
   // ---------- icons ----------
   (function () {

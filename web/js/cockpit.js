@@ -174,7 +174,7 @@
     var NM = [0, 2, 3, 4, 5, 0], nxi = next.i === 1 ? 2 : next.i, inset = g.S * (App.theme.cur.inset || 0);       // a look with a wider ring keeps the names clear of it
     NM.forEach(function (pi, j) {
       var dd = A0 + j * (seg + GAP) - (j ? GAP / 2 : 0), isN = j === 5 ? cur === 4 && nxi === 0 : j > 0 && pi === nxi && cur === j - 1;
-      if (cur === 4 ? j === 0 : j === 5) return;                                      // fajr opens and closes the ring: name it once, on the side that matters now
+      if (cur === 4 ? j === 0 || (j === 5 && inset) : j === 5) return;                                      // fajr opens and closes the ring: name it once, on the side that matters now (moved inwards it would stand under «الفجر بعد»)
       m += text(g, dd, g.R - g.w * .92 - g.S * .06 - inset, P.name(pi, j === 5 ? new Date(st[5]) : t[pi]), 'ck-p' + (isN ? ' nx' : ''), g.S * (isN ? .047 : .04), j === 1 || j === 4 ? g.S * .028 : -inset * .5);      // the two at the sides a little lower, clear of the clock
     });
     $('ckPrF').innerHTML = face(g, 'cp', FIVE.map(function (x, j) { return arc(g, g.R, A0 + j * (seg + GAP), A0 + j * (seg + GAP) + seg); }).join(''), m + tip);
