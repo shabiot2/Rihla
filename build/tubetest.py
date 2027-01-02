@@ -21,6 +21,10 @@ ASK_ADS = ("(function(){var d=document,r=window.__ads={on:window.__na||0},s=d.cr
            "setTimeout(function(){r.left=p.className;d.body.removeChild(p)},3000);return 1})()")
 
 
+# a prayer reminder may come up at this very hour: the video steps aside for it, and the back key puts it away first
+QUIET = "['reminder','prayerAlert'].forEach(function(k){document.getElementById(k).classList.add('hidden')})"
+
+
 def tabs():
     for n in range(4):                 # an emulator that draws without a graphics card answers late now and then
         t0 = time.time()
@@ -72,11 +76,10 @@ def where():
 
 def away(p, check, shot):
     """The video goes on when its page is left: in the sound card of the home page, out of sight over the map, back in its page."""
-    quiet = "document.getElementById('reminder').classList.add('hidden')"        # a prayer reminder at this very hour: the video steps aside for it
-    p.js(quiet)
+    p.js(QUIET)
     p.js('App.panels.close()')
     time.sleep(1)
-    p.js(quiet)
+    p.js(QUIET)
     time.sleep(1)
     spot = json.loads(p.js("(function(){var e=document.getElementById('ycV');if(!e)return '[]';var r=e.getBoundingClientRect(),q=window.devicePixelRatio||1;return JSON.stringify([r.left,r.top,r.width,r.height].map(function(x){return Math.round(x*q)}))})()") or '[]')
     at = where()
@@ -95,7 +98,7 @@ def away(p, check, shot):
     shot('yt-ear')
     p.js("document.getElementById('ycEar').click();document.getElementById('ycT').click()")
     time.sleep(1)
-    p.js(quiet)
+    p.js(QUIET)
     time.sleep(1)
     at = where()
     check('back in its page', len(at) == 4 and at[0] >= 0 and at[2] > spot[2] and p.js('App.panels.current') == 'yt', at)
@@ -146,6 +149,7 @@ def watch(p, check, shot, adb):
     p.js("document.querySelector('#ytNow [data-y=\"big\"]').click()")
     time.sleep(1)
     for _ in range(3):
+        p.js(QUIET)
         adb('shell', 'input', 'keyevent', '4')
         time.sleep(1.5)
     left = [t.get('url') for t in tabs() if 'youtube' in t.get('url', '')]
