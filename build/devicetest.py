@@ -87,7 +87,11 @@ class Page:
                 except Exception:
                     pass
             time.sleep(1)
-        if not tabs:
+        if not tabs:                                           # the app is gone: what the system wrote about it
+            print('app running:', adb('shell', 'pidof', APP) or 'no', '| up since:', adb('shell', 'uptime'), flush=True)
+            for x in adb('logcat', '-d', '-v', 'time').splitlines():
+                if re.search(r'FATAL|AndroidRuntime|libc  |DEBUG|tombstone|lowmemorykiller|am_(crash|kill|proc_died|anr|low_memory)|ActivityManager: (Process|Killing|Force|ANR)|has died|chromium: \[(FATAL|ERROR)|OutOfMemory', x):
+                    print('  log:', x[:240], flush=True)
             raise SystemExit('the page did not open')
         self.url = tabs[0]['webSocketDebuggerUrl']
 
