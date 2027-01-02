@@ -21,6 +21,9 @@
 .vid small { display: block; margin-top: .25rem; font-size: 1rem; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vid .dur { margin-left: .5rem; padding: .05rem .5rem; border-radius: .4rem; background: var(--chip); color: var(--text); } .vid .dur.lv { color: var(--danger); }
 .vid.on { background: rgba(var(--accent-rgb), .16); } .vid.on .lbl { color: var(--accent); }
+/* the pink look: its pink is too light to read on its own paper */
+body[data-skin="girls"] #ytScr .yt-chips .on { background: var(--accent-d); color: #fff; }
+body[data-skin="girls"] .vid.on .lbl, body[data-skin="girls"] #tvScr .row.playing .lbl { color: var(--text); font-weight: 700; }
 
 /* the picture's half */
 @media (min-aspect-ratio: 1/1) {
