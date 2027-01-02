@@ -170,7 +170,7 @@
       $('mdR').setAttribute('stroke-dasharray', (G * p / 100).toFixed(1) + ' 200');
       card.classList.toggle('mid', p < 75 && p >= 50); card.classList.toggle('low', p < 50);
       put('mdV', use ? App.d(Math.min(30, use).toFixed(1)) : p >= 75 ? 'هادي' : p >= 50 ? 'خفف شوي' : 'مستعجل');
-      put('mdS', use ? 'لتر لكل ' + App.d(100) + ' كم، ' + App.d((D.use * price()).toFixed(D.use * price() < 10 ? 1 : 0)) + ' ريال' : 'هدوءك ' + App.d(p) + '٪');
+      put('mdS', !use ? 'هدوءك ' + App.d(p) + '٪' : Math.floor(Date.now() / 7000) % 2 ? 'صرفت ' + App.d((D.use * price()).toFixed(D.use * price() < 10 ? 1 : 0)) + ' ريال' : 'لتر لكل ' + App.d(100) + ' كم');      // one after the other: both do not fit
     }
   }
   M.draw = function () { shown = ''; draw(); };
