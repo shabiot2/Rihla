@@ -355,9 +355,17 @@ def main():
         time.sleep(1)
     shot('9-drive')
     # the four driving modes: a touch brings each one on, and «عادي» brings the house look back
+    p.js("['touchstart','touchend','touchcancel','click'].forEach(function(k){document.addEventListener(k,function(e){window.__touch=[k,(e.target.closest&&e.target.closest('[data-m]')||e.target).outerHTML.slice(0,40),Date.now()]},true)})")
     for m in ('sport', 'desert', 'city', 'eco'):
         p.tap('#mdBar [data-m="%s"]' % m)
-        on = p.wait("App.theme.key==='%s'&&!App.turbine.test().busy&&document.querySelectorAll('#home canvas.tb-ring').length===2" % m, 12)
+        up = "App.theme.key==='%s'&&!App.turbine.test().busy&&document.querySelectorAll('#home canvas.tb-ring').length===2" % m
+        on = p.wait(up, 12)
+        if not on:                                        # was the touch lost, or the page?
+            print('no change:', p.js("(function(){var r=document.querySelector('#mdBar [data-m=\"%s\"]').getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return App.theme.key+' | under the finger: '+(e&&(e.id||e.className||e.tagName))+' | last touch: '+JSON.stringify(window.__touch||null)})()" % m),
+                  '|', ' '.join(x.strip() for x in adb('shell', 'dumpsys', 'window').splitlines() if 'mCurrentFocus' in x or 'mFocusedApp' in x)[:300], flush=True)
+            shot('lost-' + m)
+            p.tap('#mdBar [data-m="%s"]' % m)
+            print('touched again:', p.wait(up, 12), flush=True)
         check('mode «%s»' % m, on, p.js("App.theme.key+' | '+document.getElementById('mdCard').innerText.replace(/\\s+/g,' ')"))
         shot('mode-' + m)
     p.tap('#mdBar [data-m=""]')

@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [new1, new2, new3, new4, new5, old1, old2, old3, old4]
+        run: [b1, b2, b3, b4, b5, b6, r1, r2, r3, r4, r5, r6]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -23,9 +23,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           cp banati.apk /tmp/new.apk
-          case ${{ matrix.run }} in old*) git show 9f993ae:banati.apk > /tmp/new.apk;; esac
+          case ${{ matrix.run }} in r*) cp rihla.apk /tmp/new.apk;; esac
           ls -la /tmp/new.apk
       - uses: reactivecircus/android-emulator-runner@v2
+        env: { SHOTS: "${{ startsWith(matrix.run, 'r') && '1' || '' }}" }
         with:
           api-level: 33
           target: default
