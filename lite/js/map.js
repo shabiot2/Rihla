@@ -591,13 +591,16 @@
     anim = { t0: Date.now(), x0: V.x, y0: V.y, z0: V.z, r0: V.rot, dr: d, c0x: car.x, c0y: car.y, to: to };
     step();
   }
+  // between two positions the map glides; its pictures take a third of the unit's time at most, so the rest of the app never waits for it
+  var glide = 0;
   function step() {
+    clearTimeout(glide);
     if (!anim) return;
-    var a = anim, k = Math.min(1, (Date.now() - a.t0) / 900), e = 1 - (1 - k) * (1 - k);
+    var a = anim, at = Date.now(), k = Math.min(1, (at - a.t0) / 900), e = 1 - (1 - k) * (1 - k);
     V.x = a.x0 + (a.to.x - a.x0) * e; V.y = a.y0 + (a.to.y - a.y0) * e; V.z = a.z0 + (a.to.z - a.z0) * e; V.rot = a.r0 + a.dr * e;
     car.x = a.c0x + (a.to.cx - a.c0x) * e; car.y = a.c0y + (a.to.cy - a.c0y) * e;
     draw();
-    if (k < 1 && isOpen && !paused) (window.requestAnimationFrame || setTimeout)(step, 33); else anim = null;
+    if (k < 1 && isOpen && !paused) glide = setTimeout(step, Math.max(8, Math.max(33, drawMs * 3) - (Date.now() - at))); else anim = null;
   }
   L.onFix.push(function (f) {
     roadAt(f);

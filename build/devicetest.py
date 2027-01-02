@@ -365,7 +365,8 @@ def main():
                   '|', ' '.join(x.strip() for x in adb('shell', 'dumpsys', 'window').splitlines() if 'mCurrentFocus' in x or 'mFocusedApp' in x)[:300], flush=True)
             shot('lost-' + m)
             p.tap('#mdBar [data-m="%s"]' % m)
-            print('touched again:', p.wait(up, 12), flush=True)
+            on = p.wait(up, 12)                            # the input of the Android 13 emulator drops a finger's lift now and then
+            print('touched again:', on, flush=True)
         check('mode «%s»' % m, on, p.js("App.theme.key+' | '+document.getElementById('mdCard').innerText.replace(/\\s+/g,' ')"))
         shot('mode-' + m)
     p.tap('#mdBar [data-m=""]')
