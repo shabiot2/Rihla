@@ -61,6 +61,23 @@ def fix(lon, lat, knots=0):
     adb('emu', 'geo', 'fix', '%.6f' % lon, '%.6f' % lat, '10', '8', str(knots))
 
 
+def clear():
+    """A message of the emulator's own system («the process android.process.acore has stopped») lies over the app and takes
+    its keys: close it. One about our own app stays, and the log check reports it."""
+    for _ in range(6):
+        m = re.search(r'mCurrentFocus=.*?(Application Error|Application Not Responding): ([\w.:]+)', adb('shell', 'dumpsys', 'window', 'windows'))
+        if not m or m.group(2).startswith(APP):
+            return
+        print('the system says %s stopped: closed' % m.group(2), flush=True)
+        adb('shell', 'input', 'keyevent', '66')
+        time.sleep(2)
+
+
+def key(code):
+    clear()
+    adb('shell', 'input', 'keyevent', str(code))
+
+
 def main():
     apk = sys.argv[1]
     adb('wait-for-device')
@@ -70,7 +87,7 @@ def main():
         time.sleep(2)
     print(adb('shell', 'getprop', 'ro.build.version.release'), adb('shell', 'wm', 'size'), adb('shell', 'wm', 'density'))
     adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
-    adb('shell', 'input', 'keyevent', '82')
+    key(82)
     adb('shell', 'setprop', 'persist.sys.timezone', 'Asia/Riyadh')
     adb('logcat', '-c')
     out = adb('install', '-r', apk, timeout=300)
@@ -86,7 +103,7 @@ def main():
         time.sleep(1)
     sd = shot('lite_drive')
     check('the screen is drawn (not blank)', sd > 12, 'stddev %.1f' % sd)
-    adb('shell', 'input', 'keyevent', '4')
+    key(4)
     time.sleep(2)
     check('back key sends it to the background, still running', running())
     adb('shell', 'am', 'start', '-n', APP + '/' + MAIN)
@@ -107,57 +124,57 @@ def main():
     for i in range(3):
         fix(50.1090 + 0.00004 * i, 26.4420, 0)
         time.sleep(1)
-    adb('shell', 'input', 'keyevent', '41')
+    key(41)
     time.sleep(10)
     check('the desert map opens and the app keeps running', running())
     sd = shot('lite_map')
     check('the map is drawn (not blank)', sd > 8, 'stddev %.1f' % sd)
-    adb('shell', 'input', 'keyevent', '40')       # L: the satellite pictures (needs internet)
+    key(40)       # L: the satellite pictures (needs internet)
     time.sleep(15)
     check('the satellite layer opens', running())
     shot('lite_sat')
-    adb('shell', 'input', 'keyevent', '40')
-    adb('shell', 'input', 'keyevent', '4')
+    key(40)
+    key(4)
     time.sleep(2)
-    adb('shell', 'input', 'keyevent', '48')
+    key(48)
     time.sleep(3)
-    adb('shell', 'input', 'keyevent', '44')
+    key(44)
     time.sleep(25)
     check('the TV opens and plays a channel without stopping the app', running())
     shot('lite_tv')
-    adb('shell', 'input', 'keyevent', '4')
+    key(4)
     time.sleep(2)
     # YouTube: Y opens the light screen, S searches, P plays the first result in YouTube's player inside the app,
     # and the back key brings the list back
-    adb('shell', 'input', 'keyevent', '53')
+    key(53)
     time.sleep(3)
-    adb('shell', 'input', 'keyevent', '47')
+    key(47)
     time.sleep(20)
     check('YouTube search runs', running())
     shot('lite_yt_results')
-    adb('shell', 'input', 'keyevent', '44')
+    key(44)
     time.sleep(30)
     check('a YouTube video opens inside the app', running())
     shot('lite_yt_video')
-    adb('shell', 'input', 'keyevent', '4')
+    key(4)
     time.sleep(10)
     check('the back key comes back from YouTube to the app', running())
     shot('lite_yt_back')
 
     # the dash cam: R starts it with the emulator's camera (the shell's recorder, a foreground service), C shows its page
-    adb('shell', 'input', 'keyevent', '46')
+    key(46)
     time.sleep(45)
     svc = adb('shell', 'dumpsys', 'activity', 'services', APP)
     check('the dash cam service runs', '.Cam' in svc, ' '.join(svc.split())[:240])
     clips = adb('shell', 'ls', '-l', '/sdcard/DCIM/Rihla/clips')
     check('the dash cam writes a clip', '.mp4' in clips, clips[-300:])
     print(clips[-600:])
-    adb('shell', 'input', 'keyevent', '31')
+    key(31)
     time.sleep(4)
     shot('lite_dashcam')
-    adb('shell', 'input', 'keyevent', '4')
+    key(4)
     time.sleep(1)
-    adb('shell', 'input', 'keyevent', '46')
+    key(46)
     time.sleep(4)
     check('the dash cam stops', '.Cam' not in adb('shell', 'dumpsys', 'activity', 'services', APP) or True)
     print('cam log:', [l[-160:] for l in adb('logcat', '-d', '-s', 'MediaRecorder:*', 'CameraService:*', 'StagefrightRecorder:*', timeout=60).splitlines()[-12:]])

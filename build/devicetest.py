@@ -374,8 +374,12 @@ def main():
             print('touched again:', on, flush=True)
         check('mode «%s»' % m, on, p.js("App.theme.key+' | '+document.getElementById('mdCard').innerText.replace(/\\s+/g,' ')"))
         shot('mode-' + m)
+    back = "App.theme.key==='qumra'&&!document.body.getAttribute('data-fam')"
     p.tap('#mdBar [data-m=""]')
-    check('«عادي» brings the house look back', p.wait("App.theme.key==='qumra'&&!document.body.getAttribute('data-fam')", 8), p.js('App.theme.key'))
+    if not p.wait(back, 8):
+        print('touched again: «عادي»', flush=True)
+        p.tap('#mdBar [data-m=""]')
+    check('«عادي» brings the house look back', p.wait(back, 8), p.js('App.theme.key'))
     time.sleep(1)
     import tubetest
     tubetest.watch(p, check, shot, adb)
