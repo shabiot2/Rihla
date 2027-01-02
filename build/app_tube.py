@@ -7,7 +7,9 @@ first script. Any trouble: null, and the WebView loads the page by itself as bef
 
   class Tube extends WebViewClient      // the client of the video's own page (Main.tube)
     static String ua                    // the WebView's own browser name, set in Main.onCreate
+    static int clean                    // 1: without ads («بدون إعلانات» on the YouTube page); tube("noads") / tube("ads")
     static WebResourceResponse embed(String url)
+    static WebResourceResponse ad(String url)      // an address that serves nothing but ads: answered here with nothing
   class Face extends WebChromeClient    // no grey play sign over a video that has no picture yet
     static Bitmap blank()
 """
@@ -66,6 +68,27 @@ d(w,'structuredClone',function(v){return v===undefined?v:JSON.parse(JSON.stringi
 })(window);'''.replace('\n', '')
 assert '"' not in POLY and '\\' not in POLY and '</' not in POLY
 
+# without ads: what a browser's ad blocker does. The servers below are not asked at all; an ad that comes with the video all
+# the same is muted, its «تخطي» pressed, or (no button, or one that does not listen) run to its end; the ad cards of the site are not shown. It must never touch the
+# video itself: it waits until the player has said «ad» twice running, and leaves anything longer than an ad alone.
+AD_SERVERS = ['doubleclick.net/', 'googlesyndication.com/', 'googleadservices.com/', '2mdn.net/', 'imasdk.googleapis.com/',
+              'youtube.com/pagead/', 'youtube.com/api/stats/ads']
+SKIP = '''(function(){if(window.__na)return;window.__na=1;
+var d=document,s=d.createElement('style'),seen=0,mine=0,hit=0;
+s.textContent='ad-slot-renderer,ytm-promoted-sparkles-web-renderer,ytm-promoted-sparkles-text-search-renderer,ytm-promoted-video-renderer,ytm-companion-slot,ytm-companion-ad-renderer,#player-ads,#masthead-ad,.ytp-ad-overlay-container,.ytp-ad-image-overlay,.ytp-suggested-action-badge{display:none!important}';
+(d.head||d.documentElement).appendChild(s);
+setInterval(function(){
+var p=d.querySelector('.html5-video-player.ad-showing,.html5-video-player.ad-interrupting'),v,b,i;
+if(!p){seen=hit=0;if(mine){mine=0;v=d.querySelector('.html5-video-player video');if(v)v.muted=false}return}
+v=p.querySelector('video');
+if(v&&!v.muted){v.muted=true;mine=1}
+if(++seen<2)return;
+b=p.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button');
+for(i=0;i<b.length&&hit<2;i++)if(b[i].offsetWidth){hit++;window.__skipped=(window.__skipped||0)+1;b[i].click();return}
+if(v&&v.duration>0&&v.duration<190&&v.currentTime<v.duration-.6){window.__skipped=(window.__skipped||0)+1;v.currentTime=v.duration-.1}
+},250)})()'''.replace('\n', '')
+assert '"' not in SKIP and '\\' not in SKIP and '</' not in SKIP
+
 
 def face_class():
     f = ClassDef(FACE, 'Landroid/webkit/WebChromeClient;')
@@ -95,15 +118,80 @@ def poster(c):
 def tube_class():
     t = ClassDef(TUBE, 'Landroid/webkit/WebViewClient;')
     t.field('ua', STR, ACC_PUBLIC | ACC_STATIC)
+    t.field('clean', 'I', ACC_PUBLIC | ACC_STATIC)
     t.method('<init>', [], 'V', 1, '''
         invoke-direct {p0}, Landroid/webkit/WebViewClient;-><init>()V
         return-void
     ''')
     t.method('shouldInterceptRequest', [WV, STR], WRR, 4, '''
+        invoke-static {p2}, Lcom/carnav/camry/Tube;->ad(Ljava/lang/String;)Landroid/webkit/WebResourceResponse;
+        move-result-object v0
+        if-nez v0, :done
         invoke-static {p2}, Lcom/carnav/camry/Tube;->embed(Ljava/lang/String;)Landroid/webkit/WebResourceResponse;
         move-result-object v0
+        :done
         return-object v0
     ''')
+    t.method('onPageFinished', [WV, STR], 'V', 5, '''
+        invoke-static {p1}, Lcom/carnav/camry/Tube;->skip(Landroid/webkit/WebView;)V
+        return-void
+    ''')
+    t.method('skip', [WV], 'V', 3, '''
+        sget v0, Lcom/carnav/camry/Tube;->clean:I
+        if-eqz v0, :done
+        const-string v0, "%s"
+        const/4 v1, 0
+        invoke-virtual {p0, v0, v1}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+        :done
+        return-void
+    ''' % SKIP, flags=ACC_PUBLIC | ACC_STATIC)
+    # the address without what follows its question mark is looked at: a page may carry another address in there
+    t.method('ad', [STR], WRR, 7, '''
+        :try_s
+        sget v0, Lcom/carnav/camry/Tube;->clean:I
+        if-eqz v0, :pass
+        if-eqz p0, :pass
+        move-object v1, p0
+        const/16 v0, 0x3f
+        invoke-virtual {p0, v0}, Ljava/lang/String;->indexOf(I)I
+        move-result v0
+        if-ltz v0, :whole
+        const/4 v2, 0
+        invoke-virtual {p0, v2, v0}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+        move-result-object v1
+        :whole
+%s        goto :pass
+        :no
+        const-string v3, ""
+        const-string v2, "/ad_status.js"
+        invoke-virtual {v1, v2}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+        move-result v2
+        if-eqz v2, :empty
+        const-string v3, "window.google_ad_status=1;"
+        :empty
+        const-string v4, "UTF-8"
+        invoke-virtual {v3, v4}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+        move-result-object v3
+        new-instance v2, Ljava/io/ByteArrayInputStream;
+        invoke-direct {v2, v3}, Ljava/io/ByteArrayInputStream;-><init>([B)V
+        new-instance v0, Landroid/webkit/WebResourceResponse;
+        const-string v3, "application/javascript"
+        invoke-direct {v0, v3, v4, v2}, Landroid/webkit/WebResourceResponse;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/io/InputStream;)V
+        :try_e
+        return-object v0
+        :pass
+        const/4 v0, 0
+        return-object v0
+        :h
+        move-exception v0
+        const/4 v0, 0
+        return-object v0
+        .catchall {:try_s .. :try_e} :h
+    ''' % ''.join('''        const-string v2, "%s"
+        invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+        move-result v2
+        if-nez v2, :no
+''' % a for a in AD_SERVERS), flags=ACC_PUBLIC | ACC_STATIC)
     t.method('embed', [STR], WRR, 10, '''
         :try_s
         const-string v0, "https://www.youtube.com/embed/"
@@ -163,6 +251,11 @@ def tube_class():
         invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
         const-string v6, "<script>%s</script>"
         invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        sget v6, Lcom/carnav/camry/Tube;->clean:I
+        if-eqz v6, :rest
+        const-string v6, "<script>%s</script>"
+        invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+        :rest
         invoke-virtual {v2, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;
         move-result-object v6
         invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -185,5 +278,5 @@ def tube_class():
         const/4 v0, 0
         return-object v0
         .catchall {:try_s .. :try_e} :h
-    ''' % POLY, flags=ACC_PUBLIC | ACC_STATIC)
+    ''' % (POLY, SKIP), flags=ACC_PUBLIC | ACC_STATIC)
     return t

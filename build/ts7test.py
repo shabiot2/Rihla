@@ -12,36 +12,16 @@ import sys
 import time
 import urllib.request
 
-import websocket
 from PIL import ImageStat
 
 import devicetest as D
 from devicetest import adb, check, shot
+from tubetest import VIDEO, ask, no_ads
 
 APP = 'com.othio.rihla.lite'
 CAM = "L.N.call('cam','%s')"
 INK = ("(function(){var c=document.querySelector('%s canvas'),x=c.getContext('2d').getImageData(0,0,c.width,c.height).data,h={},i,k;"
        "for(i=0;i<x.length;i+=16004){k=x[i]+','+x[i+1]+','+x[i+2];h[k]=(h[k]||0)+1}return c.width+'x'+c.height+', '+Object.keys(h).length+' colours'})()")
-
-
-def ask(tab, e):
-    """One question to another page of the app (the video's), and the errors it has had."""
-    ws = websocket.create_connection(tab['webSocketDebuggerUrl'], suppress_origin=True, timeout=20)
-    ws.send(json.dumps({'id': 1, 'method': 'Runtime.enable', 'params': {}}))
-    ws.send(json.dumps({'id': 2, 'method': 'Runtime.evaluate', 'params': {'expression': e, 'returnByValue': True}}))
-    errors = []
-    while True:
-        m = json.loads(ws.recv())
-        if m.get('method') == 'Runtime.exceptionThrown':
-            d = m['params']['exceptionDetails']
-            errors.append('%s %s:%s' % (((d.get('exception') or {}).get('description') or d.get('text', ''))[:200], (d.get('url') or '')[-60:], d.get('lineNumber')))
-        if m.get('id') == 2:
-            ws.close()
-            return (m.get('result', {}).get('result') or {}).get('value'), errors
-
-
-VIDEO = ("(function(){var v=document.querySelector('video'),e=document.querySelector('.ytp-error'),m=document.querySelector('.html5-video-player');return JSON.stringify({cls:m?m.className:'',t:v?v.currentTime:-1,r:v?v.readyState:-1,"
-         "w:v?v.videoWidth:0,qm:typeof queueMicrotask,ro:typeof ResizeObserver,err:e?e.innerText.slice(0,200):'',text:document.body.innerText.slice(0,160),ref:document.referrer})})()")
 
 
 def youtube(p):
@@ -81,6 +61,7 @@ def youtube(p):
         # Its player has then run as far as it can here; without Tube's functions it stops before that on old WebViews
         check('the player of YouTube runs', bool(v) and not errors and (json.loads(v).get('t', 0) > 0 or 'روبوت' in v or ' bot' in v or 'buffering-mode' in v), v)
         shot('wide-yt-playing')
+        no_ads(check, yt[0])
     check('the page beside it still lives', p.js("document.getElementById('ytScr').className") == 'screen on')
     p.js("document.querySelector('#ytNow [data-y=\"big\"]').click()")
     time.sleep(3)

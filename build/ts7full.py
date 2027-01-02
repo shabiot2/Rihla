@@ -11,9 +11,9 @@ import json
 import re
 import sys
 import time
-import urllib.request
 
 import devicetest as D
+import tubetest
 import ts7test as W
 from devicetest import APP, adb, check, shot
 
@@ -23,32 +23,6 @@ CAM = "App.Native.call('cam','%s')"
 def place(p, i, kmh=50):
     """A street of Tabuk, heading north. The emulators of these Androids deliver no position, so it comes in where the shell hands it over."""
     p.js("onNativeLoc(%.5f,%.5f,%.2f,true,12,true,6,Date.now(),768)" % (28.3925 + i * .000125, 36.5660 + i * .00003, kmh / 3.6))
-
-
-def video(p):
-    p.js("App.panels.open('yt')")
-    check('the YouTube page', p.wait("!!(L.yt&&document.querySelectorAll('#ytChips button').length>3)", 15))
-    time.sleep(1)
-    shot('yt')
-    p.js("L.yt.restore({q:'',items:[{id:'jfKfPfyJRdk',t:'فيديو تجريبي',c:'',d:''},{id:'5qap5aO4i9A',t:'فيديو ثاني',c:'',d:''}],id:''});document.querySelector('#ytList .vid').click()")
-    time.sleep(10)
-    shot('yt-play')
-    tabs = json.load(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=5))
-    yt = [t for t in tabs if 'youtube.com/embed' in t.get('url', '')]
-    d = yt[0].get('description', '').replace(' ', '') if yt else ''
-    check('the video opens inside the app, beside the list', len(yt) == 1 and re.search(r'"width":5[01]\d', d), d[:200])
-    if yt:
-        v, errors = W.ask(yt[0], W.VIDEO)
-        print('video:', v, errors[:4])
-        check('the player of YouTube runs', bool(v) and not errors, v)
-    p.js("document.querySelector('#ytNow [data-y=\"big\"]').click()")
-    time.sleep(3)
-    shot('yt-big')
-    for _ in range(3):
-        adb('shell', 'input', 'keyevent', '4')
-        time.sleep(1.5)
-    tabs = json.load(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=5))
-    check('the back key closes the video, then the page', not [t for t in tabs if 'youtube' in t.get('url', '')] and not p.js('App.panels.current'), [t.get('url') for t in tabs])
 
 
 def main():
@@ -133,7 +107,7 @@ def main():
         time.sleep(2)
         shot(f)
     p.js('App.panels.close()')
-    video(p)
+    tubetest.watch(p, check, shot, adb)
     check('the dash cam starts', p.js(CAM % 'on|0|0|20000|800000000|test') == '1')
     for _ in range(5):
         time.sleep(10)

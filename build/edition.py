@@ -81,7 +81,7 @@ def apply(web, name):
         first = '<body class="booting" data-skin="qumra">'
         assert page.count(first) == 1
         page = page.replace(first, '<body class="booting" data-skin="%s" data-fam="%s">' % (ed['skin'], ed['family']))      # the first frame is already its own
-    last = '<link rel="stylesheet" href="css/turbine.css">\n'
+    last = '<link rel="stylesheet" href="css/media.css">\n'
     assert page.count(last) == 1 and page.count(MAIN) == 1
     page = page.replace(last, last + ''.join('<link rel="stylesheet" href="%s">\n' % f for f in css))
     page = page.replace(MAIN, ''.join('<script src="%s"></script>\n' % f for f in js) + MAIN)

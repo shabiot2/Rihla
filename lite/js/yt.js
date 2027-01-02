@@ -1,12 +1,15 @@
 /* yt.js — يوتيوب of رحلة لايت, light for an old head unit: the search results come as one page read here and shown as
-   a simple list; a video opens in YouTube's own player inside the app, and the back key brings you to the list. ES5. */
+   a simple list; a video opens in YouTube's own player inside the app, and the back key brings you to the list. «بدون إعلانات»
+   (on from the start) has the shell keep the ad servers out and skip an ad that comes all the same (build/app_tube.py). ES5. */
 (function () {
   'use strict';
   var L = window.L, $ = L.$, each = L.each, on = L.on;
   var Y = L.yt = {};
   var LIVE = 'https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&autoplay=1';
   var TOPICS = ['تلاوات خاشعة', 'أخبار السعودية', 'رحلات برية', 'تطعيس', 'طبخ كبسة'];
-  var items = [], q = '', lastId = '';
+  var items = [], q = '', lastId = '', clean = L.load('ytClean', 1);
+  function rule() { if (L.N.has) L.N.call('tube', clean ? 'noads' : 'ads'); }
+  rule();
 
   function open(url, id) {
     L.save('ytBack', { at: Date.now(), q: q, items: items, id: id || '' });      // the list comes back when you return
@@ -66,8 +69,9 @@
     return false;
   };
 
+  function embed(id) { return id ? 'https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3' : LIVE; }
   function play(id) {
-    var url = 'https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3';
+    var url = embed(id);
     if (split()) { show(id, url); return; }
     open(url, id);
   }
@@ -104,7 +108,7 @@
     var root = data(h), out = [], stack = [root], n = 0, seen = {};
     while (stack.length && out.length < 40 && n++ < 300000) {
       var o = stack.pop();
-      if (!o || typeof o !== 'object') continue;
+      if (!o || typeof o !== 'object' || o.adSlotRenderer) continue;            // a paid place is not a result
       var r = o.videoRenderer || o.compactVideoRenderer || o.videoWithContextRenderer;
       if (r && r.videoId) {
         if (!seen[r.videoId]) {
@@ -127,7 +131,7 @@
     $('ytList').innerHTML = '<p class="note">' + t + '</p>' + (site ? '<div class="quick"><button class="pill" data-site="1">افتح البحث في موقع يوتيوب</button></div>' : '');
   }
   function chips() {
-    var rec = L.load('ytq', []), html = '<button class="live" data-live="1">الحرم المكي مباشر</button>';
+    var rec = L.load('ytq', []), html = '<button data-clean="1"' + (clean ? ' class="on"' : '') + '>بدون إعلانات</button><button class="live" data-live="1">الحرم المكي مباشر</button>';
     each(rec.concat(TOPICS.filter(function (t) { return rec.indexOf(t) < 0; })).slice(0, 9), function (t) {
       html += '<button data-q="' + L.esc(t) + '">' + L.esc(t) + '</button>';
     });
@@ -166,8 +170,14 @@
   function tap(e) {
     var el = e.target;
     while (el && el.getAttribute && !(el.getAttribute('data-i') || el.getAttribute('data-q') || el.getAttribute('data-live') || el.getAttribute('data-site') ||
-      el.getAttribute('data-watch'))) el = el.parentNode;
+      el.getAttribute('data-watch') || el.getAttribute('data-clean'))) el = el.parentNode;
     if (!el || !el.getAttribute) return;
+    if (el.getAttribute('data-clean')) {
+      clean = clean ? 0 : 1; L.save('ytClean', clean); rule(); chips();
+      L.toast(clean ? 'يوتيوب بدون إعلانات' : 'رجعت إعلانات يوتيوب');
+      if (now) L.N.call('tube', rect() + '|' + embed(now.id));              // the video on now, by the new rule
+      return;
+    }
     if (el.getAttribute('data-live') && split()) { show('', LIVE); return; }
     if (el.getAttribute('data-watch')) open('https://m.youtube.com/watch?v=' + el.getAttribute('data-watch'));
     else if (el.getAttribute('data-live')) open(LIVE);

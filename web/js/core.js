@@ -34,7 +34,7 @@ var App = window.App = {};
   };
 
   // ---------- native bridge (prompt() is intercepted by the Android shell) ----------
-  App.VERSION = '5.5.0';
+  App.VERSION = '5.6.0';
   App.year = function () { return String(Math.max(2026, new Date().getFullYear())); };      // of the © line: a unit's clock may start years back
   App.ID = 'com.othio.rihla5';
   // what Android knew رحلة as before: رحلة 4 (com.othio.rihla, signed with another key) and before 4.0 com.carnav.camry.

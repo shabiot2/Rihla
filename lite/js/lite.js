@@ -3,7 +3,7 @@
    The desert map (map.js, loaded when first opened) and the TV (tv.js) hang on the shared object L. */
 (function () {
   'use strict';
-  var VERSION = '1.8.0';
+  var VERSION = '1.9.0';
   function $(id) { return document.getElementById(id); }
   function each(a, f) { for (var i = 0; i < a.length; i++) f(a[i], i); }
   function load(k, d) { try { var v = localStorage.getItem('lite.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }

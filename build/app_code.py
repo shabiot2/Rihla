@@ -218,8 +218,21 @@ def build_classes():
     ''')
 
     # a video beside the page: its own WebView over the rectangle the page gives (the unit's pixels, from the top left).
-    #   "x,y,w,h|https://…" opens it there, "x,y,w,h" moves it, "hide" / "show" (it pauses meanwhile), "off" removes it
+    #   "x,y,w,h|https://…" opens it there, "x,y,w,h" moves it, "hide" / "show" (it pauses meanwhile), "off" removes it;
+    #   "noads" / "ads": what the pages opened from now on are spared (Tube)
     main.method('tube', [STR], STR, 11, '''
+        const-string v1, "noads"
+        invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+        move-result v1
+        if-nez v1, :rule
+        const-string v2, "ads"
+        invoke-virtual {v2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+        move-result v2
+        if-eqz v2, :video
+        :rule
+        sput v1, Lcom/carnav/camry/Tube;->clean:I
+        goto :done
+        :video
         iget-object v0, p0, Lcom/carnav/camry/Main;->tb:Landroid/webkit/WebView;
         const-string v1, "off"
         invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -2217,6 +2230,7 @@ def build_classes():
         const-string v0, "%s"
         const/4 v1, 0
         invoke-virtual {p1, v0, v1}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+        invoke-static {p1}, Lcom/carnav/camry/Tube;->skip(Landroid/webkit/WebView;)V
         :done
         return-void
     ''' % WEB_GUARD)
@@ -2272,9 +2286,13 @@ def build_classes():
         invoke-interface {p2}, Landroid/webkit/WebResourceRequest;->getUrl()Landroid/net/Uri;
         move-result-object v0
         invoke-virtual {v0}, Landroid/net/Uri;->toString()Ljava/lang/String;
+        move-result-object v1
+        invoke-static {v1}, Lcom/carnav/camry/Tube;->ad(Ljava/lang/String;)Landroid/webkit/WebResourceResponse;
         move-result-object v0
-        invoke-static {v0}, Lcom/carnav/camry/Tube;->embed(Ljava/lang/String;)Landroid/webkit/WebResourceResponse;
+        if-nez v0, :answered
+        invoke-static {v1}, Lcom/carnav/camry/Tube;->embed(Ljava/lang/String;)Landroid/webkit/WebResourceResponse;
         move-result-object v0
+        :answered
         :try_end
         return-object v0
         :handler
@@ -2285,8 +2303,12 @@ def build_classes():
     ''')
     # the same for Android 4.4, which only knows this form
     web.method('shouldInterceptRequest', ['Landroid/webkit/WebView;', STR], 'Landroid/webkit/WebResourceResponse;', 4, '''
+        invoke-static {p2}, Lcom/carnav/camry/Tube;->ad(Ljava/lang/String;)Landroid/webkit/WebResourceResponse;
+        move-result-object v0
+        if-nez v0, :done
         invoke-static {p2}, Lcom/carnav/camry/Tube;->embed(Ljava/lang/String;)Landroid/webkit/WebResourceResponse;
         move-result-object v0
+        :done
         return-object v0
     ''')
 

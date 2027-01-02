@@ -377,6 +377,8 @@ def main():
     p.tap('#mdBar [data-m=""]')
     check('«عادي» brings the house look back', p.wait("App.theme.key==='qumra'&&!document.body.getAttribute('data-fam')", 8), p.js('App.theme.key'))
     time.sleep(1)
+    import tubetest
+    tubetest.watch(p, check, shot, adb)
     print('while driving:', p.js("JSON.stringify({speed:App.loc.fix&&App.loc.fix.speed,day:document.body.classList.contains('day'),limit:(document.querySelector('.ck-road')||{}).textContent})"))
     # the dash cam: the emulator's camera records clips of 20 s in the shell's service; three of them, then it stops
     for perm in ('CAMERA', 'WRITE_EXTERNAL_STORAGE', 'READ_EXTERNAL_STORAGE'):

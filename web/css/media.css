@@ -1,4 +1,4 @@
-/* media.css — YouTube and the TV as pages of رحلة: the picture on the left, what there is to watch beside it. */
+/* media.css — YouTube as a page of رحلة (and the TV, where an edition adds it): the picture on the left, what there is to watch beside it. */
 .om-park2 { display: none; }
 .sheet[data-page="yt"] .sheet-body, .sheet[data-page="tv"] .sheet-body { padding: 0; overflow: hidden; position: relative; }
 #ytScr, #tvScr { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: .3rem 1rem .9rem; }
@@ -10,7 +10,7 @@
 #ytScr .pill.on, #tvScr .pill.on { background: var(--accent); color: var(--on-accent); }
 #ytScr .yt-chips { flex: none; padding: .7rem 0 .5rem; white-space: nowrap; overflow-x: auto; } #ytScr .yt-chips::-webkit-scrollbar { display: none; }
 #ytScr .yt-chips button { height: 2.9rem; margin-left: .5rem; padding: 0 1.1rem; border-radius: 99px; background: var(--chip); font-size: 1.05rem; font-weight: 500; }
-#ytScr .yt-chips .live { color: var(--danger); }
+#ytScr .yt-chips .live { color: var(--danger); } #ytScr .yt-chips .on { background: rgba(var(--accent-rgb), .2); color: var(--accent); font-weight: 600; }
 #ytList, #tvList { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 #ytList::-webkit-scrollbar, #tvList::-webkit-scrollbar { width: 5px; } #ytList::-webkit-scrollbar-thumb, #tvList::-webkit-scrollbar-thumb { background: var(--off); border-radius: 3px; }
 #ytList .note, #tvList .note { padding: 1.4rem .2rem; font-size: 1.1rem; }
@@ -29,15 +29,16 @@
   #tvBox { bottom: .9rem; }
 }
 #ytBox { width: 100%; height: 0; padding-bottom: 56.25%; border-radius: .6rem; background: #000; }
-#ytT { display: block; margin: .7rem .2rem 0; font-size: 1.15rem; font-weight: 600; line-height: 1.4; max-height: 1.4em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#ytBar .acts { display: flex; margin: .6rem 0 .4rem; }
+#ytBar { display: flex; flex-wrap: wrap; align-items: center; }
+#ytT { display: block; flex: 1 0 100%; margin: .7rem 0 0; padding: 0 .2rem; font-size: 1.15rem; font-weight: 600; line-height: 1.4; max-height: 1.4em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#ytBar .acts { display: flex; flex: 1 1 58%; min-width: 0; margin: .6rem 0 .4rem; }
 #ytBar .acts button { flex: 1; height: 3.7rem; margin-left: .6rem; border-radius: 1rem; background: var(--chip); font-size: 1.1rem; font-weight: 600; } #ytBar .acts button:last-child { margin-left: 0; }
 #ytBar .acts button:active { background: var(--press); }
-#ytBar .ghost { height: 2.7rem; padding: 0 1rem; border-radius: 99px; color: var(--muted); font-size: 1rem; border: 1px solid var(--line2); }
+#ytBar .ghost { flex: none; height: 3.7rem; margin: .2rem .6rem 0 0; padding: 0 .9rem; border-radius: 1rem; white-space: nowrap; color: var(--muted); font-size: 1rem; border: 1px solid var(--line2); }
 #ytScr.big #ytNow { position: fixed; z-index: 90; left: 0; top: 0; right: 0; bottom: 0; width: auto; background: #000; }
 #ytScr.big #ytBox { position: absolute; left: 0; top: 0; right: 0; bottom: 4.9rem; width: auto; height: auto; padding: 0; border-radius: 0; }
-#ytScr.big #ytBar { position: absolute; left: 1rem; right: 1rem; bottom: .5rem; height: 3.9rem; display: flex; align-items: center; }
-#ytScr.big #ytT { flex: 1; margin: 0 .6rem; color: #fff; } #ytScr.big .acts { flex: none; width: 27rem; margin: 0; } #ytScr.big .ghost { display: none; }
+#ytScr.big #ytBar { position: absolute; left: 1rem; right: 1rem; bottom: .5rem; height: 3.9rem; flex-wrap: nowrap; }
+#ytScr.big #ytT { flex: 1; min-width: 0; margin: 0 .6rem; color: #fff; } #ytScr.big .acts { flex: none; width: 27rem; margin: 0; } #ytScr.big .ghost { display: none; }
 
 #tvScr .tv-tabs { display: flex; flex: none; padding: .3rem; border-radius: 1.1rem; background: var(--seg); }
 #tvScr .tv-tabs button { flex: 1; height: 3.1rem; border-radius: .85rem; font-size: 1.1rem; font-weight: 600; color: var(--muted); } #tvScr .tv-tabs .on { background: var(--accent); color: var(--on-accent); }
@@ -57,5 +58,3 @@
 #tvBox.fs #tvV { height: 100%; max-height: none; border-radius: 0; } #tvBox.fs .tv-msg { top: 42%; }
 #tvBox.fs .tv-bar { display: none; } #tvBox.fs.bar .tv-bar { display: flex; position: absolute; left: 1rem; right: 1rem; bottom: .8rem; color: #fff; }
 @media (max-aspect-ratio: 1/1) { #ytNow, #tvBox { order: -1; flex: none; position: relative; margin-bottom: .8rem; } #tvV { height: 52vw; } #tvScr .tv-msg { top: 20vw; } }
-/* four modes only: no «عادي» among them */
-#mdBar { width: 29rem; margin-left: -14.5rem; }
