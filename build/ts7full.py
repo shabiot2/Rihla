@@ -153,7 +153,7 @@ def main():
         p.errors = errors
     check('no page error', not p.errors, p.errors[:3])
     log = adb('logcat', '-d')
-    bad = [x for x in log.splitlines() if re.search(r'FATAL EXCEPTION|VerifyError|ANR in %s|Process: %s' % (APP, APP), x)]
+    bad = [x for x in log.splitlines() if re.search(r'FATAL EXCEPTION|VerifyError|ANR in %s|Process: %s' % (APP, APP), x) and 'EXCEPTION: UiAutomation' not in x]      # that one is the test's own finger
     check('no crash', not bad and adb('shell', 'pidof', APP).isdigit(), bad[:4])
     for x in log.splitlines():
         if 'CONSOLE' in x and re.search(r'Uncaught|Error', x):

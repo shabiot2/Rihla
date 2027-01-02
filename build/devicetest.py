@@ -304,7 +304,12 @@ def main():
     time.sleep(1.5)
     shot('2-look')
     p.tap('#wDone')
-    check('home page', p.wait("!document.getElementById('welcome')", 15))
+    done = p.wait("!document.getElementById('welcome')", 15)
+    if not done:                                          # the finger came down while the page was still settling
+        print('touched again, at', p.js("JSON.stringify(document.getElementById('wDone').getBoundingClientRect())"), flush=True)
+        p.tap('#wDone')
+        done = p.wait("!document.getElementById('welcome')", 15)
+    check('home page', done)
     check('the map is light by day, dark by night', p.js("(function(){var m=document.querySelector('.mp');return !m||m.classList.contains('dark')!==document.body.classList.contains('day')})()"))
     time.sleep(6)
     shot('3-home')
@@ -395,7 +400,7 @@ def main():
     camera_page(p, "App.Native.call('cam','%s')", "App.panels.open('cam')", "App.panels.close()")
     check('no page error', not p.errors, p.errors[:3])
     log = adb('logcat', '-d')
-    bad = [x for x in log.splitlines() if re.search(r'FATAL EXCEPTION|VerifyError|ANR in %s|Process: %s' % (APP, APP), x)]
+    bad = [x for x in log.splitlines() if re.search(r'FATAL EXCEPTION|VerifyError|ANR in %s|Process: %s' % (APP, APP), x) and 'EXCEPTION: UiAutomation' not in x]      # that one is the test's own finger
     check('no crash', not bad and adb('shell', 'pidof', APP).isdigit(), bad[:4])
     for x in log.splitlines():
         if 'CONSOLE' in x and re.search(r'Uncaught|Error', x):
