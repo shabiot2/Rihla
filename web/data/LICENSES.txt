@@ -21,3 +21,5 @@ viewed tiles are kept on the device for at most 29 days, following the provider'
 
 خريطة البر (js/omapcore.js and the map/ tiles, shared with رحلة لايت): built from OpenStreetMap data,
 © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0. Satellite pictures: Esri, Maxar.
+Its coast, islands, national border and region lines (js/ksamap.js and the land areas of the tiles) come from OpenStreetMap
+too: the land polygons of osmdata.openstreetmap.de and the administrative boundaries, same licence.
