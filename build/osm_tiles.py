@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """osm_tiles.py — the detailed desert map of رحلة لايت, from OpenStreetMap (© OpenStreetMap contributors, ODbL).
 
-    python3 build/osm_tiles.py saudi.osm.pbf lite/map        # the tiles (needs: pip install osmium); then build/osm_land.py
+    python3 build/osm_tiles.py saudi.osm.pbf tiles        # the tiles (needs: pip install osmium); then build/osm_land.py, build/pack_map.js
                                                              # gives each its coast (.github/workflows/mapdata.yml runs both)
 
 Everything a desert trip needs, in three levels of detail so a weak head unit draws only what it shows:

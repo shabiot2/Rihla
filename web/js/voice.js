@@ -1,4 +1,4 @@
-/* voice.js — «الصوت»: one place that speaks for the whole app (prayer reminders, navigation prompts, tasks, stories,
+/* voice.js — «الصوت»: one place that speaks for the whole app (prayer reminders, navigation prompts, tasks,
    the quiz). With an ElevenLabs key it speaks in an ElevenLabs voice, and keeps every phrase it has generated on the unit
    (IndexedDB), so a phrase heard once is heard again without internet. Without a key, or offline and not cached yet,
    or if ElevenLabs refuses, it falls back to the unit's own Arabic engine. Nothing to set up: a build made for the owner

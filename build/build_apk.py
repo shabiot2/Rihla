@@ -40,10 +40,11 @@ APP_NAME = 'رحلة 5'         # not just «رحلة»: until the old app is re
 CERTS = {'com.othio.rihla': 'F5B98877E80810D44D3521AD341FE7955F16C806A1022707FF48C7C10097D4CE',
          'com.othio.rihla5': '7EBE4110C51D5674',
          'com.othio.rihla.lite': '7EBE4110C51D5674'}
-VERSION_CODE, VERSION_NAME = 56, '5.6.0'
+VERSION_CODE, VERSION_NAME = 57, '5.7.0'
 # خريطة البر of رحلة لايت inside رحلة 5: the same engine and tiles, copied in from lite/ (asset path <- lite path)
 LITE_MAP = [('js/omapcore.js', 'js/map.js'), ('js/ksamap.js', 'js/ksamap.js'), ('js/ksadis.js', 'js/ksadis.js'),
-            ('js/deserts.js', 'js/deserts.js'), ('js/dashcam.js', 'js/dashcam.js'), ('js/yt.js', 'js/yt.js'), ('map', 'map')]
+            ('js/deserts.js', 'js/deserts.js'), ('js/cities.js', 'js/cities.js'), ('js/dashcam.js', 'js/dashcam.js'),
+            ('js/yt.js', 'js/yt.js'), ('js/tv.js', 'js/tv.js'), ('map', 'map')]
 # launcher icon (OTHIO family): a classic icon for every density, plus an adaptive icon
 # (background + foreground layers) that Android 8+ masks to the launcher's own shape
 MIN_SDK, APK_NAME = 21, 'Rihla.apk'
@@ -53,7 +54,7 @@ LITE = '--lite' in sys.argv
 if LITE:
     APP_ID = app_code.APP_ID = 'com.othio.rihla.lite'
     WEB, APP_NAME, MIN_SDK, APK_NAME = os.path.join(ROOT, 'lite'), 'رحلة لايت', 19, 'RihlaLite.apk'
-    VERSION_CODE, VERSION_NAME = 12, '1.9.0'
+    VERSION_CODE, VERSION_NAME = 13, '1.10.0'
     LITE_MAP = []
 PUBLISHED_CERT = CERTS[APP_ID]
 ICON_DENSITIES = [('mdpi', 160), ('hdpi', 240), ('xhdpi', 320), ('xxhdpi', 480), ('xxxhdpi', 640)]
@@ -165,6 +166,46 @@ def make_icons():
 
 
 # ---------------------------------------------------------------- zip
+ZCACHE = os.path.join(os.path.expanduser('~'), '.cache', 'rihla-z')
+
+
+def _zopfli(data):                # the tightest deflate there is (zopfli), kept between builds: the map's 2,000 files never change
+    import hashlib
+    path = os.path.join(ZCACHE, hashlib.sha1(data).hexdigest())
+    if not os.path.exists(path):
+        from zopfli.zlib import compress
+        z = compress(data, numiterations=12)[2:-4]
+        os.makedirs(ZCACHE, exist_ok=True)
+        with open(path + '.%d' % os.getpid(), 'wb') as f:
+            f.write(z)
+        os.replace(path + '.%d' % os.getpid(), path)
+    with open(path, 'rb') as f:
+        return f.read()
+
+
+def deflate(name, data):
+    c = zlib.compressobj(9, zlib.DEFLATED, -15)
+    z = c.compress(data) + c.flush()
+    return squeezed[name] if name in squeezed and len(squeezed[name]) < len(z) else z
+
+
+squeezed = {}
+
+
+def squeeze(entries):
+    """the map (nine tenths of the app) deflated as tightly as deflate goes; without zopfli (pip install zopfli) it is zlib's best"""
+    try:
+        import zopfli.zlib        # noqa: F401
+    except ImportError:
+        log('  (no zopfli: the map is packed a little looser)')
+        return
+    import multiprocessing
+    jobs = [(n, d) for n, d, c in entries if c and n.startswith('assets/map/')]
+    with multiprocessing.Pool() as pool:
+        for (n, _), z in zip(jobs, pool.imap(_zopfli, [d for _, d in jobs], 8)):
+            squeezed[n] = z
+
+
 def zip_bytes(entries):
     """entries: [(name, data, compress)] -> zip bytes; stored entries get 4-byte aligned data."""
     out, cd = bytearray(), bytearray()
@@ -174,8 +215,7 @@ def zip_bytes(entries):
         crc = zlib.crc32(data) & 0xFFFFFFFF
         method, comp = 0, data
         if compress:
-            c = zlib.compressobj(9, zlib.DEFLATED, -15)
-            z = c.compress(data) + c.flush()
+            z = deflate(name, data)
             if len(z) < len(data):
                 method, comp = 8, z
         extra = b''
@@ -336,6 +376,7 @@ def main():
                     entries.append(('assets/' + rel, f.read(), True))
     log('  %d asset files' % (len(entries) - fixed))
     log('[4/5] sign (v1) + align')
+    squeeze(entries)
     sig = v1_signature_files(entries)
     apk = v2_sign(zip_bytes(sig + entries))
     path = os.path.join(OUT, APK_NAME)

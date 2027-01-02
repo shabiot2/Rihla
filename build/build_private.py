@@ -6,7 +6,7 @@ OUTSIDE this repository. Nothing private is ever written into the repository; th
 
 PRIVATE_DIR may hold:
   data/*.js        scripts added to the page before core.js (data/family.js — the family photos). A file that the
-                   public app already has (ksa.js, kb.js…) is never taken from here, so an old copy cannot replace it.
+                   public app already has is never taken from here, so an old copy cannot replace it.
   elevenlabs.key   an ElevenLabs API key. By default it goes into the APK scrambled (data/vk.js), so the natural
                    voice works with nothing to set up, and the app keeps it on the unit. Such an APK is handed to the
                    owner directly and never published.

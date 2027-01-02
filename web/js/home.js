@@ -611,7 +611,6 @@
     'com.spotify.music', 'com.anghami', 'com.quran.labs.androidquran', 'com.whatsapp', 'com.android.chrome'];
   var BUILTIN = {
     'rihla:radio': { l: 'راديو السيارة', ic: 'radio', go: function () { App.radio.openCarRadio(false); } },
-    'rihla:stories': { l: 'القصص', ic: 'stories', go: function () { App.panels.open('stories'); } },
     'rihla:carplay': { l: 'CarPlay', ic: 'carplay', go: function () { H.openCarplay(false); } },
     'rihla:bt': { l: 'البلوتوث', ic: 'bt', go: function () { App.system.openBtApp(); } },
     'rihla:adhkar': { l: 'الأذكار', ic: 'book', go: function () { App.panels.open('adhkar'); } },
@@ -625,7 +624,7 @@
     var apps = installed(), has = function (p) { return apps.some(function (a) { return a.p === p; }); };
     var list = ['rihla:radio'].concat(KNOWN.filter(has));
     (App.settings.favs || []).forEach(function (p) { if (list.indexOf(p) < 0 && has(p)) list.push(p); });
-    ['rihla:stories', 'rihla:adhkar', 'rihla:car', 'rihla:bt'].forEach(function (b) { if (list.length < 8) list.push(b); });
+    ['rihla:adhkar', 'rihla:cam', 'rihla:car', 'rihla:bt'].forEach(function (b) { if (list.length < 8) list.push(b); });
     return list.slice(0, 8);
   }
   H.shortcuts = function () {
@@ -697,7 +696,7 @@
     ['لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ', 'متفق عليه']
   ];
   function pick(now) {
-    var P = App.prayer, t = P.today, A = App.adhkar, ST = App.stories, k;
+    var P = App.prayer, t = P.today, A = App.adhkar, k;
     if (t) {
       var nx = P.next(now), left = nx.t - now;
       if (nx.i !== 1 && left > 0 && left <= 15 * 60000) {
@@ -716,16 +715,14 @@
     }
     var TR = App.trips && App.trips.card(now);
     if (TR) return TR;
+    var sk = App.weather && App.weather.ahead();
+    if (sk) return { ic: sk.ic, k: 'الجو', t: sk.t, s: sk.s, b: [['التفاصيل', sk.ic, function () { App.panels.open('wx'); }], ['تم', 'check', function () { App.weather.seen(sk); smart(); }]] };
     if (App.fridayPhase && App.fridayPhase() && App.fridayKey) {
       var fs = App.store.get('fri.' + App.fridayKey(), null) || {}, done = ['g', 'e', 'k', 's', 'd'].filter(function (x) { return fs[x]; }).length;
       if (!fs.k) return { ic: 'book', k: 'يوم الجمعة', t: 'سورة الكهف', s: 'من قرأها يوم الجمعة أضاء له من النور ما بين الجمعتين',
         b: [['استمع لها', 'play', function () { A.playKahf(); }], ['سنن الجمعة', 'mosque', function () { A.open('f'); }]] };
       if (done < 5) return { ic: 'mosque', k: 'سنن الجمعة', t: 'أنجزت ' + App.d(done) + ' من ' + App.d(5), s: 'أكثروا من الصلاة على النبي ﷺ في يوم الجمعة',
         b: [['افتح', 'book', function () { A.open('f'); }]] };
-    }
-    if (ST && ST.resumeInfo) {
-      var ri = ST.resumeInfo();
-      if (ri) return { ic: 'stories', k: 'أكمل الاستماع', t: ri.title, s: ri.sub, b: [['كمّل', 'play', ri.go], ['المكتبة', 'stories', function () { App.panels.open('stories'); }]] };
     }
     if (t && App.settings.adhkarRemind !== false && A) {
       var mode = null;
@@ -746,10 +743,6 @@
       return { ic: m.it.ic, k: m.s.st === 'due' ? 'سيارتك تحتاج' : 'قريب لسيارتك', t: m.it.n,
         s: m.s.txt + (due.length > 1 ? ' — ومعها ' + App.d(due.length - 1) + ' غيرها' : ''),
         b: [['سيارتي', 'car', function () { App.panels.open('car'); }], ['لاحقاً', 'clock', function () { App.store.set('careLater', new Date().toDateString()); smart(); }]] };
-    }
-    if (ST && ST.fact) {
-      var f = ST.fact(now);
-      if (f) return { ic: 'sparkle', k: 'هل تعلم؟', t: f.t, s: f.s, b: [['اسمعها', 'speak', function () { App.nav.say(f.t); }]] };
     }
     var w = WISE[Math.floor(now / 3600e3) % WISE.length];
     return { ic: 'sparkle', k: 'حديث اليوم', t: w[0], q: 1, s: w[1] };
@@ -915,7 +908,6 @@
     setInterval(smart, 20000);
     App.on('skin', function (k) { if (k !== 'glass') glassClear(); scene(); renderPhoto(); setTimeout(function () { H.refresh(); }, 40); });
     App.on('settings', function () { document.body.classList.toggle('calm', !!App.settings.calm); H.refresh(); });
-    App.on('stories', smart);
     App.on('loc', speedSet);
     window.addEventListener('resize', debounce(function () { scene(); drawViz(); }, 250));
   };

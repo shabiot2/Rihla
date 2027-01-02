@@ -136,39 +136,77 @@
   }
 
   // ---------- the detailed map: OpenStreetMap tiles (map/6, map/8, map/10) loaded as needed ----------
-  var FIRST = { 73: 1, 86: 2, 76: 3, 74: 4, 85: 5, 96: 6, 82: 7, 90: 8, 95: 9, 93: 10, 83: 11, 80: 12, 78: 13, 84: 14, 81: 20, 87: 30, 88: 31, 89: 32, 91: 33, 94: 34, 97: 35, 92: 36 };
   var TC = {}, tcOrder = [], QL = { 6: 64, 8: 16, 10: 1 }, drawn = [];
-  function geomArr(a, start, q, ox, oy) {
-    var n = a.length - start, p = new Int32Array(n), x = 0, y = 0, x0 = 2e9, y0 = 2e9, x1 = -2e9, y1 = -2e9;
-    for (var i = 0; i < n; i += 2) {
-      x += a[start + i]; y += a[start + i + 1];
-      var X = ox + x * q, Y = oy + y * q;
-      p[i] = X; p[i + 1] = Y;
-      if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
-    }
-    return { p: p, b: [x0, y0, x1, y1] };
+  // The files are packed by build/pack_map.js (its head says how): names, then the lines, the areas and the points, each as rows
+  // of numbers, and a move is written as what it adds to half the move before it.
+  function bytes(url, ok, bad) {
+    var x = new XMLHttpRequest();
+    try { x.open('GET', url, true); x.responseType = 'arraybuffer'; } catch (e) { bad(); return; }
+    x.onload = function () { var b = x.response; if (b && b.byteLength > 4) ok(new Uint8Array(b)); else bad(); };
+    x.onerror = function () { bad(); };
+    x.send();
   }
-  // names that only repeat what the sign already shows («مسجد» on a mosque, «قاع» over a flat): left out
-  var PLAIN = new RegExp('^(?:قاع|محط[ةه](?: (?:ال)?(?:وقود|بنزين|محروقات))?|وقود|بنزين|مسجد(?: صغير)?|مصلى|جامع|صيدلي[ةه]|صراف(?: آلي| الي)?|بنك|مطعم|بقال[ةه]|تموينات|' +
-    'شارع|طريق|درب|شعيب|وادي|جبل|نفود|رمل|تل|غار|كهف|بئر|بير|خزان(?: ماء)?|مخبز|قري[ةه]|مدرس[ةه]|ورش[ةه]|مزرع[ةه]|مقهى|كوفي|كافيه|مغسل[ةه]|سوق|فندق|استراح[ةه]|عياد[ةه]|' +
-    '(?:my )?home|mosque|masjid|(?:gas |petrol |fuel )?station|well|pharmacy|coffee(?: shop)?|hotel|cafe|atm|wadi|supermarket|farm|clinic|street|road|service road|ramp|u|u-?turn|seasaend)$', 'i');
-  function decodeTile(j, lv, tx, ty) {
-    each(j.n, function (n, i) { if (PLAIN.test(n)) j.n[i] = ''; });
-    var q = QL[lv], span = WORLD / Math.pow(2, lv), ox = tx * span, oy = ty * span, out = { l: [], a: [], p: [], ready: true };
-    each(j.l, function (f) {
-      var g = geomArr(f, 3, q, ox, oy);
-      g.c = f[0]; g.n = f[1] >= 0 ? j.n[f[1]] : ''; g.one = f[2] & 3; g.max = f[2] >> 2;
+  function Row(b, i) { this.b = b; this.i = i; }
+  Row.prototype.u = function () {
+    var b = this.b, v = b[this.i++], s = 7, c;
+    if (v < 128) return v;
+    v &= 127;
+    do { c = b[this.i++]; v |= (c & 127) << s; s += 7; } while (c > 127);
+    return v;
+  };
+  Row.prototype.s = function () { var v = this.u(); return v & 1 ? -((v + 1) >> 1) : v >> 1; };
+  function utf8(a) {
+    if (window.TextDecoder) return new TextDecoder('utf-8').decode(a);
+    for (var s = '', k = 0, i; k < a.length; k += 4096) { var c = []; for (i = k; i < a.length && i < k + 4096; i++) c.push(a[i]); s += String.fromCharCode.apply(null, c); }
+    return decodeURIComponent(escape(s));
+  }
+  // a file opened: its names as they come up, and the next kind of thing in it as [how many, its rows …]
+  function unpack(b) {
+    var r = new Row(b, 2), n = r.u(), len = r.u(), names = n ? utf8(b.subarray(r.i, r.i + len)).split('\n') : [], seen = 0;
+    r.i += len;
+    return {
+      coast: b[1] & 1,
+      name: function (w) { var v = w.u(); return v === 0 ? '' : v === 1 ? names[seen++] : names[seen - v + 1]; },
+      next: function (k) { var o = [r.u()]; while (k--) { var l = r.u(); o.push(new Row(b, r.i)); r.i += l; } return o; }
+    };
+  }
+  function decodeTile(b, lv, tx, ty) {
+    var f = unpack(b), q = QL[lv], span = WORLD / Math.pow(2, lv), ox = tx * span, oy = ty * span, out = { l: [], a: [], p: [], ready: true };
+    var px = 0, py = 0, i, k, w, g, rings;
+    function shape(rn, rs, rx, ry, ring) {        // a line starts from the end of the one before it, a ring from the start of the one before
+      var n = rn.u() * 2, p = new Int32Array(n), x = px + rs.s(), y = py + rs.s(), a = 0, c = 0, x0 = 2e9, y0 = 2e9, x1 = -2e9, y1 = -2e9;
+      if (ring) { px = x; py = y; }
+      for (var i = 0; i < n; i += 2) {
+        if (i) { a = rx.s() + ((a / 2) | 0); c = ry.s() + ((c / 2) | 0); x += a; y += c; }
+        var X = ox + x * q, Y = oy + y * q;
+        p[i] = X; p[i + 1] = Y;
+        if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+      }
+      if (!ring) { px = x; py = y; }
+      return { p: p, b: [x0, y0, x1, y1] };
+    }
+    w = f.next(7);                                // class, name, sign, points, start, moves: the classes come in the order they are drawn
+    for (i = 0; i < w[0]; i++) {
+      var c = w[1].b[w[1].i++], n = f.name(w[2]), sg = w[3].u();
+      g = shape(w[4], w[5], w[6], w[7], false);
+      g.c = c; g.n = n; g.one = sg & 3; g.max = sg >> 2;
       out.l.push(g);
-    });
-    each(j.a, function (f) {
-      var rings = [];
-      for (var i = 2; i < f.length; i++) rings.push(geomArr(f[i], 0, q, ox, oy));
-      out.a.push({ c: f[0], n: f[1] >= 0 ? j.n[f[1]] : '', rings: rings, b: bb(rings) });
-    });
-    each(j.p, function (f) { out.p.push({ c: f[0], n: f[1] >= 0 ? j.n[f[1]] : '', x: ox + f[2] * q, y: oy + f[3] * q }); });
-    out.p.sort(function (a, b) { return (FIRST[a.c] || 50) - (FIRST[b.c] || 50); });      // names that matter most are placed first
-    out.l.sort(function (a, b) { return b.c - a.c; });
-    if (j.w) {                    // this tile knows its own coast: our land (59), the neighbours' (60), and sea for the rest
+    }
+    w = f.next(7); px = py = 0;
+    for (i = 0; i < w[0]; i++) {
+      g = { c: w[1].b[w[1].i++], n: f.name(w[2]) };
+      for (rings = [], k = w[3].u(); k--;) rings.push(shape(w[4], w[5], w[6], w[7], true));
+      g.rings = rings; g.b = bb(rings);
+      out.a.push(g);
+    }
+    w = f.next(3); px = py = 0;                   // the points: the names that matter most come first
+    for (i = 0; i < w[0]; i++) {
+      g = { c: w[1].b[w[1].i++], n: f.name(w[2]) };
+      px += w[3].s(); py += w[3].s();
+      g.x = ox + px * q; g.y = oy + py * q;
+      out.p.push(g);
+    }
+    if (f.coast) {                // this tile knows its own coast: our land (59), the neighbours' (60), and sea for the rest
       out.sq = [ox, oy, ox + span, oy, ox + span, oy + span, ox, oy + span];
       out.own = out.a.filter(function (g) { return g.c === 59; }); out.oth = out.a.filter(function (g) { return g.c === 60; });
       out.a = out.a.filter(function (g) { return g.c < 59; });
@@ -180,9 +218,9 @@
     var key = lv + '/' + tx + '/' + ty, t = TC[key];
     if (t) return t.ready ? t : null;
     TC[key] = { ready: false };
-    L.get('map/' + key + '.json', 20000, function (text) {
+    bytes('map/' + key + '.bin', function (b) {
       var d = null;
-      try { d = decodeTile(JSON.parse(text), lv, tx, ty); } catch (e) { d = null; }
+      try { d = decodeTile(b, lv, tx, ty); } catch (e) { d = null; }
       done(d);
     }, function () { done(null); });
     function done(d) {
@@ -856,10 +894,15 @@
     if (asked) { asked.push(done); return; }
     asked = [done];
     function end() { var a = asked; asked = null; each(a, function (f) { f(); }); }
-    function read(t) { try { return JSON.parse(t); } catch (e) { return []; } }
-    L.get('map/search.json', 30000, function (t) {
-      BOOK = read(t);
-      L.get('map/pois.json', 30000, function (p) { POIS = read(p); end(); }, function () { POIS = null; end(); });
+    function read(b, put) {
+      var f = unpack(b), w = f.next(7), x = 0, y = 0;
+      f.next(7); w = f.next(3);
+      for (var out = [], i = 0; i < w[0]; i++) { var c = w[1].b[w[1].i++], n = f.name(w[2]); x += w[3].s(); y += w[3].s(); out.push(put(n, c, x, y)); }
+      return out;
+    }
+    bytes('map/search.bin', function (b) {
+      BOOK = read(b, function (n, c, x, y) { return [n, c, x, y]; });
+      bytes('map/pois.bin', function (b) { POIS = read(b, function (n, c, x, y) { return [c, x, y, n]; }); end(); }, function () { POIS = null; end(); });
     }, function () { BOOK = null; end(); });
   }
   // «ضباء» finds ضبا, «الديسه» finds الديسة, «املج» finds أملج: letters people write in more than one way match each other

@@ -1,7 +1,8 @@
 """tubetest.py — YouTube's page inside the app on a real Android, for the device tests (devicetest, ts7full, ts7test).
 
 YouTube turns a test machine away («لست روبوت»), so no video plays there. What can be seen: the player opens where it should
-and runs, the ad servers are not asked, a stand-in of an ad is skipped, and the back key closes it all.
+and runs, the ad servers are not asked, a stand-in of an ad is skipped, it goes on in the sound card of the home page when its
+page is left, and the back key closes it all. Beside it: the weather page and the TV.
 """
 import json
 import re
@@ -50,6 +51,58 @@ def no_ads(check, tab):
     check('an ad that comes all the same is skipped', r.get('skipped') == 1 and r.get('left') == 'html5-video-player', v)
 
 
+def where():
+    """Where the shell has the video now: [x, y, width, height] in the unit's pixels, or nothing."""
+    for t in tabs():
+        if 'youtube' in t.get('url', ''):
+            d = json.loads(t.get('description') or '{}')
+            return [d.get(k, 0) for k in ('screenX', 'screenY', 'width', 'height')]
+    return []
+
+
+def away(p, check, shot):
+    """The video goes on when its page is left: in the sound card of the home page, out of sight over the map, back in its page."""
+    p.js('App.panels.close()')
+    time.sleep(2)
+    spot = json.loads(p.js("(function(){var e=document.getElementById('ycV');if(!e)return '[]';var r=e.getBoundingClientRect(),q=window.devicePixelRatio||1;return JSON.stringify([r.left,r.top,r.width,r.height].map(function(x){return Math.round(x*q)}))})()") or '[]')
+    at = where()
+    check('left: the video goes on in the sound card', len(at) == 4 and len(spot) == 4 and all(abs(a - b) <= 2 for a, b in zip(at[2:], spot[2:])) and spot[2] > 60, (at, spot))
+    shot('yt-card')
+    p.js("App.panels.open('map')")
+    time.sleep(2)
+    at = where()
+    check('the map over it: heard, not seen', len(at) == 4 and at[0] < 0, at)
+    p.js('App.panels.close()')
+    time.sleep(2)
+    p.js("document.getElementById('ycEar').click()")
+    time.sleep(1)
+    at = where()
+    check('the sound alone', len(at) == 4 and at[0] < 0 and p.js('L.yt.on().ear') is True, at)
+    shot('yt-ear')
+    p.js("document.getElementById('ycEar').click();document.getElementById('ycT').click()")
+    time.sleep(2)
+    at = where()
+    check('back in its page', len(at) == 4 and at[2] > spot[2] and p.js('App.panels.current') == 'yt', at)
+
+
+def pages(p, check, shot):
+    """The weather (asked from Open-Meteo) and the TV."""
+    p.js("App.panels.open('wx')")
+    check('the weather: the hours and the week', p.wait("document.querySelectorAll('.wx-hrs>div').length===24&&document.querySelectorAll('.wx-days>div').length>=6", 40),
+          p.js("document.getElementById('sheetBody').innerText.replace(/\\s+/g,' ').slice(0,260)+' | '+document.getElementById('weather').innerText"))
+    time.sleep(1)
+    shot('weather')
+    print('dust:', p.js("JSON.stringify((App.store.get('wx',{}).h||[]).slice(0,24).map(function(h){return h[6]}))"))
+    p.js("App.panels.open('tv')")
+    check('the TV: its channels', p.wait("document.querySelectorAll('#tvList .row').length>=8", 15))
+    p.js("document.querySelectorAll('#tvList .row')[1].click()")
+    ok = p.wait("(function(v){return v.currentTime>1})(document.getElementById('tvV'))", 30)
+    print('a channel plays:', ok, p.js("(function(v){return [v.currentTime,v.videoWidth,v.error&&v.error.code,document.getElementById('tvMsg').textContent].join(' | ')})(document.getElementById('tvV'))"))
+    shot('tv')
+    p.js('App.panels.close()')
+    time.sleep(1)
+
+
 def watch(p, check, shot, adb):
     """رحلة's YouTube page: a video beside the list, without ads, over the whole screen, and the back key out of it."""
     p.js("App.panels.open('yt')")
@@ -72,6 +125,8 @@ def watch(p, check, shot, adb):
     p.js("document.querySelector('#ytNow [data-y=\"big\"]').click()")
     time.sleep(3)
     shot('yt-big')
+    p.js("document.querySelector('#ytNow [data-y=\"big\"]').click()")
+    away(p, check, shot)
     for _ in range(3):
         adb('shell', 'input', 'keyevent', '4')
         time.sleep(1.5)

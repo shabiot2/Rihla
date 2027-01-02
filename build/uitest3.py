@@ -108,12 +108,12 @@ if __name__ == '__main__':
                 p.wait_for_timeout(900)
             return a
         shot('othio', 1280, 720, 'panel_settings', opener('.dk[data-panel="settings"]'))
-        shot('girls', 1280, 720, 'panel_stories', opener('.dk[data-panel="stories"]'))
+        shot('girls', 1280, 720, 'panel_yt', opener('.dk[data-panel="yt"]'))
         shot('luxe', 1280, 720, 'panel_prayer', opener('.dk[data-panel="prayer"]'))
-        shot('glass', 1280, 720, 'panel_stories_glass', opener('.dk[data-panel="stories"]'))
+        shot('glass', 1280, 720, 'panel_yt_glass', opener('.dk[data-panel="yt"]'))
 
         def entity(p):
-            opener('.dk[data-panel="stories"]')(p)
+            opener('.dk[data-panel="yt"]')(p)
             p.click('.st-card[data-e="nuh"]')
             p.wait_for_timeout(700)
         shot('girls', 1280, 720, 'panel_entity', entity)

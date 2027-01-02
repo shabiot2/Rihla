@@ -250,6 +250,8 @@ html.gz-opti #speed small { font-size: 2.1rem; margin-top: 0; }
   border-radius: 1rem; }
 .row .star { color: #F4B23E; font-size: 3.6rem; padding: 0 2rem; }
 .row .star.off { color: #263344; }
+.vid .star { -webkit-align-self: center; align-self: center; color: #F4B23E; font-size: 4.4rem; line-height: 1.2; padding: 3rem 2.4rem; }
+.vid .star.off { color: #4C5868; }
 .row.playing { color: #F4B23E; }
 
 /* ---- prayer alert + toast ---- */
@@ -460,6 +462,8 @@ html.gz-opti #app.land #speed small { font-size: 3.4rem; }
 #ytScr.on .vid img { width: 23rem; height: 12.94rem; }
 #ytNow { position: absolute; left: 2rem; top: 13rem; width: 49%; }
 #ytBox { width: 100%; height: 0; padding-bottom: 56.25%; background: #000000; border-radius: 1rem; }
+#ytBox.ear { position: relative; background: #000000 center / cover no-repeat; }
+#ytBox.ear:after { content: "صوت فقط"; position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding-top: 24%; text-align: center; background: rgba(0,0,0,.62); color: #FFFFFF; font-size: 4rem; }
 #ytT { display: block; max-height: 2.7em; overflow: hidden; margin: 1.6rem .6rem 0; font-size: 3.2rem; line-height: 1.35; }
 #ytBar .acts { display: -webkit-flex; display: flex; margin: 1.6rem 0; }
 #ytBar .acts button { -webkit-flex: 1; flex: 1; margin-left: 1.4rem; height: 10rem; border-radius: 2.4rem; background: #1B2633; font-size: 3.2rem; }

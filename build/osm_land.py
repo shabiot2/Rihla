@@ -2,7 +2,7 @@
 """osm_land.py — the true coast, islands and border of the Kingdom in the offline map (© OpenStreetMap contributors, ODbL).
 
     python3 build/osm_land.py cut DIR                        # on the build server (.github/workflows/mapdata.yml)
-    python3 build/osm_land.py put DIR lite/map lite/js/ksamap.js
+    python3 build/osm_land.py put DIR tiles lite/js/ksamap.js        # then build/pack_map.js
 
 cut: DIR holds near.geojson (land around the Kingdom, from osmdata.openstreetmap.de), wide.geojson (the same, simplified,
      a wider view), sa.geojson (the Kingdom's border with its sea) and r4.geojson (the regions). It writes own.json (our

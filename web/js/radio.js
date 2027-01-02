@@ -77,10 +77,10 @@
   R.play = function (st) {
     if (!st || !st.u) return;
     if (App.offline) { App.toast('بدون نت — الإذاعات الأونلاين ما تشتغل. استخدم راديو السيارة FM'); return; }
+    if (App.media) App.media.hush();
     R.cur = st;
     R.car = false;
     retry = 0;
-    if (App.stories) App.stories.pause(true);
     audio.src = st.u;
     var p = audio.play();
     if (p && p.catch) p.catch(function () { });
@@ -120,9 +120,7 @@
   function dashCard() {
     var mc = App.$('mediaCard');
     if (!mc) return;
-    if (App.stories && App.stories.ownsCard()) { App.stories.card(); return; }
     setHtml('mcHead', 'الصوت');
-    App.$('mcProg').classList.add('hidden');
     var name, sub, tag, ok = true, go, goIc;
     if (R.cur) {
       name = R.cur.n;
@@ -180,6 +178,7 @@
     var saved = App.settings.radioApp;
     if (saved && !choose && launchRadio(saved)) {
       if (R.playing) audio.pause();
+      if (App.media) App.media.hush();
       R.cur = null;
       R.car = true;
       if (!R.carName || R.carApp !== saved) { R.carApp = saved; R.carName = radioLabel(saved); }
@@ -376,14 +375,13 @@
       } else if (R.cur) { App.toast('تعذّر تشغيل الإذاعة'); }
       ui();
     });
-    function st() { return App.stories && App.stories.ownsCard() ? App.stories : null; }
-    App.$('mcGo').onclick = function () { var S = st(); if (S) return S.cardGo(); if (R.cur) R.stop(); else R.openCarRadio(false); };
-    App.$('mcPlay').onclick = function () { var S = st(); if (S) return S.toggle(); if (R.cur) R.toggle(); else mediaKey('85'); };
-    App.$('mcPrev').onclick = function () { var S = st(); if (S) return S.seek(-30); if (R.cur) R.step(-1); else mediaKey('88'); };
-    App.$('mcNext').onclick = function () { var S = st(); if (S) return S.seek(30); if (R.cur) R.step(1); else mediaKey('87'); };
+    App.$('mcGo').onclick = function () { if (R.cur) R.stop(); else R.openCarRadio(false); };
+    App.$('mcPlay').onclick = function () { if (R.cur) R.toggle(); else mediaKey('85'); };
+    App.$('mcPrev').onclick = function () { if (R.cur) R.step(-1); else mediaKey('88'); };
+    App.$('mcNext').onclick = function () { if (R.cur) R.step(1); else mediaKey('87'); };
     App.$('mcVolDn').onclick = function () { vol('down'); };
     App.$('mcVolUp').onclick = function () { vol('up'); };
-    App.$('mcInfo').onclick = function () { App.panels.open(st() ? 'stories' : 'radio'); };
+    App.$('mcInfo').onclick = function () { App.panels.open('radio'); };
     App.on('net', function () { if (App.panels.current === 'radio') App.panels.refresh(); });
     ui();
   };

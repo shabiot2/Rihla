@@ -214,6 +214,12 @@
     L.homeMap = null;
     if (L.map) { L.map.unhome(); L.map.close(); }
   };
+  // a place by its name or its kind, whenever the engine is ready for it
+  O.find = function (q, done) {
+    var n = 0;
+    start();
+    (function wait() { if (O.ready) L.map.find(q, done); else if (++n < 60) setTimeout(wait, 250); else done([]); })();
+  };
   O.use = function () { return App.settings.mapSrc !== 'google' || !online(); };
   O.init = function () {
     if (!root) build();

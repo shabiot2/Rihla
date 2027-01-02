@@ -20,6 +20,7 @@
 .vid .lbl { flex: 1; min-width: 0; font-size: 1.14rem; font-weight: 500; line-height: 1.45; max-height: 6rem; overflow: hidden; }
 .vid small { display: block; margin-top: .25rem; font-size: 1rem; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vid .dur { margin-left: .5rem; padding: .05rem .5rem; border-radius: .4rem; background: var(--chip); color: var(--text); } .vid .dur.lv { color: var(--danger); }
+.vid .star { flex: none; align-self: stretch; width: 3.6rem; margin-right: .3rem; line-height: 5.9rem; text-align: center; font-size: 1.7rem; color: var(--accent); } .vid .star.off { color: var(--dim, var(--off)); }
 .vid.on { background: rgba(var(--accent-rgb), .16); } .vid.on .lbl { color: var(--accent); }
 /* the pink look: its pink is too light to read on its own paper */
 body[data-skin="girls"] #ytScr .yt-chips .on { background: var(--accent-d); color: #fff; }
@@ -32,6 +33,8 @@ body[data-skin="girls"] .vid.on .lbl, body[data-skin="girls"] #tvScr .row.playin
   #tvBox { bottom: .9rem; }
 }
 #ytBox { width: 100%; height: 0; padding-bottom: 56.25%; border-radius: .6rem; background: #000; }
+#ytBox.ear { background: #000 center / cover no-repeat; position: relative; }
+#ytBox.ear::after { content: "صوت فقط"; position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding-top: 24%; text-align: center; background: rgba(0, 0, 0, .62); color: #fff; font-size: 1.5rem; font-weight: 600; }
 #ytBar { display: flex; flex-wrap: wrap; align-items: center; }
 #ytT { display: block; flex: 1 0 100%; margin: .7rem 0 0; padding: 0 .2rem; font-size: 1.15rem; font-weight: 600; line-height: 1.4; max-height: 1.4em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #ytBar .acts { display: flex; flex: 1 1 58%; min-width: 0; margin: .6rem 0 .4rem; }
@@ -61,3 +64,14 @@ body[data-skin="girls"] .vid.on .lbl, body[data-skin="girls"] #tvScr .row.playin
 #tvBox.fs #tvV { height: 100%; max-height: none; border-radius: 0; } #tvBox.fs .tv-msg { top: 42%; }
 #tvBox.fs .tv-bar { display: none; } #tvBox.fs.bar .tv-bar { display: flex; position: absolute; left: 1rem; right: 1rem; bottom: .8rem; color: #fff; }
 @media (max-aspect-ratio: 1/1) { #ytNow, #tvBox { order: -1; flex: none; position: relative; margin-bottom: .8rem; } #tvV { height: 52vw; } #tvScr .tv-msg { top: 20vw; } }
+
+/* YouTube away from its page: over the sound card of the home page */
+#ytCard { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; padding: 0 .7rem; color: var(--text); }
+#ytCard[hidden] { display: none; } #mediaCard.yt > :not(#ytCard) { visibility: hidden; }
+#ycV { flex: none; border-radius: .6rem; background: #000 center / cover no-repeat; }
+#ycT { flex: 1; min-width: 0; padding: .4rem .9rem; text-align: right; }
+#ycT b { display: block; max-height: 2.9em; font-size: 1.08rem; font-weight: 600; line-height: 1.45; overflow: hidden; }
+#ycT small { display: block; margin-top: .1rem; font-size: .95rem; line-height: 1.5; color: var(--muted); white-space: nowrap; }
+#mediaCard #ytCard .round { flex: none; width: 3.3rem; height: 3.3rem; margin-right: .5rem; background: var(--chip); color: var(--text); border: 0; box-shadow: none; } #ytCard .round .ic { width: 1.5rem; height: 1.5rem; } body[data-skin="pure"] #mediaCard #ytCard .round { background: rgba(255, 255, 255, .24); }
+#ytCard.tall { flex-wrap: wrap; align-content: center; } #ytCard.tall #ycT { padding: 0 .3rem; } #ytCard.tall #ycT b { max-height: 1.5em; font-size: 1rem; white-space: nowrap; text-overflow: ellipsis; } #ytCard.tall #ycT small { display: none; }
+#mediaCard #ytCard.tall .round { width: 2.9rem; height: 2.9rem; }

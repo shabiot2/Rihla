@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lite_data.py — the offline data of رحلة لايت, cut from web/data/ksa.js (see web/data/LICENSES.txt):
+"""lite_data.py — the offline data of رحلة لايت, cut from build/data/ksa.js (see web/data/LICENSES.txt):
 
   lite/js/ksamap.js  the base of the desert map, the Kingdom only: its outline, regions, airports and every city and
                      village (official Arabic names); the land around it for the coasts. Roads, wadis and the rest
@@ -14,7 +14,7 @@ import math
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'web', 'data', 'ksa.js')
+SRC = os.path.join(ROOT, 'build', 'data', 'ksa.js')
 
 
 def absolute(delta):

@@ -177,7 +177,7 @@
       '<div class="btn-row"><button class="btn primary" id="wNets">' + App.icon('wifi') + 'اختيار شبكة واي فاي</button>' +
       '<button class="btn" id="wMore">' + App.icon('settings') + 'إعدادات الشبكة</button></div>' +
       '<div class="note" style="margin-top:1.6vmin">💡 لتشغيل الإنترنت في السيارة: فعّل «نقطة الاتصال الشخصية» في جوالك، ثم اختر شبكتها من «اختيار شبكة واي فاي». ' +
-      'البحث عن الأماكن والإذاعات تحتاج إنترنت؛ أما مواقيت الصلاة والراديو والقصص المحفوظة فتعمل بدونه.</div>';
+      'البحث عن الأماكن والإذاعات تحتاج إنترنت؛ أما الخريطة ومواقيت الصلاة والراديو فتعمل بدونه.</div>';
     if (App.$('wSw')) App.$('wSw').onclick = function () {
       var want = !this.classList.contains('on');
       this.classList.toggle('on', want);
@@ -264,7 +264,6 @@
   var setTab = 'look';
   function renderSettings(body) {
     var s = App.settings, cp = s.carplayApp ? S.label(s.carplayApp) : '';
-    var sd = App.stories ? App.stories.dirText() : '';
     body.innerHTML =
       (App.voice.locked() ? '<div class="sec"><div class="sec-title">التفعيل</div>' +
         row('رقم التفعيل', '<span id="sElMsg">اكتب الرقم اللي وصلك مرة وحدة، ويفتح لك ' + App.voice.locked() + '</span>',
@@ -290,15 +289,11 @@
       '<div class="sec"><div class="sec-title">CarPlay</div>' +
       row('تطبيق CarPlay', cp ? 'بطاقة CarPlay تفتح «' + App.esc(cp) + '»' : 'اختر تطبيق الشاشة اللي يشغّل CarPlay (ZLink أو AutoKit أو TLink…)',
         '<button class="btn" id="sCarplay">' + App.icon('carplay') + (cp ? 'تغيير' : 'اختيار') + '</button>') + '</div>' +
-      '<div class="sec"><div class="sec-title">القصص والمحاضرات</div>' +
-      row('مكان ملفات القصص', sd || 'ضع ملفات الصوت في فلاش USB أو ذاكرة الشاشة — داخل مجلد اسمه «قصص»',
-        '<button class="btn" id="sStories">' + App.icon('folder') + 'المكتبة</button>') + '</div>' +
       '<div class="sec"><div class="sec-title">الوجهات</div>' +
       row('الخريطة في الرئيسية', 'خريطة حية قدامك على طول', sw('sMapCard', s.mapCard !== false)) +
-      row('الخرائط بدون نت', 'حمّل خريطة منطقتك وتشتغل لو انقطع النت', '<button class="btn" id="sMapDl">' + App.icon('dl') + 'تحميل</button>') +
       row('تطبيق الملاحة', 'للمساجد والأماكن', seg('sNavApp', [['auto', 'تلقائي'], ['rihla', 'خريطة رحلة'], ['petal', 'بيتل ماب'], ['google', 'خرائط قوقل'], ['waze', 'ويز'], ['geo', 'أسأل كل مرة']], s.navApp || 'auto')) +
       '</div><div class="sec"><div class="sec-title">الصوت</div>' +
-      row('التنبيهات الصوتية', 'الصلاة والجمعة والقصص' + (App.voice.hasKey() ? '' : ' — يتطلب محرك نطق عربي في الشاشة'), sw('sVoice', s.voice)) +
+      row('التنبيهات الصوتية', 'الصلاة والجمعة والطريق' + (App.voice.hasKey() ? '' : ' — يتطلب محرك نطق عربي في الشاشة'), sw('sVoice', s.voice)) +
       row('جرّب الصوت', '<span id="sVtMsg">تسمع جملة قصيرة وتعرف أي صوت اشتغل</span>', '<button class="btn" id="sVt">' + App.icon('speak') + 'جرّب</button>') +
       (App.voice.hasKey() ? row('صوت ElevenLabs', 'مضبوط جاهز — صوت طبيعي يحتاج نت أول مرة، والجمل اللي قالها تنحفظ وتشتغل بدون نت', sw('sElOn', s.elOn !== false)) : '') + '</div>' +
       '<div class="sec"><div class="sec-title">مواقيت الصلاة — تقويم أم القرى</div>' +
@@ -345,7 +340,7 @@
       };
     }
     // one long list is hard to use at the wheel: five short pages, the open one remembered
-    var TABS = [['look', 'المظهر', 'palette', /^(الثيمات|المظهر|العرض)/], ['road', 'الطريق', 'route', /^(الطريق|CarPlay|الوجهات)/], ['pray', 'الصلاة', 'mosque', /^مواقيت/], ['voice', 'الصوت والقصص', 'speak', /^(الصوت|القصص)/], ['dev', 'الجهاز', 'settings', /^(النظام|الجهاز|حول)/]];
+    var TABS = [['look', 'المظهر', 'palette', /^(الثيمات|المظهر|العرض)/], ['road', 'الطريق', 'route', /^(الطريق|CarPlay|الوجهات)/], ['pray', 'الصلاة', 'mosque', /^مواقيت/], ['voice', 'الصوت', 'speak', /^الصوت/], ['dev', 'الجهاز', 'settings', /^(النظام|الجهاز|حول)/]];
     var tabs = document.createElement('div'); tabs.className = 'tabs set-tabs';
     tabs.innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '">' + App.icon(t[2]) + t[1] + '</button>'; }).join('');
     body.insertBefore(tabs, body.firstChild);
@@ -382,7 +377,6 @@
     function onSw(id, key) { App.$(id).onclick = function () { s[key] = s[key] === false; this.classList.toggle('on', s[key]); App.saveSettings(); }; }     // on unless switched off
     onSw('sRoad', 'roadLimit'); onSw('sCam', 'camAlert'); onSw('sWay', 'wayPrayer'); bindSw('sOver', 'overBeep');
     App.$('sFuel').onclick = function () { App.panels.open('fuel'); };
-    if (App.$('sMapDl')) App.$('sMapDl').onclick = function () { App.map.download(); };
     if (App.$('sMapCard')) App.$('sMapCard').onclick = function () {
       s.mapCard = s.mapCard === false; this.classList.toggle('on', s.mapCard); App.saveSettings(); if (App.map) App.map.placeCard();
     };
@@ -397,7 +391,6 @@
     App.$('sPhotos').onclick = function () { App.home.managePhotos(); };
     App.$('sWelcome').onclick = function () { P.close(); App.theme.welcome(); };
     App.$('sCarplay').onclick = function () { App.home.openCarplay(true); };
-    App.$('sStories').onclick = function () { App.panels.open('stories'); };
     App.$('sCity').onclick = function () { App.prayer.cityPanel(); };
     body.querySelectorAll('[data-off]').forEach(function (b) {
       b.onclick = function () {

@@ -121,16 +121,21 @@
     P.recalc();
     if (!P.loc.city) cityLookup(lat, lon);
   };
+  P.cityAt = function (lat, lon) {
+    var best = '', bd = 1;             // a city counts up to 90 km away, a town up to 45: the nearer for its size wins
+    (window.CITIES || []).forEach(function (c) { var d = App.geo.dist(lat, lon, c[1], c[2]) / (c[3] ? 45000 : 90000); if (d < bd) { bd = d; best = c[0]; } });
+    return best;
+  };
   function cityLookup(lat, lon) {
-    // the built-in Kingdom map answers instantly and without internet; online lookup only outside it
-    var w = App.base && App.base.where(lat, lon);
-    if (w && (w.cityName || w.region)) {
-      P.loc.city = w.cityName || w.region;
+    // the Kingdom's cities answer at once and without internet (js/cities.js); far from all of them, the internet does
+    var near = P.cityAt(lat, lon);
+    if (near) {
+      P.loc.city = near;
       App.store.set('prayLoc', P.loc);
-      App.$('pcCity').textContent = P.loc.city;
+      App.$('pcCity').textContent = near;
       return;
     }
-    if (App.offline || (App.base && App.base.loading && !App.base.ready)) return;   // retried on baseReady / when back online
+    if (App.offline) return;          // tried again when it is back
     var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=ar&lat=' +
       lat.toFixed(4) + '&lon=' + lon.toFixed(4);
     App.fetchJSON(url, 10000).then(function (j) {
@@ -221,18 +226,21 @@
         b.onclick = function () { var c = CITIES[+b.dataset.c]; P.setCity(c[0], c[1], c[2]); App.panels.back(); };
       });
       if (App.$('pcAuto')) App.$('pcAuto').onclick = function () { P.auto(); App.panels.refresh(); };
-      if (App.base && !App.base.ready) App.base.load();
+      var asked = 0, late = 0;
       App.$('pcQ').oninput = function () {
         var q = this.value.trim(), box = App.$('pcRes');
-        if (!q) { box.innerHTML = ''; return; }
-        if (!App.base || !App.base.ready) { box.innerHTML = '<div class="empty">جارٍ تجهيز بيانات المدن…</div>'; return; }
-        var r = App.base.search(q).filter(function (x) { return x.kind !== 'dis'; }).slice(0, 8);
+        clearTimeout(late);
+        if (q.length < 2) { box.innerHTML = ''; return; }
+        var me = ++asked;
+        late = setTimeout(function () { App.omap.find(q, function (all) { if (me === asked) list(all.filter(function (x) { return x.c >= 70 && x.c <= 73; }).slice(0, 8)); }); }, 180);
+        function list(r) {
         box.innerHTML = r.length ? r.map(function (x, i) {
-          return '<button class="row" data-r="' + i + '">' + App.icon('pin', 'lead') + '<span class="txt"><b>' + App.esc(x.name) + '</b><small>' + App.esc(x.sub || '') + '</small></span></button>';
+          return '<button class="row" data-r="' + i + '">' + App.icon('pin', 'lead') + '<span class="txt"><b>' + App.esc(x.n) + '</b><small>' + App.esc(x.k) + '</small></span></button>';
         }).join('') : '<div class="empty">ما لقيت «' + App.esc(q) + '»</div>';
         box.querySelectorAll('[data-r]').forEach(function (b) {
-          b.onclick = function () { var x = r[+b.dataset.r]; P.setCity(x.name, x.lat, x.lon); App.panels.back(); };
+          b.onclick = function () { var x = r[+b.dataset.r]; P.setCity(x.n, x.lat, x.lon); App.panels.back(); };
         });
+        }
       };
     });
   };
@@ -396,7 +404,6 @@
   P.alertNow = alertPrayer;            // used by the UI test harness
   P.init = function () {
     function retryCity() { if (!P.loc.city && P.loc.lat != null) cityLookup(P.loc.lat, P.loc.lon); }
-    App.on('baseReady', retryCity);
     App.on('net', function (on) { if (on) retryCity(); });
     App.$('prayerCard').onclick = function (e) {
       App.panels.open('prayer');

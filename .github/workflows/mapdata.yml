@@ -1,6 +1,6 @@
 # خريطة البر التفصيلية من OpenStreetMap: الطرق والدروب والأودية والشعبان والقرى والآبار والمحطات، والساحل والجزر والحدود…
 # تنزّل بيانات المملكة كاملة، تقصّها على حدودها الرسمية بالبحر والجزر، وتصنع البلاطات في lite/map وترفعها
-# (build/osm_tiles.py ثم build/osm_land.py)
+# (build/osm_tiles.py ثم build/osm_land.py ثم build/pack_map.js)
 name: Lite map data
 on:
   workflow_dispatch:
@@ -50,8 +50,9 @@ jobs:
       - name: Tiles
         run: |
           rm -rf lite/map
-          python3 build/osm_tiles.py map.osm.pbf lite/map
-          python3 build/osm_land.py put src lite/map lite/js/ksamap.js
+          python3 build/osm_tiles.py map.osm.pbf tiles
+          python3 build/osm_land.py put src tiles lite/js/ksamap.js
+          node build/pack_map.js tiles lite/map
           du -sh lite/map; find lite/map -type f | wc -l
       - name: Commit the tiles
         run: |

@@ -1,0 +1,15 @@
+/* tails.css — the dots and tails of the letters (ي ج ح ع) hang below their line, and a one-line text that hides what runs
+   over was cutting them off: each of these gets room for them, and everything around it stays where it was. */
+.dk span, .app > span:last-child, .ac-tile > span:last-child, .row .txt b, .row .txt small, .cr-head .txt small, .now-playing .meta b,
+.car-chip b, .car-chip small, .cp-txt small, .mc-info b, .mc-info small, .pc-city span, .w-title, .ck-find span, .ck-find b, .ck-line,
+.vid small, #ytT, #tvScr .tv-bar b, #mdCard .md-t small { padding-bottom: .4em; margin-bottom: -.4em; }
+#ytT { max-height: 1.8em; }
+.app > span:last-child, .ac-tile > span:last-child, .row .txt b, .car-chip small { padding-top: .2em; margin-top: -.2em; }
+/* and the marks above and below the letters of a verse */
+.w-smart .sm-t { padding-top: .35em; margin-top: -.35em; } .w-smart .sm-t.q { padding-bottom: .2em; margin-bottom: -.2em; }
+/* what is written in a field is cut at its line, unless the field has a height of its own (not a percentage) and its line is
+   taller than that; its grey words may hang out */
+.search-input input, .field, #tvScr #tvQ { line-height: 5rem; }
+.search-input input { height: 3.9rem; }
+#omap .field { height: 6.3vmin; padding-top: 0; padding-bottom: 0; }
+::-webkit-input-placeholder { overflow: visible; }

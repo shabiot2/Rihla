@@ -43,7 +43,6 @@ html.no-gap body[data-layout="cluster"] .w-smart > * + * { margin-top: .15rem }
 html.no-gap body[data-skin="tablon"] #dock > * { -webkit-margin-end: 0; margin-bottom: 0 }
 html.no-gap .mp-ctl > * + * { margin-top: 8px }
 html.no-gap .mp-re > * + * { -webkit-margin-start: .45rem }
-html.no-gap .dl-run > * { -webkit-margin-end: 1rem; margin-bottom: .6rem }
 html.no-gap .mp:not(.mini) .mp-ctl > * + * { margin-top: 6px }
 html.no-gap .logo-pick .btn-row > * { -webkit-margin-end: 1.2vmin; margin-bottom: 1.2vmin }
 html.no-gap .dc-pills > * { -webkit-margin-end: .5rem; margin-bottom: .5rem }
@@ -51,17 +50,6 @@ html.no-gap .dc-acts > * + * { -webkit-margin-start: .7rem }
 html.no-gap .dc-bar > * + * { -webkit-margin-start: .8rem }
 html.no-gap .tr-stats { grid-gap: 1vw 1vw }
 html.no-gap .tr-row > * + * { -webkit-margin-start: 1.2vw }
-html.no-gap .st-ctl > * + * { -webkit-margin-start: .9rem }
-html.no-gap .st-opt > * { -webkit-margin-end: .5rem; margin-bottom: .5rem }
-html.no-gap .st-opt .chip > * + * { margin-top: .4rem }
-html.no-gap .st-acts > * { -webkit-margin-end: .7rem; margin-bottom: .7rem }
-html.no-gap .st-acts .btn > * + * { -webkit-margin-start: .5rem }
-html.no-gap .st-warn > * + * { -webkit-margin-start: 1rem }
-html.no-gap .st-grid { grid-gap: .8rem .8rem }
-html.no-gap .st-card > * + * { margin-top: .15rem }
-html.no-gap .st-card em > * + * { -webkit-margin-start: .2rem }
-html.no-gap .st-eps > * + * { margin-top: .5rem }
-html.no-gap .st-ep > * + * { -webkit-margin-start: .9rem }
 html.no-gap body[data-layout="cockpit"] .ck-find > * + * { -webkit-margin-start: .7rem }
 html.no-gap body[data-layout="cockpit"] #home > .w-clock > * + * { margin-top: 0 }
 html.no-gap body[data-layout="cockpit"] .ck-line > * + * { -webkit-margin-start: .6rem }

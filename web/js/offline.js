@@ -1,5 +1,4 @@
-/* offline.js — internet status, and the built-in Kingdom data (cities / districts) that answers
-   «which city am I in» and the prayer-city search without internet. */
+/* offline.js — internet status: the chip, and «net» for whoever needs to know. */
 (function () {
   'use strict';
   var O = App.net = { online: true };
@@ -12,7 +11,7 @@
     document.body.classList.toggle('is-offline', !on);
     App.$('netChip').classList.toggle('hidden', on);
     App.emit('net', on);
-    App.toast(on ? 'رجع الاتصال بالإنترنت' : 'بدون إنترنت — الصلاة والـGPS والراديو والقصص المحفوظة شغّالة', 3500);
+    App.toast(on ? 'رجع الاتصال بالإنترنت' : 'بدون إنترنت — الخريطة والصلاة والـGPS والراديو شغّالة', 3500);
   }
   function check() {
     var on;
@@ -28,7 +27,5 @@
     window.addEventListener('online', check);
     window.addEventListener('offline', check);
     App.$('netChip').onclick = function () { App.panels.open('wifi'); };
-    // the Kingdom data loads after the welcome, so start-up stays smooth
-    setTimeout(App.base.load, 6000);
   };
 })();

@@ -62,7 +62,7 @@ body[data-skin="qumra"].day .ck-veil { background:
   linear-gradient(90deg, #e4ebed 0%, rgba(228, 235, 237, 0) 26%, rgba(228, 235, 237, 0) 74%, #e4ebed 100%),
   linear-gradient(180deg, #e4ebed 0%, rgba(228, 235, 237, 0) 26%, rgba(228, 235, 237, 0) 80%, #e4ebed 100%); }
 body[data-layout="cockpit"] .mp { background: none; border-radius: 0; }
-body[data-layout="cockpit"] .mp.mini .mp-spd, body[data-layout="cockpit"] .mp.mini .mp-ctl, body[data-layout="cockpit"] .mp.mini .mp-attr { display: none; }
+body[data-layout="cockpit"] .mp.mini .mp-spd, body[data-layout="cockpit"] .mp.mini .mp-ctl { display: none; }
 body[data-layout="cockpit"] .mp.mini .mp-wait { top: auto; bottom: 2.2rem; right: 50%; transform: translateX(50%); z-index: 2; font-size: 1.05rem; padding: .55rem 1.2rem; border-radius: 99px; background: var(--w-bg); color: var(--muted); white-space: nowrap; }
 
 /* where to? — the way into the destinations page, and the route's own line once one is chosen */
@@ -114,7 +114,7 @@ body[data-layout="cockpit"] #home > .ck-trip { display: flex; align-items: cente
 .ck-trip .ic { width: 2rem; height: 2rem; color: var(--accent); }
 .ck-trip span { display: block; line-height: 1.15; text-align: right; } .ck-trip b { font-family: "Changa", sans-serif; font-size: 2.05rem; font-weight: 600; } .ck-trip small { display: block; font-size: 1rem; color: var(--muted); white-space: nowrap; }
 body[data-layout="cockpit"] #home > .w-media { flex-direction: row; align-items: center; gap: 1rem; left: 17rem; right: 25.8rem; padding: 0 1.2rem 0 .8rem; }
-body[data-layout="cockpit"] .w-media .w-head, body[data-layout="cockpit"] .w-media .mc-prog, body[data-layout="cockpit"] .w-media .mc-go { display: none; }
+body[data-layout="cockpit"] .w-media .w-head, body[data-layout="cockpit"] .w-media .mc-go { display: none; }
 body[data-layout="cockpit"] .w-media .mc-main { flex: 1; margin: 0; }
 body[data-layout="cockpit"] .mc-info b { font-size: 1.14rem; font-weight: 600; line-height: 1.4; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 body[data-layout="cockpit"] .mc-info small { display: none; } body[data-layout="cockpit"] .w-media.live .mc-info small { display: flex; font-size: 1rem; }

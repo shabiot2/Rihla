@@ -253,9 +253,9 @@
       App.$('sInput').blur();
       var m = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,،\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
       if (m) { showPlace({ lat: +m[1], lon: +m[2], name: 'إحداثيات', sub: q }); return; }
-      var local = App.base && App.base.ready ? App.base.search(q, here()) : [], me = ++asked;
+      var local = [], me = ++asked;
       busy();
-      if (own()) own().find(q, function (r) { if (me === asked) { local = more(r.slice(0, 24).map(fromMap), local); go(); } }); else go();
+      App.omap.find(q, function (r) { if (me === asked) { local = r.slice(0, 24).map(fromMap); go(); } });
       function go() {
         if (App.offline) {
           if (local.length) showLocal(local, true); else res.innerHTML = '<div class="empty">ما لقيت مكان بهذا الاسم في خريطة المملكة. جرّب جزء من الاسم</div>';

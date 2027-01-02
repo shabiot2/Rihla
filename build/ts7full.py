@@ -108,6 +108,7 @@ def main():
         shot(f)
     p.js('App.panels.close()')
     tubetest.watch(p, check, shot, adb)
+    tubetest.pages(p, check, shot)
     check('the dash cam starts', p.js(CAM % 'on|0|0|20000|800000000|test') == '1')
     for _ in range(5):
         time.sleep(10)

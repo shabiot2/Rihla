@@ -1,9 +1,8 @@
-/* ts7.js — what this edition of رحلة has of its own: it lives in the four modes, the TV is a page of it (js/tv.js of رحلة
-   لايت, beside YouTube), no CarPlay, opening by itself when the car starts, the way led by رحلة's own map, and Tabuk until
-   the GPS says where the car is. */
+/* ts7.js — what this edition of رحلة has of its own: it lives in the four modes, no CarPlay, opening by itself when the car
+   starts, the way led by رحلة's own map, and Tabuk until the GPS says where the car is. */
 (function () {
   'use strict';
-  var L = window.L, $ = App.$;
+  var $ = App.$;
   if (!App.store.get('prayLoc', null)) { App.prayer.loc = { lat: 28.3835, lon: 36.5662, city: 'تبوك' }; App.store.set('prayLoc', App.prayer.loc); }
   App.store.set('askCode', new Date().toDateString()); App.codeLast = true;     // the owner's activation code is not asked of him
   // it opens in «رياضي» and lives in the four modes; the looks made around the photos of another family are not in it
@@ -18,13 +17,7 @@
   App.car.defaults.brand = 'أخرى'; App.car.defaults.model = 'سيارتي';          // until he says which car
   if (!App.settings.ownNav) { App.settings.ownNav = 1; App.settings.navApp = 'rihla'; App.store.set('settings', App.settings); }
 
-  // ---------- the TV beside YouTube, and no CarPlay ----------
-  Object.defineProperty(L.S, 'full', { get: function () { return !!App.settings.full; } });
-  App.media.page('tv', 'التلفزيون', '<div id="tvBox"><video id="tvV" preload="none" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>' +
-      '<div id="tvMsg" class="tv-msg">اختر قناة من القائمة</div><div class="tv-bar"><b id="tvName"></b><button class="mini-b" id="tvFull">ملء الشاشة</button>' +
-      '<button class="mini-b" id="tvExt">مشغّل آخر</button><button class="mini-b" id="tvStop">إيقاف</button></div></div>' +
-      '<div class="tv-tabs"><button data-tab="free" class="on">المجانية</button><button data-tab="sub">اشتراكي</button><button data-tab="fav">المفضلة</button></div>' +
-      '<div class="tv-tools"><select id="tvGrp"></select><input id="tvQ" type="text" placeholder="بحث عن قناة"></div><div id="tvList"></div>');
+  // ---------- no CarPlay ----------
   $('dkCp').parentNode.removeChild($('dkCp'));
   if (App.home.builtin) delete App.home.builtin['rihla:carplay'];
   var set = App.panelDefs.settings, render = set.render;
