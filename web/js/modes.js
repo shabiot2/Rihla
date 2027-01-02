@@ -1,5 +1,6 @@
 /* modes.js — the four driving modes: «رياضي», «بر», «مدينة», «اقتصادي». One touch in the top line changes the whole
-   dashboard, and each has an instrument of its own in the corner under the speed:
+   dashboard, «عادي» brings back the look that was there before, and each mode has an instrument of its own in the corner
+   under the speed:
      رياضي     the force on the car, and the time from a standstill to 100, taken by itself from the GPS
      بر        the way back to the camp: one touch keeps the place, then an arrow and how far; height and heading beside it
      مدينة     the nearest fuel station and mosque, and one touch leads there
@@ -10,7 +11,8 @@
   var M = App.modes = {}, $ = App.$, T = App.turbine, ORDER = ['sport', 'desert', 'city', 'eco'], CAMP = 'المخيم';
   function key() { return App.theme.key; }
   function on() { return ORDER.indexOf(key()) >= 0; }
-  function name(k) { return App.theme.SKINS[k].name; }
+  function name(k) { return k ? App.theme.SKINS[k].name : 'عادي'; }
+  function usual() { var k = App.settings.usual; return App.theme.SKINS[k] && ORDER.indexOf(k) < 0 ? k : 'qumra'; }
   function put(id, t) {
     var e = $(id);
     if (!e || e.textContent === t) return;
@@ -25,6 +27,7 @@
       desert: '<path d="M2.500 18.800c3.200-6 5.800-5.800 8.300-.2M8.900 15c2.900-5 6.500-4.300 12.600 3.800M2.500 18.800h19"/><circle cx="17" cy="6.600" r="2.300"/>',
       city: '<path d="M4 20V9.600l5-2.400M9 20V4l6 2.600V20M15 11h5v9M2.500 20h19M11.400 9.400h1.200M11.400 12.800h1.200M11.400 16.200h1.200M17.200 14h.9M17.200 17h.9"/>',
       eco: '<path d="M5 19.200C4.600 9.600 10 4.600 20 4.800c.2 9.800-5.400 14.900-13.600 13.600"/><path d="M4.200 20.400c2.400-4.600 5.500-7.600 9.800-9.400"/>',
+      usual: '<path d="M3.200 15.500a8.800 8.800 0 1 1 17.600 0"/><path d="M12 15.500l3.800-4.600"/><circle cx="12" cy="15.500" r="1.400"/><path d="M6.500 19.500h11"/>',
       tent: '<path d="M12 4.500 3 19.500h18zM12 4.500l-1.500-2M12 4.500l1.500-2M12 11l-4 8.500h8z"/>'
     }, h = '', s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), d = document.createElement('div');
     Object.keys(IC).forEach(function (k) { h += '<symbol id="i-m-' + k + '" viewBox="0 0 24 24">' + IC[k] + '</symbol>'; });
@@ -37,14 +40,16 @@
   // ---------- the switch in the top line, and the name of the mode as it comes on ----------
   var bar = document.createElement('div');
   bar.id = 'mdBar';
-  bar.innerHTML = ORDER.map(function (k) { return '<button data-m="' + k + '">' + App.icon('m-' + k) + '<span>' + name(k) + '</span></button>'; }).join('');
+  bar.innerHTML = [''].concat(ORDER).map(function (k) { return '<button data-m="' + k + '">' + App.icon('m-' + (k || 'usual')) + '<span>' + name(k) + '</span></button>'; }).join('');
   $('bar').appendChild(bar);
   bar.onclick = function (e) {
     var b = e.target.closest ? e.target.closest('[data-m]') : null;
     if (b) M.set(b.getAttribute('data-m'));
   };
   M.set = function (k) {
+    if (!k && !on()) return;
     if (k === key()) { T.ignite(); return; }
+    if (!k) { App.settings.theme = usual(); App.store.set('settings', App.settings); App.theme.apply(false); return; }
     App.settings.theme = k; App.store.set('settings', App.settings);
     App.theme.apply(false);
     flag(k);
@@ -92,7 +97,8 @@
       R.state = 'done'; R.at = now; R.last = R.ms;
       var best = !R.best || R.ms < R.best;
       if (best) { R.best = R.ms; App.store.set('run100', R.ms); }
-      if (key() === 'sport') App.nav.say('من صفر إلى مية في ' + (R.ms / 1000).toFixed(1).replace('.0', '').replace('.', ' فاصل ') + ' ثانية' + (best ? '، وهذا أفضل وقت لك' : ''));
+      var sec = (R.ms / 1000).toFixed(1).replace('.0', '');
+      if (key() === 'sport') App.nav.say('من صفر إلى مية في ' + sec.replace('.', ' فاصل ') + (+sec >= 3 && +sec <= 10 && +sec % 1 === 0 ? ' ثواني' : ' ثانية') + (best ? '، وهذا أفضل وقت لك' : ''));
     } else if (v < R.top - 6 || now - R.t0 > 45000) R.state = 'wait';            // eased off: an ordinary drive
   }
   function tick() {                            // the clock runs on the screen while the car does
@@ -144,7 +150,7 @@
       g.style.transform = 'translate(' + (x * s * 155).toFixed(0) + '%,' + (y * s * 155).toFixed(0) + '%)';      // thrown to the outside of a bend, and back when it pulls
       if (RUN.state === 'run') put('mdS', 'ثانية…');
       else if (RUN.state === 'done') { put('mdV', App.d((RUN.ms / 1000).toFixed(1))); put('mdS', RUN.ms === RUN.best ? 'ثانية، أفضل وقت' : 'ثانية إلى ' + App.d(100)); }
-      else if (RUN.state === 'ready') { put('mdV', 'جاهز'); put('mdS', RUN.best ? 'أفضل وقت ' + App.d((RUN.best / 1000).toFixed(1)) : App.d('0–100') + ' أول ما تتحرك'); }
+      else if (RUN.state === 'ready') { put('mdV', 'جاهز'); put('mdS', RUN.best ? 'أفضل وقت ' + App.d((RUN.best / 1000).toFixed(1)) : 'توقيت ' + App.d('0–100')); }
       else { put('mdV', App.d(Math.sqrt(D.ax * D.ax + D.ay * D.ay).toFixed(2)) + ' g'); put('mdS', RUN.best ? 'أفضل ' + App.d('0–100') + ': ' + App.d((RUN.best / 1000).toFixed(1)) : 'قوة الدفع'); }
       card.classList.toggle('hot', RUN.state === 'run' || RUN.state === 'done');
     } else if (k === 'desert') {
@@ -204,10 +210,27 @@
 
   function mark() {
     var k = key();
-    [].forEach.call(bar.children, function (b) { b.classList.toggle('on', b.getAttribute('data-m') === k); });
+    [].forEach.call(bar.children, function (b) { b.classList.toggle('on', b.getAttribute('data-m') === (on() ? k : '')); });
   }
   App.on('loc', fix);
-  App.on('skin', function () { mark(); if (on()) { shown = ''; draw(); } });
+  App.on('skin', function (k) {
+    if (on()) { shown = ''; draw(); } else if (App.settings.usual !== k) { App.settings.usual = k; App.store.set('settings', App.settings); }
+    mark();
+  });
   setInterval(function () { if (on() && !document.hidden) draw(); }, 4000);
   M.start = function () { mark(); draw(); };
+
+  // their sound, in Settings beside the other rows about the screen
+  var set = App.panelDefs.settings, render = set.render;
+  set.render = function (body) {
+    render(body);
+    var s = App.settings, all = body.querySelectorAll('.sec'), i, d = document.createElement('div');
+    for (i = 0; i < all.length; i++) if (all[i].querySelector('.sec-title').textContent === 'العرض') break;
+    if (!all[i]) return;
+    d.innerHTML = '<div class="set-row"><div class="txt"><b>صوت الأوضاع</b><small>أول ما يفتح البرنامج على وضع، وكل ما غيّرت الوضع من فوق</small></div><button class="switch' + (s.tbSound !== false ? ' on' : '') + '" id="sTb"></button>' +
+      '<button class="btn" id="sTbGo" style="margin-right:.8rem">' + App.icon('play') + 'شغّله</button></div>';
+    all[i].appendChild(d.firstChild);
+    $('sTb').onclick = function () { s.tbSound = s.tbSound === false; this.classList.toggle('on', s.tbSound); App.saveSettings(); };
+    $('sTbGo').onclick = function () { App.panels.close(); if (!on()) M.set('sport'); else setTimeout(function () { T.ignite(); }, 350); };
+  };
 })();

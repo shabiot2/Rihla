@@ -7,10 +7,11 @@ editions/NAME/edition.json says what it is made of:
   version   [code, name] of its APK (above the build it replaces on that screen)
   lite      pages taken from رحلة لايت as they are (lite/js/…), so a fix there reaches both
   css, js   its own files, in the order they load: the styles after the app's own, the scripts just before main.js
-  family    the name of its own looks (body[data-fam]), when they are laid out like the cockpit: the cockpit's styles for
-            «قمرة» are written again for them here, so a change in cockpit.css reaches them too
-  skin      the look it opens in
+  skin      the look it opens in, when it is not «قمرة»; family: the looks that one belongs to (body[data-fam])
 Nothing of an edition is in the other builds.
+
+The four driving modes (body[data-fam="turbine"]) are laid out like the cockpit: family() writes the cockpit's styles for
+«قمرة» again for them, css/cockpit-turbine.css, so a change in cockpit.css reaches them too. build/nogap.py runs it.
 """
 import json
 import os
@@ -52,6 +53,13 @@ def again(css, old, family):
     return ''.join(out)
 
 
+def family(web, name='turbine'):
+    with open(os.path.join(web, 'css', 'cockpit.css'), encoding='utf-8') as f:
+        made = again(f.read(), 'qumra', name)
+    with open(os.path.join(web, 'css', 'cockpit-%s.css' % name), 'w', encoding='utf-8') as f:
+        f.write('/* written by build/edition.py from cockpit.css: the same page for the driving modes */\n' + made)
+
+
 def load(name):
     d = os.path.join(ROOT, 'editions', name)
     with open(os.path.join(d, 'edition.json'), encoding='utf-8') as f:
@@ -70,15 +78,10 @@ def apply(web, name):
     idx = os.path.join(web, 'index.html')
     page = open(idx, encoding='utf-8').read()
     if ed.get('family'):
-        text = open(os.path.join(web, 'css', 'cockpit.css'), encoding='utf-8').read()
-        made = 'css/cockpit-%s.css' % ed['family']
-        with open(os.path.join(web, made), 'w', encoding='utf-8') as f:
-            f.write(again(text, 'qumra', ed['family']))
-        css.insert(0, made)
         first = '<body class="booting" data-skin="qumra">'
         assert page.count(first) == 1
         page = page.replace(first, '<body class="booting" data-skin="%s" data-fam="%s">' % (ed['skin'], ed['family']))      # the first frame is already its own
-    last = '<link rel="stylesheet" href="css/cockpit.css">\n'
+    last = '<link rel="stylesheet" href="css/turbine.css">\n'
     assert page.count(last) == 1 and page.count(MAIN) == 1
     page = page.replace(last, last + ''.join('<link rel="stylesheet" href="%s">\n' % f for f in css))
     page = page.replace(MAIN, ''.join('<script src="%s"></script>\n' % f for f in js) + MAIN)

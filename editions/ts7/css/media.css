@@ -57,3 +57,5 @@
 #tvBox.fs #tvV { height: 100%; max-height: none; border-radius: 0; } #tvBox.fs .tv-msg { top: 42%; }
 #tvBox.fs .tv-bar { display: none; } #tvBox.fs.bar .tv-bar { display: flex; position: absolute; left: 1rem; right: 1rem; bottom: .8rem; color: #fff; }
 @media (max-aspect-ratio: 1/1) { #ytNow, #tvBox { order: -1; flex: none; position: relative; margin-bottom: .8rem; } #tvV { height: 52vw; } #tvScr .tv-msg { top: 20vw; } }
+/* four modes only: no «عادي» among them */
+#mdBar { width: 29rem; margin-left: -14.5rem; }

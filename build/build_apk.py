@@ -40,7 +40,7 @@ APP_NAME = 'رحلة 5'         # not just «رحلة»: until the old app is re
 CERTS = {'com.othio.rihla': 'F5B98877E80810D44D3521AD341FE7955F16C806A1022707FF48C7C10097D4CE',
          'com.othio.rihla5': '7EBE4110C51D5674',
          'com.othio.rihla.lite': '7EBE4110C51D5674'}
-VERSION_CODE, VERSION_NAME = 54, '5.4.0'
+VERSION_CODE, VERSION_NAME = 55, '5.5.0'
 # خريطة البر of رحلة لايت inside رحلة 5: the same engine and tiles, copied in from lite/ (asset path <- lite path)
 LITE_MAP = [('js/omapcore.js', 'js/map.js'), ('js/ksamap.js', 'js/ksamap.js'), ('js/ksadis.js', 'js/ksadis.js'),
             ('js/deserts.js', 'js/deserts.js'), ('js/dashcam.js', 'js/dashcam.js'), ('map', 'map')]

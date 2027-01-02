@@ -13,7 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from edition import rules  # noqa: E402
+from edition import family, rules  # noqa: E402
 
 PROP = r'(?:^|;)\s*%s\s*:\s*([^;]+)'
 
@@ -37,6 +37,7 @@ def tail(sel):
 
 
 def make(web):
+    family(web)                                 # the modes' page styles come from the cockpit's: first those
     page = open(os.path.join(web, 'index.html'), encoding='utf-8').read()
     files = [f for f in re.findall(r'<link rel="stylesheet" href="([^"]+)"', page) if not f.endswith('nogap.css')]
     every = [x for f in files for x in walk(open(os.path.join(web, f), encoding='utf-8').read())]

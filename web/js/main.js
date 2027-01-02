@@ -75,6 +75,7 @@
     setTimeout(nudge, 7000);
     App.on('welcomeDone', function () { setTimeout(nudge, 4000); });
     document.body.classList.remove('booting');
+    if (App.modes) { App.modes.start(); App.turbine.start(); }          // the four driving modes
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

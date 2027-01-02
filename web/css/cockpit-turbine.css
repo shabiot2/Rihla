@@ -1,0 +1,70 @@
+/* written by build/edition.py from cockpit.css: the same page for the driving modes */
+body[data-fam="turbine"] { --f-ui: "Readex Pro", "Tajawal", sans-serif; --f-disp: "Readex Pro", "Tajawal", sans-serif;
+  --f-clock: "Changa", "Readex Pro", sans-serif; --f-latin: "Readex Pro", sans-serif;
+  --bg2: #0a1013; --card: #131b1f; --card-a: #162025; --card-b: #11191c; --card-c: #0d1417;
+  --sheet: #0b1114; --glass: #131b1f; --scrim: rgba(3, 6, 7, .72);
+  --line: rgba(214, 240, 240, .08); --line2: rgba(214, 240, 240, .16);
+  --text: #f1f7f7; --muted: #9fb0b5; --dim: #64757b;
+  --accent: #2fd4c0; --accent-rgb: 47, 212, 192; --accent-d: #17a596; --accent-l: #8cf0e2; --on-accent: #03211d;
+  --gold: #f2bc57; --danger: #ff5a4f; --warn: #ffb547;
+  --pri-a: #3adcc8; --pri-b: #1fb9a7;
+  --btn-a: #1c272c; --btn-b: #182226; --dock-a: #0d1417; --dock-b: #0d1417; --act-a: #14302e; --act-b: #102624;
+  --field: #11191c; --chip: #1b262b; --seg: #131b1f; --tab-on: #1f3a3a; --off: #29363b; --press: #1c282d;
+  --navc-a: #17605a; --navc-b: #114742;
+  --w-bg: #121a1e; --w-border: 0; --w-r: 1.5rem; --w-shadow: none; --w-pad: .7rem 1rem;
+  --clock-size: 5.5rem; --clock-w: 600; --clock-c: var(--text);
+  --top-h: 3.5rem; --dock-h: 5.7rem; --gap: .8rem;
+  --ck-dial-a: #18242a; --ck-dial-b: #0e161a; --ck-dial-c: #090e11; --ck-track: rgba(196, 232, 232, .095);
+  --ck-metal-a: #e9f1f2; --ck-metal-b: #52626a; --ck-metal-c: #aebcc1;
+  --ck-tick: #dfeaea; --ck-tick2: #55666d; --ck-gold2: #8a6b32; --ck-tip: #ffffff;
+  --ck-lit-b: #4fe9d5; --ck-lit-c: #1fa797; --ck-over-b: #ff5a4f; --ck-over-c: #c02b21; --ck-shade: #0a1013; }
+body[data-fam="turbine"] #app { background: #0a1013; }
+body[data-fam="turbine"] .ck-veil { background:
+  linear-gradient(90deg, #0a1013 0%, rgba(10, 16, 19, 0) 26%, rgba(10, 16, 19, 0) 74%, #0a1013 100%),
+  linear-gradient(180deg, #0a1013 0%, rgba(10, 16, 19, 0) 26%, rgba(10, 16, 19, 0) 80%, #0a1013 100%); }
+body[data-fam="turbine"] #bar { gap: 1rem; padding: 0 1.1rem; }
+body[data-fam="turbine"] .car-chip small { display: none; }
+body[data-fam="turbine"] .car-chip b { font-size: 1.15rem; font-weight: 600; }
+body[data-fam="turbine"] .badge-logo.bl-chip { width: 2.6rem; height: 2.6rem; }
+body[data-fam="turbine"] .weather { font-size: 1.1rem; }
+body[data-fam="turbine"] .weather b { font-family: "Changa", sans-serif; font-size: 1.5rem; font-weight: 600; }
+body[data-fam="turbine"] .st-b { min-width: 2.9rem; height: 2.9rem; justify-content: center; padding: 0 .4rem; }
+body[data-fam="turbine"] .st { width: 1.65rem; height: 1.65rem; }
+body[data-fam="turbine"] #dock { gap: 0; padding: .3rem .8rem .45rem; background: var(--dock-a); }
+body[data-fam="turbine"] .dk { max-width: none; border-radius: 1.2rem; gap: .2rem; font-size: 1.04rem; font-weight: 500; color: var(--muted); }
+body[data-fam="turbine"] .dk .ic { width: 4.4rem; height: 2.5rem; padding: .28rem 1.2rem; border-radius: 99px; color: var(--text); stroke-width: 1.8; }
+body[data-fam="turbine"] .dk.active { color: var(--text); font-weight: 600; }
+body[data-fam="turbine"] .dk.active .ic { background: var(--accent); color: var(--on-accent); }
+body[data-fam="turbine"] .dk .badge { top: .1rem; left: 26%; font-size: .95rem; min-width: 1.6rem; height: 1.6rem; line-height: 1.6rem; }
+@media (max-aspect-ratio: 1/1) {
+body[data-fam="turbine"] .dk { flex: 1 0 18%; }
+}
+body[data-fam="turbine"] .sheet { border: 0; background: var(--sheet); }
+body[data-fam="turbine"] .sheet-head { border: 0; }
+body[data-fam="turbine"] .round { box-shadow: none; border: 0; background: var(--chip); }
+body[data-fam="turbine"] .sheet-body .row, body[data-fam="turbine"] .sheet-body .set-row, body[data-fam="turbine"] .sheet-body .maint, body[data-fam="turbine"] .sheet-body .big-status, body[data-fam="turbine"] .sheet-body .tr-row, body[data-fam="turbine"] .sheet-body .tr-stat, body[data-fam="turbine"] .sheet-body .card, body[data-fam="turbine"] .sheet-body .app, body[data-fam="turbine"] .sheet-body .adh, body[data-fam="turbine"] .sheet-body .st-card, body[data-fam="turbine"] .sheet-body .pr-cell, body[data-fam="turbine"] .sheet-body .car-hero, body[data-fam="turbine"] .sheet-body .tabs, body[data-fam="turbine"] .sheet-body .search-input, body[data-fam="turbine"] .sheet-body .seg, body[data-fam="turbine"] .sheet-body .chip, body[data-fam="turbine"] .sheet-body .btn { border-color: transparent; box-shadow: none; }
+body[data-fam="turbine"] .sheet-body .row, body[data-fam="turbine"] .sheet-body .set-row, body[data-fam="turbine"] .sheet-body .maint, body[data-fam="turbine"] .sheet-body .big-status, body[data-fam="turbine"] .sheet-body .tr-row, body[data-fam="turbine"] .sheet-body .tr-stat, body[data-fam="turbine"] .sheet-body .car-hero { background: var(--card); border-radius: 1.2rem; }
+body[data-fam="turbine"] .sheet-body .row, body[data-fam="turbine"] .sheet-body .set-row, body[data-fam="turbine"] .sheet-body .maint, body[data-fam="turbine"] .sheet-body .tr-row { min-height: 4.7rem; margin-bottom: .55rem; }
+body[data-fam="turbine"] .btn { min-height: 3.7rem; border-radius: 1.1rem; background: var(--chip); border: 0; font-weight: 600; }
+body[data-fam="turbine"] .btn.primary { background: var(--accent); color: var(--on-accent); }
+body[data-fam="turbine"] .chip { height: 3.3rem; padding: 0 1.2rem; background: var(--chip); }
+body[data-fam="turbine"] .chip.on { background: rgba(var(--accent-rgb), .2); color: var(--text); }
+body[data-fam="turbine"] .tabs { background: var(--card); padding: .35rem; border-radius: 1.2rem; }
+body[data-fam="turbine"] .tabs button { height: 3.4rem; border-radius: .95rem; }
+body[data-fam="turbine"] .tabs button.on { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+body[data-fam="turbine"] .seg { border-radius: 1rem; background: var(--seg); padding: .25rem; }
+body[data-fam="turbine"] .seg button { height: 3.1rem; border: 0; border-radius: .8rem; background: none; padding: 0 1.1rem; font-size: 1.05rem; }
+body[data-fam="turbine"] .seg button.on { background: var(--accent); color: var(--on-accent); }
+body[data-fam="turbine"] .search-input { background: var(--card); border-radius: 1.3rem; height: 4.2rem; }
+body[data-fam="turbine"] .apps-grid { grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr)); gap: .8rem; }
+body[data-fam="turbine"] .app { background: var(--card); border-radius: 1.3rem; padding: 1rem .4rem .8rem; font-size: 1.05rem; }
+body[data-fam="turbine"] .app img, body[data-fam="turbine"] .app .ph { width: 4.4rem; height: 4.4rem; }
+body[data-fam="turbine"] .cats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .6rem; }
+body[data-fam="turbine"] .cats .chip { flex-direction: column; justify-content: center; gap: .45rem; height: 6.6rem; margin: 0; padding: 0 .3rem; border-radius: 1.3rem; font-size: 1.08rem; background: var(--card); }
+body[data-fam="turbine"] .cats .chip .ic { width: 2.3rem; height: 2.3rem; margin: 0; color: var(--accent); }
+body[data-fam="turbine"] .drive-note { border-color: transparent; border-radius: 1.1rem; }
+body[data-fam="turbine"] .sheet-body .ph-next, body[data-fam="turbine"] .sheet-body .car-radio { background: var(--act-b); border: 0; box-shadow: none; border-radius: 1.5rem; }
+body[data-fam="turbine"] .sheet-body .qibla, body[data-fam="turbine"] .sheet-body .dhikr, body[data-fam="turbine"] .sheet-body .skin-card { background: var(--card); border-color: transparent; box-shadow: none; border-radius: 1.5rem; }
+body[data-fam="turbine"] .sheet-body .skin-card.on { border-color: var(--accent); }
+body[data-fam="turbine"] .sheet-body .dhikr .dh-text.q { color: var(--text); }
+body[data-fam="turbine"] .sheet-body .ph-next .btn:not(.primary), body[data-fam="turbine"] .sheet-body .car-radio .btn:not(.primary) { background: rgba(var(--accent-rgb), .16); color: var(--text); }

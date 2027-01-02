@@ -284,10 +284,8 @@
     ['desert', 'بر', 'كفر البر يولّع مع السرعة، وبوصلة بدل عداد الصلاة، وطريق الرجعة للمخيم', '#0b0804', 140],
     ['sport', 'رياضي', 'توربين نار يشتعل مع سرعتك، ومعه توقيت ٠–١٠٠ وقوة الجي', '#07080a', 240]].forEach(function (m) {
     App.theme.SKINS[m[0]] = { name: m[1], sub: m[2], layout: 'cockpit', viz: 'none', metal: 'silver', font: '"Changa"', bg: m[3], fg: '#ffffff', inset: .05, max: m[4] };
-    App.theme.ORDER.unshift(m[0]);
+    App.theme.ORDER.splice(1, 0, m[0]);                  // right after «قمرة»
   });
-  ['girls', 'glass'].forEach(function (k) { var i = App.theme.ORDER.indexOf(k); if (i >= 0) App.theme.ORDER.splice(i, 1); });      // made around the photos of another family
-  if (!App.settings.modesV) { App.settings.modesV = 1; App.settings.theme = 'sport'; App.store.set('settings', App.settings); }
   var isDay = K.isDay;
   K.isDay = function (now) { return kit() ? false : isDay(now); };        // they stay dark: the blades are their light
   App.on('loc', function (f) {

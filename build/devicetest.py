@@ -350,6 +350,15 @@ def main():
         place(i + 6)
         time.sleep(1)
     shot('9-drive')
+    # the four driving modes: a touch brings each one on, and «عادي» brings the house look back
+    for m in ('sport', 'desert', 'city', 'eco'):
+        p.tap('#mdBar [data-m="%s"]' % m)
+        on = p.wait("App.theme.key==='%s'&&!App.turbine.test().busy&&document.querySelectorAll('#home canvas.tb-ring').length===2" % m, 12)
+        check('mode «%s»' % m, on, p.js("App.theme.key+' | '+document.getElementById('mdCard').innerText.replace(/\\s+/g,' ')"))
+        shot('mode-' + m)
+    p.tap('#mdBar [data-m=""]')
+    check('«عادي» brings the house look back', p.wait("App.theme.key==='qumra'&&!document.body.getAttribute('data-fam')", 8), p.js('App.theme.key'))
+    time.sleep(1)
     print('while driving:', p.js("JSON.stringify({speed:App.loc.fix&&App.loc.fix.speed,day:document.body.classList.contains('day'),limit:(document.querySelector('.ck-road')||{}).textContent})"))
     # the dash cam: the emulator's camera records clips of 20 s in the shell's service; three of them, then it stops
     for perm in ('CAMERA', 'WRITE_EXTERNAL_STORAGE', 'READ_EXTERNAL_STORAGE'):

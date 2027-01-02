@@ -6,6 +6,15 @@
   var L = window.L, $ = App.$, park = null, pages = {}, now = null;
   if (!App.store.get('prayLoc', null)) { App.prayer.loc = { lat: 28.3835, lon: 36.5662, city: 'تبوك' }; App.store.set('prayLoc', App.prayer.loc); }
   App.store.set('askCode', new Date().toDateString()); App.codeLast = true;     // the owner's activation code is not asked of him
+  // it opens in «رياضي» and lives in the four modes; the looks made around the photos of another family are not in it
+  App.modes.only = true;
+  (function () {
+    var o = App.theme.ORDER, b = $('mdBar').firstChild;
+    ['girls', 'glass'].forEach(function (k) { var i = o.indexOf(k); if (i >= 0) o.splice(i, 1); });
+    o.splice(o.indexOf('qumra'), 1); o.splice(4, 0, 'qumra');
+    b.parentNode.removeChild(b);
+    if (!App.settings.modesV) { App.settings.modesV = 1; App.settings.theme = 'sport'; App.store.set('settings', App.settings); }
+  })();
   App.car.defaults.brand = 'أخرى'; App.car.defaults.model = 'سيارتي';          // until he says which car
   if (!App.settings.ownNav) { App.settings.ownNav = 1; App.settings.navApp = 'rihla'; App.store.set('settings', App.settings); }
 
@@ -75,12 +84,8 @@
       if (t === 'CarPlay') { all[i].parentNode.removeChild(all[i]); continue; }
       if (t !== 'العرض') continue;
       var d = document.createElement('div'), sdk = App.android.sdk || 0;
-      d.innerHTML = '<div class="set-row"><div class="txt"><b>صوت الأوضاع</b><small>أول ما يفتح البرنامج، وكل ما غيّرت الوضع من فوق</small></div><button class="switch' + (s.tbSound !== false ? ' on' : '') + '" id="sTb"></button>' +
-        '<button class="btn" id="sTbGo" style="margin-right:.8rem">' + App.icon('play') + 'شغّله</button></div>' +
-        (sdk && sdk >= 29 ? '' : '<div class="set-row"><div class="txt"><b>يفتح مع تشغيل السيارة</b><small>البرنامج يطلع لحاله أول ما تشتغل الشاشة</small></div><button class="switch' + (s.boot ? ' on' : '') + '" id="sBoot"></button></div>');
+      d.innerHTML = (sdk && sdk >= 29 ? '' : '<div class="set-row"><div class="txt"><b>يفتح مع تشغيل السيارة</b><small>البرنامج يطلع لحاله أول ما تشتغل الشاشة</small></div><button class="switch' + (s.boot ? ' on' : '') + '" id="sBoot"></button></div>');
       while (d.firstChild) all[i].appendChild(d.firstChild);
-      $('sTb').onclick = function () { s.tbSound = s.tbSound === false; this.classList.toggle('on', s.tbSound); App.saveSettings(); };
-      $('sTbGo').onclick = function () { App.panels.close(); if (!App.turbine.KIT[App.theme.key]) App.modes.set('sport'); else setTimeout(function () { App.turbine.ignite(); }, 350); };
       if ($('sBoot')) $('sBoot').onclick = function () { s.boot = !s.boot; this.classList.toggle('on', s.boot); App.saveSettings(); App.Native.call('cam', 'open|' + (s.boot ? 1 : 0)); };
     }
   };
@@ -98,7 +103,6 @@
     if (window.MutationObserver) new MutationObserver(function () {
       if (now === 'yt' && L.yt) L.yt.cover(!$('prayerAlert').classList.contains('hidden'));
     }).observe($('prayerAlert'), { attributes: true, attributeFilter: ['class'] });
-    App.modes.start(); App.turbine.start();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(after, 0); }); else setTimeout(after, 0);
 })();
