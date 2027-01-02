@@ -353,10 +353,11 @@
       setTab = k;
       tabs.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === k); });
       var rx = TABS.filter(function (t) { return t[0] === k; })[0][3];
-      body.querySelectorAll('.sec').forEach(function (x) { var h = x.querySelector('.sec-title').textContent; x.style.display = /^(التفعيل|رحلة القديمة)/.test(h) || rx.test(h) ? '' : 'none'; });
+      body.querySelectorAll('.sec').forEach(function (x) { var h = x.querySelector('.sec-title').textContent; x.style.display = /^رحلة القديمة/.test(h) || (/^التفعيل/.test(h) && (!App.codeLast || k === 'dev')) || rx.test(h) ? '' : 'none'; });
       body.scrollTop = 0;
     }
     tabs.querySelectorAll('button').forEach(function (b) { b.onclick = function () { tab(b.dataset.tab); }; });
+    if (App.codeLast && App.$('sElCode')) { var cs = body.firstChild; while (cs && !(cs.querySelector && cs.querySelector('#sElCode'))) cs = cs.nextSibling; body.appendChild(cs); }      // a build for someone else: the code card waits at the end of «الجهاز»
     tab(setTab);
     App.$('sMotion').onclick = function () { s.calm = !s.calm; this.classList.toggle('on', !s.calm); App.saveSettings(); };
     bindSw('sVoice', 'voice', function () { if (s.voice) App.voice.stop(); });

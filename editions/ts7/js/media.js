@@ -5,7 +5,7 @@
   'use strict';
   var L = window.L, $ = App.$, park = null, pages = {}, now = null;
   if (!App.store.get('prayLoc', null)) { App.prayer.loc = { lat: 28.3835, lon: 36.5662, city: 'تبوك' }; App.store.set('prayLoc', App.prayer.loc); }
-  App.store.set('askCode', new Date().toDateString());                          // the owner's activation code is not asked of him
+  App.store.set('askCode', new Date().toDateString()); App.codeLast = true;     // the owner's activation code is not asked of him
   App.car.defaults.brand = 'أخرى'; App.car.defaults.model = 'سيارتي';          // until he says which car
   if (!App.settings.ownNav) { App.settings.ownNav = 1; App.settings.navApp = 'rihla'; App.store.set('settings', App.settings); }
 

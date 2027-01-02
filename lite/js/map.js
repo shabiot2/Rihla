@@ -1122,7 +1122,7 @@
           if (d > o.max) continue;
           var r = root(i), away = o.brg >= 0 && l2 ? angle(o.brg, Math.atan2(dx, -dy) / RAD) : 0;
           if (!(best[r] <= d)) best[r] = d;
-          list.push({ a: i, b: j, d: d, u: u, x: px, y: py, c: e[k + 1], r: r, id: e[k + 2], pen: d / 5 + (away > 100 ? 60 : away > 60 ? 12 : 0) });
+          list.push({ a: i, b: j, d: d, u: u, x: px, y: py, c: e[k + 1], r: r, id: e[k + 2], pen: d / 5 + (away > 100 ? 120 : away > 60 ? 12 : 0) });
         }
       }
       return { list: list, best: best };
@@ -1382,6 +1382,12 @@
     var eta = RT.total ? RT.time * left / RT.total : 0, html;
     RT.left = left; RT.secs = eta;
     var on2 = next && next.n ? ' على ' + next.n : '';
+    var dir = Math.atan2(p[2 * best + 2] - p[2 * best], -(p[2 * best + 3] - p[2 * best + 1])) / RAD;
+    if (done < 400 && f.spd > 8 && f.brg >= 0 && angle(f.brg, dir) > 120) {          // the way begins behind the car
+      if (!said.back) { said.back = 1; speak('ارجع للخلف إذا قدرت'); }
+      navShow('<b class="turn t-u"></b><span>ارجع للخلف' + (next ? '، وبعدها ' + next.say + L.esc(on2) : '') + '</span><small>' + L.esc(RT.t.n) + ': باقي ' + fmt(left) + ' · ' + L.mins(Math.max(1, Math.round(eta / 60))) + '</small>', true);
+      return;
+    }
     if (next) {
       var dn = next.at - done, id = Math.round(next.at), far = f.spd > 80 ? 900 : 450;
       if (dn > 4000) html = '<b class="turn t-s"></b><span>كمّل ' + fmt(dn) + (M.road && M.road.n ? ' على ' + L.esc(M.road.n) : '') + '</span>';
